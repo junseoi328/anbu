@@ -124,18 +124,6 @@ anbu:centenarian a qb:MeasureProperty ;
   anbu:livingAlone 517 ;
   anbu:centenarian 0 .
 
-<https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99> a schema:AdministrativeArea ;
-  rdfs:label "신현원창동"@ko ;
-  schema:containedInPlace "인천광역시 서구(2025년 당시)"@ko .
-
-<https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99-2025> a qb:Observation ;
-  qb:dataSet <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset> ;
-  sdmx-dimension:refArea <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99> ;
-  sdmx-dimension:refPeriod "2025-12-31"^^xsd:date ;
-  anbu:elderly 4750 ;
-  anbu:livingAlone 1546 ;
-  anbu:centenarian 0 .
-
 <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A81%EB%8F%99> a schema:AdministrativeArea ;
   rdfs:label "석남1동"@ko ;
   schema:containedInPlace "인천광역시 서구(2025년 당시)"@ko .
@@ -144,9 +132,9 @@ anbu:centenarian a qb:MeasureProperty ;
   qb:dataSet <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset> ;
   sdmx-dimension:refArea <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A81%EB%8F%99> ;
   sdmx-dimension:refPeriod "2025-12-31"^^xsd:date ;
-  anbu:elderly 3101 ;
-  anbu:livingAlone 857 ;
-  anbu:centenarian 1 .
+  anbu:elderly 4750 ;
+  anbu:livingAlone 1546 ;
+  anbu:centenarian 0 .
 
 <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A82%EB%8F%99> a schema:AdministrativeArea ;
   rdfs:label "석남2동"@ko ;
@@ -156,9 +144,9 @@ anbu:centenarian a qb:MeasureProperty ;
   qb:dataSet <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset> ;
   sdmx-dimension:refArea <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A82%EB%8F%99> ;
   sdmx-dimension:refPeriod "2025-12-31"^^xsd:date ;
-  anbu:elderly 2969 ;
-  anbu:livingAlone 1013 ;
-  anbu:centenarian 3 .
+  anbu:elderly 3101 ;
+  anbu:livingAlone 857 ;
+  anbu:centenarian 1 .
 
 <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A83%EB%8F%99> a schema:AdministrativeArea ;
   rdfs:label "석남3동"@ko ;
@@ -167,6 +155,18 @@ anbu:centenarian a qb:MeasureProperty ;
 <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A83%EB%8F%99-2025> a qb:Observation ;
   qb:dataSet <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset> ;
   sdmx-dimension:refArea <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A83%EB%8F%99> ;
+  sdmx-dimension:refPeriod "2025-12-31"^^xsd:date ;
+  anbu:elderly 2969 ;
+  anbu:livingAlone 1013 ;
+  anbu:centenarian 3 .
+
+<https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99> a schema:AdministrativeArea ;
+  rdfs:label "신현원창동"@ko ;
+  schema:containedInPlace "인천광역시 서구(2025년 당시)"@ko .
+
+<https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99-2025> a qb:Observation ;
+  qb:dataSet <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset> ;
+  sdmx-dimension:refArea <https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99> ;
   sdmx-dimension:refPeriod "2025-12-31"^^xsd:date ;
   anbu:elderly 5602 ;
   anbu:livingAlone 1295 ;
