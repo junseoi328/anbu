@@ -46,15 +46,20 @@ function metrics(s, w) {
   return { tvd, zero: s.filter(x => x === 0).length, perKmin: Math.min(...perK), perKmax: Math.max(...perK), ratio: served.length ? Math.max(...served) / Math.min(...served) : 0, maxDev };
 }
 
+const REGIONS = { 전체: () => true, 서해구: d => d.gu === "서해구", 검단구: d => d.gu === "검단구" };
 const grid = [];
-for (const [bk, b] of Object.entries(BASES)) {
-  const w = dongs.map(b.get);
-  for (const n of QUOTAS) for (const [mk, m] of Object.entries(METHODS)) {
-    const s = m.run(n, w);
-    assert.equal(s.reduce((a, x) => a + x, 0), n, `${bk} ${mk} ${n}`);
-    if (mk === "min1" && n >= 24) assert(s.every(x => x >= 1));
-    const gu = { 서해구: 0, 검단구: 0 }; s.forEach((x, i) => { gu[dongs[i].gu] += x; });
-    grid.push({ base: bk, method: mk, n, ...metrics(s, w), seohae: gu.서해구, geomdan: gu.검단구, slots: s });
+for (const [rk, inR] of Object.entries(REGIONS)) {
+  const idx = dongs.map((d, i) => inR(d) ? i : -1).filter(i => i >= 0);
+  for (const [bk, b] of Object.entries(BASES)) {
+    const w = idx.map(i => b.get(dongs[i]));
+    for (const n of QUOTAS) for (const [mk, m] of Object.entries(METHODS)) {
+      const part = m.run(n, w);
+      assert.equal(part.reduce((a, x) => a + x, 0), n, `${rk} ${bk} ${mk} ${n}`);
+      if (mk === "min1" && n >= idx.length) assert(part.every(x => x >= 1));
+      const s = dongs.map(() => ""); idx.forEach((i, k) => { s[i] = part[k]; });
+      const gu = { 서해구: 0, 검단구: 0 }; idx.forEach((i, k) => { gu[dongs[i].gu] += part[k]; });
+      grid.push({ region: rk, dongs: idx.length, base: bk, method: mk, n, ...metrics(part, w), seohae: gu.서해구, geomdan: gu.검단구, slots: s });
+    }
   }
 }
 
@@ -71,12 +76,12 @@ for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) 
 const f1 = x => x.toFixed(1), f2 = x => x.toFixed(2), f3 = x => x.toFixed(3);
 const out = path.join(root, "data", "experiments"); fs.mkdirSync(out, { recursive: true });
 const BOM = "\ufeff";
-fs.writeFileSync(path.join(out, "allocation-grid.csv"), BOM + ["기준인구,기준성격,배분방식,정원,분포오차_pct,정원0명_동수,기준1천명당_최소,기준1천명당_최대,배정된동_최대최소비,이상적정원과_최대차이,서해구,검단구," + dongs.map(d => d.name).join(",")]
-  .concat(grid.map(r => [BASES[r.base].label, BASES[r.base].kind, METHODS[r.method].label, r.n, f1(r.tvd), r.zero, f2(r.perKmin), f2(r.perKmax), f2(r.ratio), f2(r.maxDev), r.seohae, r.geomdan, ...r.slots].join(","))).join("\n") + "\n");
+fs.writeFileSync(path.join(out, "allocation-grid.csv"), BOM + ["지역,동수,기준인구,기준성격,배분방식,정원,분포오차_pct,정원0명_동수,기준1천명당_최소,기준1천명당_최대,배정된동_최대최소비,이상적정원과_최대차이,서해구,검단구," + dongs.map(d => d.name).join(",")]
+  .concat(grid.map(r => [r.region, r.dongs, BASES[r.base].label, BASES[r.base].kind, METHODS[r.method].label, r.n, f1(r.tvd), r.zero, f2(r.perKmin), f2(r.perKmax), f2(r.ratio), f2(r.maxDev), r.seohae, r.geomdan, ...r.slots].join(","))).join("\n") + "\n");
 fs.writeFileSync(path.join(out, "rank-stability.csv"), BOM + ["기준A,기준B,스피어만순위상관,상위5개동_겹침"].concat(stab.map(r => [BASES[r.a].label, BASES[r.b].label, f3(r.rho), r.top5].join(","))).join("\n") + "\n");
 
 // 문서: 숫자는 모두 위 계산에서 나온다.
-const pick = (b, m, n) => grid.find(r => r.base === b && r.method === m && r.n === n);
+const pick = (b, m, n, rg = "전체") => grid.find(r => r.region === rg && r.base === b && r.method === m && r.n === n);
 const row = (b, n) => Object.keys(METHODS).map(m => { const r = pick(b, m, n); return `| ${METHODS[m].label} | ${f1(r.tvd)}% | ${r.zero} | ${r.ratio ? f2(r.ratio) + "배" : "-"} | ${r.seohae} / ${r.geomdan} |`; }).join("\n");
 const zeroAt = (b, m) => QUOTAS.filter(n => pick(b, m, n).zero > 0);
 const md = `# 정원 배분 실험 (실제 공개 집계 24개 행정동)
@@ -84,7 +89,7 @@ const md = `# 정원 배분 실험 (실제 공개 집계 24개 행정동)
 \`node tools/allocation-experiments.cjs\`가 만든 문서다. 난수가 없어 같은 입력이면 같은 결과가 나온다.
 입력은 \`care-map-data.js\`(주민등록 2026-11, 독거노인 2025-12-31, 2026 추정치)이고 모두 개인정보 없는 집계다.
 
-- 기준 인구 ${keys.length}가지 × 배분 방식 ${Object.keys(METHODS).length}가지 × 정원 ${QUOTAS.length}가지 = **${grid.length}개 조건**을 계산했다.
+- 지역 ${Object.keys(REGIONS).length}가지(전체 24동, 서해구 16동, 검단구 8동) × 기준 인구 ${keys.length}가지 × 배분 방식 ${Object.keys(METHODS).length}가지 × 정원 ${QUOTAS.length}가지 = **${grid.length}개 조건**을 계산했다.
 - 원자료: \`data/experiments/allocation-grid.csv\` (조건마다 24개 동 정원 포함), \`data/experiments/rank-stability.csv\`
 
 ## 지표 정의
@@ -105,6 +110,7 @@ ${row("alone2025", 100)}
 
 ## 0명 동이 생기는 정원
 ${Object.keys(BASES).map(b => `- ${BASES[b].label}(${BASES[b].kind}): 인구 비례(최대잔여) ${zeroAt(b, "hamilton").join(", ") || "없음"}명 / 웹스터 ${zeroAt(b, "webster").join(", ") || "없음"}명`).join("\n")}
+- 구 단위로 따로 배분할 때(검단구 8동, 정원 10명, 독거 2025): 인구 비례 0명 동 ${pick("alone2025","hamilton",10,"검단구").zero}개, 분포 오차 ${f1(pick("alone2025","hamilton",10,"검단구").tvd)}%.
 - 최소 1명 + 비례는 정원이 동 수(24) 이상이면 0명 동이 없고, 24명 미만이면 모든 동에 줄 수 없어 비례와 같아진다.
 
 ## 기준 인구를 바꾸면 동 순위가 얼마나 바뀌나
