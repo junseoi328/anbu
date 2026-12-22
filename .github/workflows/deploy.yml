@@ -1,0 +1,39 @@
+# 수동 배포: GitHub 앱 또는 웹 → 이 저장소 → Actions → "안부 출석부 배포" → Run workflow
+# 필요한 시크릿: Settings → Secrets and variables → Actions → FIREBASE_SERVICE_ACCOUNT
+#   (stroke-web-1fa90 프로젝트의 서비스 계정 JSON. Firebase Hosting 관리자 권한만 주세요)
+# 이 워크플로는 hosting:anbu(anbu-chulseokbu)만 배포합니다. 다른 사이트·규칙·함수는 건드리지 않습니다.
+name: 안부 출석부 배포
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 배포할 브랜치 (비우면 main)
+        default: main
+concurrency: { group: anbu-deploy, cancel-in-progress: false }
+jobs:
+  hosting:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref || 'main' }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 테스트 (스모크·반례·데이터 검산)
+        run: |
+          for f in *.js; do node --check "$f"; done
+          node test/smoke.cjs .
+          node test/regression.cjs .
+          node tools/verify-data.cjs
+      - name: Firebase 호스팅 배포 (anbu만)
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$SA" || { echo "FIREBASE_SERVICE_ACCOUNT 시크릿이 없어요"; exit 1; }
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@14 deploy --only hosting:anbu --project stroke-web-1fa90 --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
+      - name: 배포 주소 확인
+        run: |
+          sleep 10
+          curl -fsS https://anbu-chulseokbu.web.app/ | grep -q "지원이 전달될 때까지" && echo "새 버전 확인" || { echo "배포 주소에서 새 문구를 찾지 못했어요"; exit 1; }
