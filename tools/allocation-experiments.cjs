@@ -87,6 +87,7 @@ const zeroAt = (b, m) => QUOTAS.filter(n => pick(b, m, n).zero > 0);
 const md = `# 정원 배분 실험 (실제 공개 집계 24개 행정동)
 
 \`node tools/allocation-experiments.cjs\`가 만든 문서다. 난수가 없어 같은 입력이면 같은 결과가 나온다.
+전체 실험(합성 배정 엔진 90,000회, 배분 λ·민감도)은 \`docs/experiments.md\`에 있고, 이 문서는 그 문서에 없는 **구별 배분(서해구·검단구 따로), 웹스터 제수법, 85세 이상 기준, 기준 인구별 순위 안정성**을 더한다.
 입력은 \`care-map-data.js\`(주민등록 2026-11, 독거노인 2025-12-31, 2026 추정치)이고 모두 개인정보 없는 집계다.
 
 - 지역 ${Object.keys(REGIONS).length}가지(전체 24동, 서해구 16동, 검단구 8동) × 기준 인구 ${keys.length}가지 × 배분 방식 ${Object.keys(METHODS).length}가지 × 정원 ${QUOTAS.length}가지 = **${grid.length}개 조건**을 계산했다.
