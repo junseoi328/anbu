@@ -2,7 +2,7 @@ const fs=require("fs"),vm=require("vm"),assert=require("assert"); const dir=proc
 const nodes=new Map(); function node(id){if(!nodes.has(id))nodes.set(id,{innerHTML:"",value:"",appendChild(){},remove(){},addEventListener(){},querySelector(){return null;},querySelectorAll(){return []},classList:{toggle(){},add(){},remove(){}}});return nodes.get(id);}
 const storage={getItem(){return null;},setItem(){},removeItem(){}};
 const c=vm.createContext({console,Date,Math,localStorage:storage,sessionStorage:storage,location:{hash:"#home",protocol:"https:"},history:{pushState(){},replaceState(){}},document:{createElement(){return node('created')},getElementById:node,addEventListener(){},querySelector(){return null;},querySelectorAll(){return []},documentElement:{dataset:{},classList:{toggle(){}}}},addEventListener(){},window:{},navigator:{},scrollTo(){},setTimeout(){},clearTimeout(){},matchMedia(){return {matches:true}}});
-for(const f of ["public-data.js","data.js","enhancements.js","evidence-plus.js","field-review.js","app.js"]){let source=fs.readFileSync(dir+"/"+f,"utf8");if(f==="app.js")source=source.replace(/\brender\(\);\s*$/,"");vm.runInContext(source,c,{filename:f})}
+for(const f of ["public-data.js","data.js","sim.js","enhancements.js","evidence-plus.js","field-review.js","app.js"]){let source=fs.readFileSync(dir+"/"+f,"utf8");if(f==="app.js")source=source.replace(/\brender\(\);\s*$/,"");vm.runInContext(source,c,{filename:f})}
 const run=x=>vm.runInContext(x,c);
 assert.equal(run("D.P.length"),24);assert.equal(run("PUBLIC_DATA.district.dongs.length"),24); assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.alone,0)"),24523);assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.elderly,0)"),93707);assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.centenarian,0)"),29);assert.equal(run("syntheticDongAllocation(24).length"),24);assert.equal(run("D.R.some(r=>r.t>Date.now())"),false);
 run('D.me="s0";syncAlerts(judgeAll())');
@@ -20,7 +20,7 @@ run('var tp=D.P[0];D.R=D.R.filter(r=>r.pid!==tp.id);tp.since=ago(10);D.R.push({i
 assert.equal(run("judge(tp).last"),undefined);run('syncAlerts([judge(tp)]);var ak=alertKey(judge(tp));doneAlert(ak,"외부 기관에 연계")');assert.equal(run("D.alerts[ak].done"),null);
 run('D.R.push({id:"need",pid:tp.id,kind:"self",vid:null,t:Date.now(),alarm:1});syncAlerts([judge(tp)])');assert.equal(run("judge(tp).st"),"bad");
 assert.equal(run('judge(tp).trigger.id'),"need");
-run('var k2=alertKey(judge(tp));record(tp.id,"call","test",null,[],[]);');assert.ok(run("D.alerts[k2].doneAt>0"));assert.ok(run("D.alerts[k2].firstActionAt>=D.alerts[k2].at"));
+run('var k2=alertKey(judge(tp));record(tp.id,"call","test",null,[],[]);');assert.ok(run("D.alerts[k2].doneAt>0"));assert.ok(run("D.alerts[k2].firstActionAt>=D.alerts[k2].firstDetectedAt"));
 assert.equal(run('D.R.filter(r=>r.pid===tp.id&&direct(r)).length'),1);
 run('D.me="s1";var forbidden=D.P.find(p=>p.vid!=="s1");');assert.equal(run("canAccessPerson(forbidden)"),false);assert(run("evaluationHTML(judgeAll()).includes('기관 관리자')"));
 console.log("PASS: 24 views render; 30 allocation scenarios and 15M default budget verified, 24-dong official totals reconciled; 24 synthetic cases allocated, future dates excluded, self report not professional contact, help priority, agency action remains open, direct-contact completion, role access.");

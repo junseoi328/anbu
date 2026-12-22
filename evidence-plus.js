@@ -72,18 +72,19 @@ const KPI_PROPOSAL=[
 ];
 function evalStats(js){
  const now=Date.now(),from=now-30*864e5,rs=D.R.filter(r=>r.t>=from&&r.t<=now),attempts=rs.filter(attempt),success=attempts.filter(direct).length;
- const alerts=Object.values(D.alerts||{}).filter(a=>a.at>=from&&a.at<=now&&!a.superseded);
- const closed=alerts.filter(a=>a.doneAt>=a.at&&a.doneAt<=now),timely=closed.filter(a=>a.dueAt&&a.doneAt<=a.dueAt).length,eligible=alerts.filter(a=>a.dueAt&&a.dueAt<=now).length,eligibleTimely=closed.filter(a=>a.dueAt<=now&&a.doneAt<=a.dueAt).length;
+ /* 사건 단위 집계: 상태가 바뀐 신호도 하나의 사건으로, 최초 발견 시각부터 계산한다. 직접 확인 없이 사라진 사건(lapsed)도 분모에 남긴다. */
+ const alerts=incidents().filter(a=>a.firstDetectedAt>=from&&a.firstDetectedAt<=now);
+ const closed=alerts.filter(a=>a.resolvedAt>=a.firstDetectedAt&&a.resolvedAt<=now),timely=closed.filter(a=>a.dueAt&&a.resolvedAt<=a.dueAt).length,eligible=alerts.filter(a=>a.dueAt&&a.dueAt<=now).length,eligibleTimely=closed.filter(a=>a.dueAt<=now&&a.resolvedAt<=a.dueAt).length,lapsed=alerts.filter(a=>a.status==="lapsed").length;
  const cases=(D.cases||[]).filter(c=>c.t>=from&&c.t<=now),received=cases.filter(c=>c.stage>=4).length;
- const gaps=js.filter(j=>j.days>=D.rules.badDays&&j.st!=="pause").length,active=js.filter(j=>j.st!=="pause").length;
- const times=alerts.filter(a=>a.firstActionAt>=a.at&&a.firstActionAt<=now).map(a=>(a.firstActionAt-a.at)/36e5).sort((a,b)=>a-b),mid=Math.floor(times.length/2),median=times.length?(times.length%2?times[mid]:(times[mid-1]+times[mid])/2):null;
- return {attempts:attempts.length,success,alerts:alerts.length,closed:closed.length,timely,eligible,eligibleTimely,cases:cases.length,received,gaps,active,actionCount:times.length,median};
+ const gaps=js.filter(j=>j.days>=D.rules.badDays&&j.st!=="pause"&&j.st!=="off").length,active=js.filter(j=>j.st!=="pause"&&j.st!=="off").length;
+ const times=alerts.filter(a=>a.firstActionAt>=a.firstDetectedAt&&a.firstActionAt<=now).map(a=>(a.firstActionAt-a.firstDetectedAt)/36e5).sort((a,b)=>a-b),mid=Math.floor(times.length/2),median=times.length?(times.length%2?times[mid]:(times[mid-1]+times[mid])/2):null;
+ return {attempts:attempts.length,success,alerts:alerts.length,closed:closed.length,lapsed,timely,eligible,eligibleTimely,cases:cases.length,received,gaps,active,actionCount:times.length,median};
 }
 function evaluationHTML(js){
  if(!isAdmin())return '<div class="empty">기관 관리자 체험으로 평가 자료를 확인할 수 있습니다.</div>';
  const v=evalStats(js);
  return `<div class="title"><h1>사업 효과 검증</h1><p>가상 기록 계산 · 실제 사업 효과는 아직 측정하지 않았습니다.</p></div><div class="card ev-hero"><span class="evidence-label">실증 전 · 계획 기준</span><h2>성과를 약속하지 않고 검증합니다</h2><p>사전 4주·사후 4주 동일 참여자 비교. 기초선·실측값이 확보되기 전에는 목표 달성률과 예방 효과를 표시하지 않습니다.</p><div class="ev-mini-note">신호 증가가 발견 활동 강화의 결과일 수 있으므로 단순 건수 감소만으로 성공을 판단하지 않습니다.</div></div>
- <div class="sec"><h2>현재 합성 데이터 계산 결과</h2><small>실제 운영 성과 아님</small></div><div class="card ev-kpis">${[["직접 연락 성공률",v.success,v.attempts,"최근 30일 기록된 기관 전화·방문 시도"],["신호 직접 확인 완료율",v.closed,v.alerts,"최근 30일 생성된 유효 신호"],["목표시간 내 확인율",v.eligibleTimely,v.eligible,"최근 30일 생성 후 목표시간이 도래한 유효 신호"],["수령 확인율",v.received,v.cases,"최근 30일 등록된 유효 지원요청"],["현재 장기 미확인 비율",v.gaps,v.active,"시점 스냅샷 · 기관 설정 기준, 일시중지 제외"]].map(([l,n,d,def])=>`<div><span>${l}</span><strong>${pctEvidence(n,d)}</strong><small>${n}/${d} · ${def}</small></div>`).join("")}</div><p class="note">시연 자동 신호는 이 브라우저를 열 때 판정되므로 실제 생성·최초 대응시간과 다를 수 있습니다. 예정 건이 없는 기록 누락률은 계산하지 않습니다.</p>
+ <div class="sec"><h2>현재 합성 데이터 계산 결과</h2><small>실제 운영 성과 아님</small></div><div class="card ev-kpis">${[["직접 연락 성공률",v.success,v.attempts,"최근 30일 기록된 기관 전화·방문 시도"],["신호 직접 확인 완료율",v.closed,v.alerts,"최근 30일 발견된 확인 사건(상향된 신호는 1건, 직접 확인 없이 사라진 "+v.lapsed+"건 포함)"],["목표시간 내 확인율",v.eligibleTimely,v.eligible,"최근 30일 생성 후 목표시간이 도래한 유효 신호"],["수령 확인율",v.received,v.cases,"최근 30일 등록된 유효 지원요청"],["현재 장기 미확인 비율",v.gaps,v.active,"시점 스냅샷 · 기관 설정 기준, 일시중지 제외"]].map(([l,n,d,def])=>`<div><span>${l}</span><strong>${pctEvidence(n,d)}</strong><small>${n}/${d} · ${def}</small></div>`).join("")}</div><p class="note">시연 자동 신호는 이 브라우저를 열 때 판정되므로 실제 생성·최초 대응시간과 다를 수 있습니다. 예정 건이 없는 기록 누락률은 계산하지 않습니다.</p>
  <div class="card"><b>최초 대응시간 중앙값 (가상)</b><h3>${v.median===null?"기록 없음":v.median.toFixed(1)+"시간"}</h3><p class="note">최초 조치 기록이 있는 ${v.actionCount}/${v.alerts}건만 산출했습니다. 나머지 ${v.alerts-v.actionCount}건은 최초 조치 기록 없음 또는 아직 미대응이며, 미측정 기록이 실제 미대응을 뜻하지는 않습니다.</p></div>${unmetNeedsHTML((D.cases||[]).filter(c=>c.t>=Date.now()-30*864e5&&c.t<=Date.now()))}<div class="sec"><h2>검증할 제안 목표와 산식</h2></div><div class="list">${KPI_PROPOSAL.map(x=>`<article class="card"><span class="evidence-label">목표 · 아직 미측정</span><h3>${esc(x.name)} <span class="ev-target">${esc(x.target)}</span></h3><p>${esc(x.definition)}</p><p class="note">${esc(x.method)}</p><div class="ev-unmeasured"><span>기초선: 미측정</span><span>사후: 미측정</span></div></article>`).join("")}</div>
  <div class="card"><h3>실증 설계의 한계</h3><p>전후 비교는 계절·기관 인력·대상 이탈 영향이 있습니다. 가능하면 기관별 유사 대상 비교를 추가하되 돌봄 필요가 있는 참여자에게 지원을 보류하지 않습니다. 소수 동·민감 사례는 개별 식별되지 않도록 집계만 공개합니다.</p><p class="note">고독사 감소, 응급구조, 의료적 효과는 이 시범 서비스에서 입증되지 않았습니다.</p></div>
  <div class="row"><button class="btn" style="flex:1" data-exporteval>평가 지표 CSV</button><button class="btn pri" style="flex:1" data-go="plan">사업 설계 보기</button></div>`;
@@ -93,7 +94,7 @@ function unmetNeedsHTML(cases){
  return `<div class="sec"><h2>수요별 지원 공백</h2><small>가상 요청 기준</small></div><div class="card"><div class="evidence-table" tabindex="0" role="region" aria-label="좌우로 이동하여 전체 표 확인"><table><thead><tr><th>수요 분야</th><th class="n">요청</th><th class="n">수령</th><th class="n">대기</th><th class="n">미지원</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.cat)}</td><td class="n">${r.total}</td><td class="n">${r.received}</td><td class="n">${r.open}</td><td class="n">${r.closed}</td></tr>`).join("")}</tbody></table></div><p class="note">요청 0건은 지역 전체의 수요 0건이라는 의미가 아닙니다. 대기 및 미지원은 사람의 검토·자원 확보 대상입니다. 동일인 다분야 요청은 각 건으로 계산합니다.</p></div>`;
 }
 function exportRows(name,rows){
- const csv="\ufeff"+rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const csv="\ufeff"+rows.map(r=>r.map(x=>'"'+csvCell(x).replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function handleEvidencePlus(d){

@@ -472,7 +472,7 @@ table.grid i{display:inline-block;width:12px;height:12px;border-radius:50%}
 .gpill:active{transform:scale(.96)}
 .shot .av svg{width:26px;height:26px;stroke:var(--it);fill:none;stroke-width:1.9}
 
-.pause{--ic:#8e8e93;--it:var(--sub)}
+.pause,.off{--ic:#8e8e93;--it:var(--sub)}
 /* 도우미 */
 .askbar{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--edge);border-radius:99px;padding:0 16px;min-height:48px;color:var(--sub);font-size:14px;font-weight:600;text-align:left;transition:transform .32s var(--spring)}
 .askbar:active{transform:scale(.98)}

@@ -1,10 +1,10 @@
 /* 안부 출석부 — 화면. 화면 전환은 view 값 하나로, 그리기는 render() 하나로 */
-const csvCell=x=>/^[=+@-]/.test(String(x).trimStart())?"'"+String(x):String(x);
+const csvCell=x=>/^[=+@\-\t\r]/.test(String(x??""))||/^\s*[=+@-]/.test(String(x??""))?"'"+String(x??""):String(x??"");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
 const hm = t => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const WD = "일월화수목금토";
-const LABEL = { ok: "최근 확인", warn: "재확인 필요", bad: "우선 확인 필요", hold: "기록 확인 필요", pause: "서비스 일시 중지" };
+const LABEL = { ok: "최근 확인", warn: "재확인 필요", bad: "우선 확인 필요", hold: "기록 확인 필요", pause: "서비스 일시 중지", off: "참여 종료" };
 const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "데이터 없음";
 const KIND = { meet: "만남", call: "통화", miss: "부재", self: "안부 버튼", nbr: "이웃 확인" };
 const FLAGS = ["식사 거름","약 안 드심","넘어짐·다침","난방·더위 문제","기운 없음"];
@@ -363,7 +363,7 @@ function record(pid, kind, note, photo, flags, needs) {
   if (flags && flags.length && kind !== "miss") r.flags = flags;
   D.R.push(r); let nc = 0, dup = 0; if (kind !== "miss") (needs || []).forEach(n => newCase(pid, n, `${KIND[kind]} 중 발견`, r.id) ? nc++ : dup++);
   addLog(`${p.name} ${KIND[kind]} 기록${r.flags ? ` · 살핌: ${r.flags.join(", ")}` : ""}${note ? ` (${note})` : ""}${photo ? " · 사진 첨부" : ""}`);
-  Object.values(D.alerts||{}).forEach(a=>{if(a.pid===pid&&!a.done&&!a.superseded&&r.t>=a.at){a.firstActionAt=a.firstActionAt||r.t;a.lastAction=r.t;}});
+  Object.values(D.alerts||{}).forEach(a=>{if(a.pid===pid&&!a.done&&!a.superseded&&r.t>=(a.firstDetectedAt||a.at)){a.firstActionAt=a.firstActionAt||r.t;a.lastAction=r.t;(a.events=a.events||[]).push({t:r.t,type:"action",kind,by:D.me});}});
   resolveByContact(pid,kind);
   const after = judge(p);
   syncAlerts([after]); if (after.st === "bad" || after.st === "warn") notify(`${p.name} 어르신 ${LABEL[after.st]}`, after.why); if (!trySave()) { delete r.photo; save(); } closeSheet(); render();
@@ -455,20 +455,20 @@ function addPersonSheet() {
     if (D.P.some(p => p.code === code)) { toast("이미 있는 코드예요"); return; }
     const age=+document.getElementById("np-age").value;if(!Number.isInteger(age)||age<65||age>120){toast("65~120세 가상 나이를 입력하세요");return;}
     const p = { id: "p" + Date.now(), name, code, dong: document.getElementById("np-dong").value, age, vid: document.getElementById("np-v").value, perWeek: +document.getElementById("np-w").value, live: "혼자 거주", since: Date.now(), hist: [] };
-    p.consent=false;p.nbr=[];D.P.push(p);
+    p.consents={program:true,privacy:true,sharing:false,neighbor:false,endedAt:null};p.nbr=[];D.P.push(p);
     addLog(`${name} 어르신 등록 (담당 ${staff(p.vid).name})`); save(); closeSheet(); render(); toast(`${name} 어르신을 등록했어요`);
   };
 }
 
 /* ── 위험 신호 ───────────────────────── */
-function openAlerts(js) { return js.filter(j => j.st !== "ok" && j.st !== "pause" && mine(j) && !(D.alerts[alertKey(j)] || {}).done); }
+function openAlerts(js) { return js.filter(j => ACTIVE_ST(j.st) && mine(j) && !(D.alerts[alertKey(j)] || {}).done); }
 function alertsHTML(js) {
-  const items = js.filter(j => j.st !== "ok" && j.st !== "pause" && mine(j));
+  const items = js.filter(j => ACTIVE_ST(j.st) && mine(j));
   const done = Object.entries(D.alerts).filter(([k, a]) => a.done && !a.superseded && canAccessPerson(person(a.pid))).sort((a, b) => b[1].doneAt - a[1].doneAt).slice(0, 6);
   return `<div class="title"><h1>확인 필요 신호</h1><p>${items.filter(j => !(D.alerts[alertKey(j)] || {}).done).length}건 대기 · 기관 기준으로 자동 판정</p></div>
     <div class="list">${items.length ? items.map(j => {
       const k = alertKey(j), a = D.alerts[k] || { checks: {} };
-      const hrs = Math.max(0, Math.round((Date.now() - a.at) / 36e5));
+      const hrs = Math.max(0, Math.round((Date.now() - (a.firstDetectedAt || a.at)) / 36e5));
       const nck = Object.values(a.checks || {}).filter(Boolean).length;
       return `<div class="card alert st-${j.st}${a.done ? " is-done" : ""}">
         <div class="h"><div><b style="font-size:15.5px">${esc(j.p.name)}</b> <span class="pill ${j.st}">${LABEL[j.st]}</span>
@@ -492,7 +492,7 @@ function doneAlert(k,txt){
    record(p.id,/만남/.test(txt)?"meet":"call","확인 신호 대응(모의)",null,[],[]);return;
  }
  if(!isAdmin())return;
- a.progress=txt+" (모의 진행, 직접 확인 대기)";a.lastAction=Date.now();a.firstActionAt=a.firstActionAt||a.lastAction;
+ a.progress=txt+" (모의 진행, 직접 확인 대기)";a.lastAction=Date.now();a.firstActionAt=a.firstActionAt||a.lastAction;(a.events=a.events||[]).push({t:a.lastAction,type:"progress",note:txt,by:D.me});
  addLog(p.code+" 확인 신호 진행: "+txt);save();render();toast("직접 확인 전에는 완료되지 않아요.");
 }
 /* ── 보고서 (관리자) ───────────────────────── */
@@ -500,8 +500,8 @@ function reportHTML(js) {
   if (!isAdmin()) return `<div class="empty">관리자만 볼 수 있는 화면입니다.</div>`;
   const n = +rp, from = ago(n - 1), rs = D.R.filter(r => r.t >= from && r.t<=Date.now());
   const cnt = k => rs.filter(r => r.kind === k).length;
-  const al = Object.values(D.alerts).filter(a => a.at >= from && !a.superseded), dn = al.filter(a => a.doneAt && a.doneAt<=Date.now());
-  const avg = dn.length ? Math.round(dn.reduce((s, a) => s + (a.doneAt - a.at), 0) / dn.length / 36e5 * 10) / 10 : null;
+  const al = incidents().filter(a => a.firstDetectedAt >= from), dn = al.filter(a => a.resolvedAt && a.resolvedAt<=Date.now());
+  const avg = dn.length ? Math.round(dn.reduce((s, a) => s + (a.resolvedAt - a.firstDetectedAt), 0) / dn.length / 36e5 * 10) / 10 : null;
   const weeks = []; for (let w = Math.ceil(n / 7) - 1; w >= 0; w--) { const s = Math.max(from, ago(w * 7 + 6)), e = ago(w * 7) + DAY; const x = D.R.filter(r => r.t >= s && r.t < e); weeks.push({ s, meet: x.filter(r => r.kind === "meet").length, call: x.filter(r => r.kind === "call").length, miss: x.filter(r => r.kind === "miss").length }); }
   const max = Math.max(1, ...weeks.map(w => w.meet + w.call + w.miss));
   const byStaff = D.staff.filter(s => s.role !== "admin").map(s => { const x = rs.filter(r => r.vid === s.id && attempt(r)); return [s.name, D.P.filter(p => p.vid === s.id).length, x.length, x.filter(direct).length]; });
@@ -638,7 +638,7 @@ function elderSheet(pid) {
 }
 
 function nbrSheet(pid) {
-  const p=person(pid);if(!canAccessPerson(p)||!p.consent||!p.nbr?.length)return;const n=p.nbr[0];
+  const p=person(pid);if(!canAccessPerson(p)||!p.consents?.neighbor||!p.nbr?.length)return;const n=p.nbr[0];
   openSheet(`<div class="elder"><h3>등록 코드 ${esc(p.code)}<br>오늘 보셨나요?</h3><p>${esc(n.name)}님, 오가다 뵈면 한 번만 눌러 주세요</p>
     <button class="okbig" id="n-ok">오늘 뵀어요</button><button class="btn block" id="n-odd">평소와 달라 보여요</button><button class="btn block danger" id="n-miss">며칠째 안 보이세요</button>
     <p class="note">동의한 이웃의 모의 화면입니다. 개인 이름·얼굴 없이 관리 코드만 표시합니다. 실제 QR 및 전송 서비스는 구현 전입니다.</p><button class="btn block" data-close>닫기</button></div>`);
@@ -780,10 +780,10 @@ function askAnswer(q) {
   const js = judgeAll().filter(mine), nm = a => a.map(j => j.p.name).join(", ");
   const P = D.P.find(p => q.replace(/\s/g, "").includes(p.name));
   if (P) { const j = judge(P); return `${P.name} 어르신(${P.age}세, ${P.dong})은 지금 '${LABEL[j.st]}'이에요. 마지막 직접 확인 ${j.last ? `${md(j.last.t)} ${KIND[j.last.kind]}` : "없음"}, 담당 ${staff(P.vid).name}님${j.why ? ". " + j.why : "."}`; }
-  if (/알림|대기|처리/.test(q)) { const o = js.filter(j => j.st !== "ok" && j.st !== "pause" && !(D.alerts[alertKey(j)] || {}).done); return o.length ? `처리 안 한 위험 신호가 ${o.length}건이에요. 오래 기다린 순으로 위험 신호 화면에 있어요.` : "처리할 위험 신호가 없어요."; }
+  if (/알림|대기|처리/.test(q)) { const o = js.filter(j => ACTIVE_ST(j.st) && !(D.alerts[alertKey(j)] || {}).done); return o.length ? `처리 안 한 위험 신호가 ${o.length}건이에요. 오래 기다린 순으로 위험 신호 화면에 있어요.` : "처리할 위험 신호가 없어요."; }
   if (/살핌|식사|약|넘어|기운/.test(q)) { const f = js.filter(j => j.last && j.last.flags); return f.length ? f.map(j => `${j.p.name}: ${j.last.flags.join(", ")}`).join(" / ") : "최근 살핌 체크가 나온 분은 없어요."; }
   if (/지원|연계|배분|물품/.test(q)) { const L = D.cases || []; return L.length ? `지원 요청 ${L.length}건 중 진행 중 ${L.filter(c => c.stage >= 0 && c.stage < 5).length}건, 사후 확인 완료 ${L.filter(c => c.stage === 5).length}건, 미지원 종결 ${L.filter(c => c.stage < 0).length}건이에요.` : "지원 요청이 없어요."; }
-  if (/오래|제일|가장/.test(q)) { const o = js.filter(j => j.st !== "pause").sort((a, b) => b.days - a.days)[0]; return o ? `${o.p.name} 어르신이 ${o.days}일째 직접 확인이 없어요. 담당은 ${staff(o.p.vid).name}님이에요.` : "대상자가 없어요."; }
+  if (/오래|제일|가장/.test(q)) { const o = js.filter(j => j.st !== "pause" && j.st !== "off").sort((a, b) => b.days - a.days)[0]; return o ? `${o.p.name} 어르신이 ${o.days}일째 직접 확인이 없어요. 담당은 ${staff(o.p.vid).name}님이에요.` : "대상자가 없어요."; }
   if (/봉사|시간|1365/.test(q)) { const n = D.R.filter(r => r.vid === D.me && r.t >= ago(29)).length; return `최근 30일 ${staff(D.me).name}님 방문 기록은 ${n}건, 봉사 시간으로 약 ${n / 2}시간이에요 (1건 30분 기준).`; }
   if (/기준|판정|규칙/.test(q)) { const R = D.rules; return `직접 확인이 ${R.warnDays}일 없거나 연속 부재 ${R.warnMiss}회면 주의, ${R.badDays}일이면 위험이에요. 담당자 기록이 ${R.holdDays}일 없으면 판정을 멈춰요(보류). 살핌 체크가 나와도 주의예요.${R.weather ? ` 지금은 ${WX[R.weather]} 특보라 하루씩 앞당겨요.` : ""}`; }
   if (/공지/.test(q)) { const n = (D.notice || []).slice().sort((a, b) => b.t - a.t); return n.length ? n.slice(0, 3).map(x => `· ${x.title}`).join(" ") : "공지가 없어요."; }
@@ -883,7 +883,7 @@ document.addEventListener("click", e => {
   if (d.act === "wx") { if (!isAdmin()) return; const o = D.rules.weather || "", nx = { "": "cold", cold: "heat", heat: "" }[o]; D.rules.weather = nx; addLog(`기상 특보 모드: ${nx ? WX[nx] : "끔"}`); syncAlerts(judgeAll()); save(); render(); toast(nx ? `${WX[nx]} 모드를 켰어요` : "특보 모드를 껐어요"); return; }
   if (d.elder) { elderSheet(d.elder); return; }
   if (d.nbr) { nbrSheet(d.nbr); return; }
-  if (d.nbradd) { const p=person(d.nbradd);if(!canAccessPerson(p)||!p.consent){toast("모의 동의를 먼저 등록하세요");return;}const v = prompt("지킴이 이름과 관계 (예: 새벽반찬, 단골 반찬가게)\n어르신이 동의한 분만 등록해 주세요."); if (!v || !v.trim()) return; const [name, rel = "이웃"] = v.split(",").map(x => x.trim()); (p.nbr = p.nbr || []).push({ name, rel }); addLog(`${p.name} 어르신 동네 지킴이 등록: ${name}`); save(); personSheet(p.id); toast("지킴이를 등록했어요"); return; }
+  if (d.nbradd) { const p=person(d.nbradd);if(!canAccessPerson(p)||!p.consents?.neighbor){toast("이웃 참여 동의(모의)를 먼저 등록하세요");return;}const v = prompt("지킴이 이름과 관계 (예: 새벽반찬, 단골 반찬가게)\n어르신이 동의한 분만 등록해 주세요."); if (!v || !v.trim()) return; const [name, rel = "이웃"] = v.split(",").map(x => x.trim()); (p.nbr = p.nbr || []).push({ name, rel }); addLog(`${p.name} 어르신 동네 지킴이 등록: ${name}`); save(); personSheet(p.id); toast("지킴이를 등록했어요"); return; }
   if (d.fam) { toast("공개 체험판에는 실제 가족 연락처를 저장하지 않습니다");return; if (!isAdmin()) return; const p = person(d.fam), v = prompt("가족 연락처 (예: 딸 010-0000-0000)\n기관 내부 확인용이며, 비우면 지워집니다.", p.family || ""); if (v === null) return; p.family = v.trim().slice(0, 30) || undefined; addLog(`${p.name} 가족 연락처 ${p.family ? "등록" : "삭제"}`); save(); closeSheet(); render(); toast("저장했어요"); return; }
   if (d.act === "pdf") { if(!isAdmin())return; window.print(); return; }
   if (d.act === "agg") { if(!isAdmin())return; const rows = [["구분", "지표", "값", "정의"], ...(window.__agg || [])]; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(x => `"${csvCell(x).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" })); a.download = "안부출석부_성과보고_비식별_체험데이터.csv"; a.click(); return; }
