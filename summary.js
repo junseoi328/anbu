@@ -1,7 +1,7 @@
 /* 사업 요약(인쇄용) — 웹의 계산 결과를 그대로 읽어 제안서와 숫자가 어긋나지 않게 한다.
    실측하지 않은 값은 '목표' 또는 '미측정'으로만 표시한다. */
 function summaryHTML(){
- const v=calculatePlan(PLAN_DEFAULT),w=workloadPlan({...PLAN_DEFAULT,callShare:PLAN_DEFAULT.callShare/100}),d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey;
+ const P0=plan,v=calculatePlan(P0),w=workloadPlan({...P0,callShare:P0.callShare/100}),d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey;
  const sw=sweepStrategies({n:100,workers:3,hours:6,callShare:.5},ENGINE_SEEDS),fifo=sw[0],fair=sw[4],pc=x=>Math.round(x*100)+"%";
  const alone=districtTotals(d0.dongs).alone,elderly=districtTotals(d0.dongs).elderly;
  return `<article class="summary-doc">
@@ -16,9 +16,9 @@ function summaryHTML(){
   <tr><td>인수인계</td><td>담당 부재 시 대체 담당 지정, 같은 사건의 최초 발견·최초 조치 이력 유지</td></tr>
   <tr><td>지원 전달</td><td>지원 요청 → 검토 → 연계 → 제공 → 본인 수령 → 사후 확인을 단계별 시각으로 기록</td></tr>
   <tr><td>다음 배분</td><td>미지원 사유·미충족 분야·지역별 정원을 집계해 다음 배분 결정에 반영</td></tr></tbody></table></section>
- <section><h2>3. 사업 구조(기본 시나리오)</h2><p>${fmtNum(PLAN_DEFAULT.participants)}명 · ${PLAN_DEFAULT.months}개월 · 총 <b>${fmtWon(v.total)}</b> · 1인당 ${fmtWon(v.per)} · 직접 생활지원 비중 ${pctEvidence(v.direct,v.total)}</p>
+ <section><h2>3. 사업 구조(현재 시나리오: ${esc(scnName(P0))})</h2><p>${fmtNum(P0.participants)}명 · ${P0.months}개월 · 총 <b>${fmtWon(v.total)}</b> · 1인당 ${fmtWon(v.per)} · 직접 생활지원 비중 ${pctEvidence(v.direct,v.total)}</p>
   <table class="summary-table"><tbody>${v.lines.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.calc)}</td><td class="num">${fmtWon(x.cost)}</td></tr>`).join("")}</tbody></table>
-  <p>확인 업무량: 주당 ${fmtNum(w.weeklyContacts)}회, 약 ${fmtNum(Math.round(w.weeklyHours))}시간 → 1인 주 ${PLAN_DEFAULT.staffHoursPerWeek}시간 기준 <b>${w.requiredStaff}명</b> 필요(가정). 이 인력은 기존 기관 생활지원사 배치를 전제로 하며, 사업비의 조정 인력비는 일부만 보충합니다. 실제 단가·근무 형태는 기관 협의로 확정합니다.</p></section>
+  <p>확인 업무량: 주당 ${fmtNum(w.weeklyContacts)}회, 약 ${fmtNum(Math.round(w.weeklyHours))}시간 → 1인 주 ${P0.staffHoursPerWeek}시간 기준 <b>${w.requiredStaff}명</b> 필요(가정). 이 인력은 기존 기관 생활지원사 배치를 전제로 하며, 사업비의 조정 인력비는 일부만 보충합니다. 실제 단가·근무 형태는 기관 협의로 확정합니다.</p></section>
  <section><h2>4. 핵심 혁신: 설명 가능한 배정</h2><p>같은 인력·업무·이동 조건에서 5가지 배정 방식을 비교합니다(합성 업무 100건, 담당 3명, 1일 6시간, seed 10개 평균).</p>
   <table class="summary-table"><thead><tr><th>방식</th><th>기한 내 배정</th><th>본인 요청 기한 내</th><th>7일+ 공백 미배정</th></tr></thead><tbody>${sw.map(r=>`<tr><td>${r.label}</td><td class="num">${pc(r.onTime.mean)} <small>(${pc(r.onTime.min)}~${pc(r.onTime.max)})</small></td><td class="num">${pc(r.selfHelpOnTime.mean)}</td><td class="num">${r.longGapLeft.mean.toFixed(1)}건</td></tr>`).join("")}</tbody></table>
   <p>이 조건에서 공정성 제약 방식은 기한 내 배정 ${pc(fair.onTime.mean)}(접수순 ${pc(fifo.onTime.mean)})입니다. 인력이 크게 부족한 조건(300건·4명)에서는 접수순의 전체 비율이 더 높게 나오는 경우도 있어 웹에서 조건을 바꿔 그대로 확인할 수 있게 했습니다. 배정 비교이며 실제 연락 성공·건강 개선·구조를 뜻하지 않습니다.</p></section>

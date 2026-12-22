@@ -466,28 +466,63 @@ function addPersonSheet() {
 
 /* ── 위험 신호 ───────────────────────── */
 function openAlerts(js) { return js.filter(j => ACTIVE_ST(j.st) && mine(j) && !(D.alerts[alertKey(j)] || {}).done); }
-function alertsHTML(js) {
-  const items = js.filter(j => ACTIVE_ST(j.st) && mine(j));
-  const done = Object.entries(D.alerts).filter(([k, a]) => a.done && !a.superseded && canAccessPerson(person(a.pid))).sort((a, b) => b[1].doneAt - a[1].doneAt).slice(0, 6);
-  return `<div class="title"><h1>확인 필요 신호</h1><p>${items.filter(j => !(D.alerts[alertKey(j)] || {}).done).length}건 대기 · 기관 기준으로 자동 판정</p></div>
-    <div class="list">${items.length ? items.map(j => {
-      const k = alertKey(j), a = D.alerts[k] || { checks: {} };
-      const hrs = Math.max(0, Math.round((Date.now() - (a.firstDetectedAt || a.at)) / 36e5));
-      const nck = Object.values(a.checks || {}).filter(Boolean).length;
-      return `<div class="card alert st-${j.st}${a.done ? " is-done" : ""}">
-        <div class="h"><div><b style="font-size:15.5px">${esc(j.p.name)}</b> <span class="pill ${j.st}">${LABEL[j.st]}</span>
-          <div class="muted" style="font-size:13px">${esc(jurisdictionOf(j.p.dong))} ${esc(j.p.dong)} · 담당 ${esc(staff(j.p.vid).name)} · 마지막 확인 ${j.last ? `${md(j.last.t)} ${KIND[j.last.kind]}` : "없음"}</div></div>
-          ${a.done ? `<span class="done-t">처리 완료</span>` : `<span class="pill gray">${hrs ? hrs + "시간째" : "방금"} 대기</span>`}</div>
-        <div class="why">${esc(j.why)}</div>${alertMeta(a,k,j)}${j.st === "bad" && !a.done ? `<div class="prog"><span>연계 진행 ${nck}/3</span><i><b style="width:${nck / 3 * 100}%"></b></i></div>` : ""}
-        ${j.st === "bad" ? `<div class="ck">${["주민센터 맞춤형복지팀에 연락", "가족·긴급연락처에 연락", "당일 방문 배정"].map((t, i) => `<label><input type="checkbox" id="ck-${j.p.id}-${i}" data-ck="${k}|${i}" ${a.checks?.[i] ? "checked" : ""}> ${t}</label>`).join("")}</div>` : ""}
-        ${a.done ? `<p class="muted" style="font-size:13px">${esc(a.done)}</p>` : `<div class="row">
-          ${j.st === "hold" ? (isAdmin() ? `<button class="btn pri" data-done="${k}|방문 기록 확인 완료">기록 검토 (미완료)</button><button class="btn" data-done="${k}|담당자에게 입력 요청">입력 요청 기록</button>` : `<button class="btn pri" data-chk="${j.p.id}">지금 기록하기</button>`)
-          : `<button class="btn tint c-green" data-done="${k}|방문해서 만남">방문해서 만남</button><button class="btn tint c-blue" data-done="${k}|전화로 안부 확인">전화로 확인</button>${isAdmin() ? `<button class="btn tint c-indigo" data-done="${k}|외부 기관에 연계">기관 연계</button>` : ""}`}
-        </div>`}
-      </div>`;
-    }).join("") : `<div class="empty">지금 처리할 위험 신호가 없습니다.</div>`}</div>
-    ${done.length ? `<div class="sec"><h2>최근 처리</h2></div><div class="card"><div class="tl">${done.map(([k, a]) => `<div><time>${md(a.doneAt)} ${hm(a.doneAt)}</time><span class="dot meet"></span><span><b>${esc(person(a.pid)?.name)}</b> ${esc(a.done)}</span></div>`).join("")}</div></div>` : ""}`;
+/* 업무 인박스: 기본은 한 줄 요약 목록, 누르면 펼쳐서 근거·조치·단계를 본다. 본인 도움 요청은 정렬·필터와 별개로 맨 위 긴급 칸에 둔다. */
+let ibx = { q: "", st: "open", urg: "all", owner: "all", dong: "all" };
+const FLOW = ["발견", "담당 지정", "담당 인수", "확인 시도", "직접 확인", "지원 요청", "기관 연계", "지원 수령", "후속 확인", "종료"];
+function flowStep(a, pid) {
+  if (!a) return 0;
+  if (!a.done) { const ev = a.events || []; return ev.some(e => e.type === "progress") ? 3 : ev.some(e => e.type === "accepted") ? 2 : a.owner ? 1 : 0; }
+  const c = (D.cases || []).filter(c => c.pid === pid && c.t >= (a.firstDetectedAt || a.at) - DAY).pop();
+  if (!c) return 9;
+  return c.stage < 0 ? 9 : c.stage === 0 ? 5 : c.stage <= 2 ? 6 : c.stage <= 4 ? 7 : 8;
 }
+const elapsed = ms => { const h = Math.round(Math.abs(ms) / 36e5); return h >= 48 ? Math.round(h / 24) + "일" : h + "시간"; };
+function ibxItems(js) {
+  const now = Date.now();
+  return js.filter(j => ACTIVE_ST(j.st) && mine(j)).map(j => {
+    const k = alertKey(j), a = D.alerts[k] || { checks: {} }, overdue = !a.done && a.dueAt && a.dueAt < now;
+    const state = a.done ? "closed" : overdue ? "overdue" : (a.events || []).some(e => e.type === "accepted" || e.type === "progress") ? "doing" : "open";
+    return { j, k, a, state, overdue, step: flowStep(a, j.p.id), urgent: j.st === "bad" || !!j.selfHelp };
+  });
+}
+function alertsHTML(js) {
+  const all = ibxItems(js), f = ibx, now = Date.now();
+  const cnt = s => all.filter(x => s === "open" ? x.state !== "closed" : x.state === s).length;
+  const owners = [...new Set(all.map(x => x.a.owner || x.j.p.vid))], dongs = [...new Set(all.map(x => x.j.p.dong))].sort();
+  const pass = x => (f.st === "all" || (f.st === "open" ? x.state !== "closed" : x.state === f.st)) && (f.urg === "all" || (f.urg === "urgent") === x.urgent)
+    && (f.owner === "all" || (x.a.owner || x.j.p.vid) === f.owner) && (f.dong === "all" || x.j.p.dong === f.dong);
+  const sos = all.filter(x => x.j.selfHelp && x.state !== "closed");
+  const list = all.filter(x => !(x.j.selfHelp && x.state !== "closed") && pass(x))
+    .sort((x, y) => (x.state === "closed") - (y.state === "closed") || ORDER[x.j.st] - ORDER[y.j.st] || (x.a.dueAt || 9e15) - (y.a.dueAt || 9e15));
+  const row = x => { const { j, k, a } = x, own = staff(a.owner || j.p.vid), gap = j.days;
+    const when = a.done ? `처리 ${md(a.doneAt)}` : x.overdue ? `기한 ${elapsed(now - a.dueAt)} 지남` : a.dueAt ? `기한까지 ${elapsed(a.dueAt - now)}` : "기한 없음";
+    return `<details class="ibx-row st-${j.st}${a.done ? " is-done" : ""}" data-q="${esc(j.p.name + " " + j.p.dong + " " + own.name + " " + j.p.code)}">
+      <summary><span class="ibx-main"><b>${esc(j.p.name)}</b><span class="pill ${j.st}">${j.selfHelp ? "본인 요청" : LABEL[j.st]}</span></span>
+        <span class="ibx-sub">${gap >= 45 ? "45일+" : gap + "일"} 공백 · <span class="${x.overdue ? "ibx-late" : ""}">${when}</span> · ${esc(own.name)} · ${esc(j.p.dong)}</span>
+        <span class="ibx-step" aria-label="진행 단계">${FLOW[x.step]}</span></summary>
+      <div class="ibx-body"><p class="why">${esc(j.why)}</p>
+        <ol class="flow" aria-label="업무 단계">${FLOW.map((t, i) => `<li class="${i < x.step ? "done" : i === x.step ? "now" : ""}"${i === x.step ? ' aria-current="step"' : ""}>${t}</li>`).join("")}</ol>
+        ${alertMeta(a, k, j)}
+        ${j.st === "bad" && !a.done ? `<fieldset class="ck"><legend>연계 체크(${Object.values(a.checks || {}).filter(Boolean).length}/3)</legend>${["주민센터 맞춤형복지팀에 연락", "가족·긴급연락처에 연락", "당일 방문 배정"].map((t, i) => `<label><input type="checkbox" id="ck-${j.p.id}-${i}" data-ck="${k}|${i}" ${a.checks?.[i] ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>` : ""}
+        ${a.done ? `<p class="muted">${esc(a.done)}</p>` : `<div class="row">
+          ${j.st === "hold" ? (isAdmin() ? `<button class="btn pri" data-done="${k}|방문 기록 확인 완료">기록 검토 (미완료)</button><button class="btn" data-done="${k}|담당자에게 입력 요청">입력 요청 기록</button>` : `<button class="btn pri" data-chk="${j.p.id}">지금 기록하기</button>`)
+          : `${x.step < 2 && (a.owner || j.p.vid) === D.me ? `<button class="btn" data-accept="${esc(k)}">담당 인수</button>` : ""}<button class="btn pri" data-done="${k}|방문해서 만남">방문해서 만남</button><button class="btn" data-done="${k}|전화로 안부 확인">전화로 확인</button>${isAdmin() ? `<button class="btn" data-done="${k}|외부 기관에 연계">기관 연계</button>` : ""}`}
+        </div>`}
+        <details class="ibx-audit"><summary>변경 이력 ${(a.events || []).length}건</summary><ul>${(a.events || []).slice(-8).reverse().map(e => `<li><time>${md(e.t)} ${hm(e.t)}</time> ${esc(EVT[e.type] || e.type)}${e.reason ? " · " + esc(e.reason) : ""}${e.note ? " · " + esc(e.note) : ""}${e.by ? " · " + esc(staff(e.by).name) : ""}</li>`).join("") || "<li>기록 없음</li>"}</ul></details>
+      </div></details>`; };
+  const chip = (key, val, t, n) => `<button class="chip ${f[key] === val ? "on" : ""}" data-ibx="${key}|${val}" aria-pressed="${f[key] === val}">${t}${n == null ? "" : ` <b>${n}</b>`}</button>`;
+  return `<div class="title"><h1>확인 필요</h1><p>미처리 <b>${cnt("open")}</b>건 · 기한 초과 ${cnt("overdue")}건</p></div>
+    ${sos.length ? `<section class="ibx-sos" aria-labelledby="sosT"><h2 id="sosT">본인 도움 요청 ${sos.length}건</h2><p class="note">일반 배정·필터와 분리해 항상 먼저 보입니다. 직접 확인 전에는 닫히지 않습니다.</p>${sos.map(row).join("")}</section>` : ""}
+    <div class="ibx-filters" role="group" aria-label="업무 필터">
+      <input id="ibq" type="search" placeholder="이름·동·담당자 검색" value="${esc(ibx.q)}" autocomplete="off" aria-label="업무 검색">
+      <div class="chips">${chip("st", "open", "미처리", cnt("open"))}${chip("st", "doing", "처리 중", cnt("doing"))}${chip("st", "overdue", "기한 초과", cnt("overdue"))}${chip("st", "closed", "종료", cnt("closed"))}</div>
+      <div class="chips">${chip("urg", "all", "긴급도 전체")}${chip("urg", "urgent", "우선 확인")}${chip("urg", "normal", "재확인")}</div>
+      <div class="ibx-selects"><label>담당자<select data-ibxsel="owner"><option value="all">전체</option>${owners.map(o => `<option value="${o}" ${f.owner === o ? "selected" : ""}>${esc(staff(o).name)}</option>`).join("")}</select></label>
+        <label>지역<select data-ibxsel="dong"><option value="all">전체</option>${dongs.map(o => `<option value="${esc(o)}" ${f.dong === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label></div>
+    </div>
+    <div class="list ibx-list">${list.map(row).join("")}<div class="empty" id="ibqEmpty" ${list.length ? "hidden" : ""}>조건에 맞는 업무가 없습니다.</div></div>`;
+}
+const EVT = { detected: "발견", escalated: "단계 상향", changed: "판정 변경", lapsed: "신호 해제(직접 확인 아님)", progress: "진행", accepted: "담당 인수", reassigned: "담당 변경", resolved: "직접 확인으로 종료" };
 function doneAlert(k,txt){
  const a=D.alerts[k],p=a&&person(a.pid);
  if(!a||a.done||a.superseded||!canAccessPerson(p)||!qActive(staff(D.me)))return;
@@ -608,9 +643,24 @@ function moreHTML() {
       <button data-act="export"><span class="ic c-gray">${icon("report")}</span><div><b>데이터 백업 받기</b><small>지금 기록 전체를 파일로 저장</small></div><span class="go">›</span></button>
       <button data-act="import"><span class="ic c-gray">${icon("reset")}</span><div><b>백업에서 되살리기</b><small>받아 둔 파일로 기록 복구</small></div><span class="go">›</span></button>
     </div>` : ""}
-    <div class="tipday"><small>오늘의 한 줄</small><p>${TIPS[Math.floor(today0() / DAY) % TIPS.length]}</p></div>
-    <div class="sec"><h2>기관 업무 체험</h2></div><div class="menu">${it("geo","report","c-blue","실데이터 배분 검증","실제 동별 인구자료로 정원 분포 비교")}${it("lab","report","c-coral","돌봄 공백 실험실","같은 확인 인원에서 두 배정 방식 비교")}${it("handover","check","c-blue","돌봄 인수인계","기관별 가상 업무 인수·결과 확인")}</div>
-    ${evidenceMenu()}
+    <div class="sec"><h2>사업 설계 순서</h2><small>같은 시나리오로 이어집니다</small></div><div class="menu menu-steps">
+      ${it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설")}
+      ${it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동")}
+      ${it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교")}
+      ${it("lab","report","c-indigo","4. 업무 배정 비교","배분 엔진과 대규모 합성 실험 결과")}
+      ${isAdmin() ? it("evaluation","check","c-blue","5. 성과 검증","분모·산식이 있는 평가 지표(합성)") : ""}
+      ${it("summary","book","c-gray","6. 사업 요약 인쇄","A4 2쪽 제안서용 요약")}
+    </div>
+    <div class="sec"><h2>근거와 현장 검증</h2></div><div class="menu">
+      ${it("evidence","report","c-indigo","공식 통계와 사업 근거","고령자 통계·노인실태조사·행정구역 개편")}
+      ${it("region","report","c-blue","지역 독거노인 현황","2025년 24개 동 원자료")}
+      ${it("field","check","c-teal","현장 검증·도입 계획","실무자 검토, 가상 사례 시험, 시범 운영 기준")}
+      ${it("tour","book","c-coral","60초 사업 체험","발견부터 복지 지원까지")}
+    </div>
+    <div class="sec"><h2>현장 업무</h2></div><div class="menu">
+      ${it("handover","check","c-blue","돌봄 인수인계","기관별 가상 업무 인수·결과 확인")}
+      ${isAdmin() ? it("intake","people","c-green","신규 돌봄 접수","동의 및 담당자 검토 (모의)") : ""}
+    </div>
     <div class="sec"><h2>알아두면 좋은 것</h2></div><div class="menu">
       ${it("facts", "report", "c-blue", "숫자로 보는 우리 동네", "평균 나이·동별 인원·담당자별 연락 시도 (가상 기록)")}
       ${it("tips", "check", "c-green", "방문 체크리스트", "만나면 꼭 살필 것 8가지, 계절별 주의")}
@@ -850,12 +900,14 @@ function render() {
   const active = SUBVIEWS[view] || view;
   app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary","caremap"].includes(view) ? " wide" : ""} view-${view}">
     <div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div>
-    <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" data-act="bell" aria-label="알림 ${unread}건">${icon("bell")}${unread ? `<span class="badge">${unread > 99 ? "99+" : unread}</span>` : ""}</button>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" data-act="bell" aria-label="읽지 않은 알림 ${unread}건 (처리할 업무 수와 별개)" title="읽지 않은 알림">${icon("bell")}${unread ? `<span class="dot-new" aria-hidden="true"></span>` : ""}</button>
     <button class="who" data-go="more"><i>${esc(me.name[0])}</i>${esc(me.name)}</button></div></div>
     <div class="demo-strip">시연 전용 · 가상 인물 및 기록 / 개인정보 입력 금지</div><main id="view">${back}${body}</main></div>
     <nav class="tabs" aria-label="주요 메뉴"><div>${TABS.map(([k, t, ic]) => `<button class="${k === active ? "on" : ""}" data-go="${k}" aria-current="${k === active}">${icon(ic)}${t}${k === "alerts" && open ? `<span class="badge">${open}</span>` : ""}</button>`).join("")}</div></nav>`;
   const q = document.getElementById("pq");
   const aqi = document.getElementById("aq"); if (aqi) { aqi.addEventListener("input", () => { aq = aqi.value; }); liveFilter(aqi, ".list [data-q]", "aqEmpty"); }
+  const ibq = document.getElementById("ibq"); if (ibq) { ibq.addEventListener("input", () => { ibx.q = ibq.value; }); liveFilter(ibq, ".ibx-list [data-q]", "ibqEmpty"); }
+  document.querySelectorAll("[data-ibxsel]").forEach(el => el.addEventListener("change", () => { ibx[el.dataset.ibxsel] = el.value; render(); }));
   if (q) { q.addEventListener("input", () => { pq = q.value; }); liveFilter(q, ".list [data-q]", "pqEmpty", n => { const c = document.getElementById("pqn"); if (c) c.textContent = n; }); }
 }
 
@@ -887,6 +939,8 @@ document.addEventListener("click", e => {
   if (d.wk !== undefined) { const v = +d.wk; if (v === 0) { wk = 0; selDay = 0; } else { wk = Math.min(0, wk + v); const ws = weekStart(wk); selDay = Math.max(0, Math.round((today0() - (wk === 0 ? today0() : ws + 6 * DAY)) / DAY)); } if (vtab === 0 && selDay > 0) vtab = 2; render(); return; }
   if (d.pf) { pf = pf === d.pf && view === "people" ? "all" : d.pf; go("people"); return; }
   if (d.rp) { rp = d.rp; render(); return; }
+  if (d.ibx) { const [key, val] = d.ibx.split("|"); ibx[key] = val; render(); return; }
+  if (d.accept) { const a = D.alerts[d.accept]; if (a && !a.done && !a.superseded && (a.owner || person(a.pid)?.vid) === D.me && !(a.events || []).some(e => e.type === "accepted")) { const t = Date.now(); (a.events = a.events || []).push({ t, type: "accepted", by: D.me }); a.acceptedAt = t; addLog(person(a.pid).code + " 확인 업무 인수"); save(); render(); toast("담당을 인수했어요"); } return; }
   if (d.done) { const i = d.done.lastIndexOf("|"); doneAlert(d.done.slice(0, i), d.done.slice(i + 1)); return; }
   if (d.ck) { if(!isAdmin())return; const cut = d.ck.lastIndexOf("|"), k = d.ck.slice(0, cut), i = d.ck.slice(cut + 1); const a = D.alerts[k]; if (a) { a.checks[i] = b.checked; addLog(`${person(a.pid)?.name} 연계 체크: ${b.parentElement.textContent.trim()} ${b.checked ? "완료" : "취소"}`); save(); const y = scrollY; render(); scrollTo(0, y); } return; }
   if (d.step) { if (!isAdmin()) return; const [k, dd, mn, mx] = d.step.split("|"); const old = D.rules[k]; D.rules[k] = Math.max(+mn, Math.min(+mx, old + +dd)); if (D.rules[k] !== old) addLog(`판정 기준 변경: ${k} ${old} → ${D.rules[k]}`); render(); return; }
@@ -928,7 +982,7 @@ document.addEventListener("click", e => {
 function login(id) { D.me = id; loginPick = null; pin = ""; view = "home"; save(); render(); scrollTo(0, 0); toast(`${staff(id).name}님, 반가워요`); }
 function bellSheet() {
   const items = D.feed.filter(f => isAdmin() || f.to === D.me).slice(-30).reverse(), seen = (D.seen || {})[D.me] || 0;
-  openSheet(`<div class="row" style="justify-content:space-between"><h3>알림</h3><button class="btn sm" data-close>닫기</button></div><div class="sub">위험 신호 판정, 입력 요청이 여기에 쌓입니다</div>
+  openSheet(`<div class="row" style="justify-content:space-between"><h3>알림</h3><button class="btn sm" data-close>닫기</button></div><div class="sub">판정·입력 요청 알림입니다. 처리할 업무 수는 “확인 필요” 탭에서 따로 셉니다.</div>
     <div class="tl">${items.map(f => `<div class="${f.t > seen ? "new" : ""}"><span class="pill ${f.st}" style="flex:none">${LABEL[f.st]}</span><span style="flex:1"><b>${esc(person(f.pid)?.name)}</b> ${esc(f.msg)}<br><small class="muted">${md(f.t)} ${hm(f.t)} · ${esc(staff(f.to).name)}에게</small></span></div>`).join("") || `<div class="empty">알림이 없습니다.</div>`}</div>`);
   D.seen = D.seen || {}; D.seen[D.me] = Date.now(); save(); render();
 }
