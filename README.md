@@ -36,6 +36,9 @@
 firebase deploy --only hosting:anbu
 ```
 주소 https://anbu-chulseokbu.web.app/ — 이번 작업으로 실제 배포하지 않았음.
+
+폰에서 배포 (GitHub Actions): 저장소 → **Actions** → **배포** → **Run workflow** → `preview`(7일 미리보기 주소) 또는 `live`(실사이트). 테스트(`node test/smoke.cjs .`)가 통과해야 올라갑니다.
+처음 한 번 저장소 Settings → Secrets and variables → Actions에 `FIREBASE_SERVICE_ACCOUNT`(stroke-web-1fa90 서비스 계정 키 JSON)를 넣어야 합니다.
 원본 프로젝트의 데이터는 그대로 두고 별도 작업본에서 수정. 로컬 체험 저장 키 v12로 분리.
 
 

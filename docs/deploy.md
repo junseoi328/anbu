@@ -16,7 +16,7 @@ firebase hosting:sites:list --project stroke-web-1fa90
 ```
 
 ## 배포 방법 1: GitHub Actions (PR 반영 후)
-GitHub → 이 저장소 → Actions → **안부 출석부 배포** → Run workflow (브랜치 main). 테스트가 통과해야 배포하고, 끝나면 배포 주소의 버전을 확인합니다. 시크릿 이름은 `FIREBASE_SERVICE_ACCOUNT`여야 합니다.
+GitHub → 이 저장소 → Actions → **배포** → Run workflow → 대상 `preview`(7일 미리보기 주소) 또는 `live`(실사이트), 브랜치 main. 테스트(스모크·반례·데이터 검산)가 통과해야 배포하고, `live`는 끝난 뒤 실사이트 버전을 확인합니다. 시크릿 이름은 `FIREBASE_SERVICE_ACCOUNT`여야 합니다.
 
 ## 배포 방법 2: 내 PC(안부 호스팅만)
 ```
