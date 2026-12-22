@@ -30,5 +30,17 @@ Anbu (Korean for "checking in") is a care-coordination web app for social worker
 - 세로: 어르신 화면(휴대폰 폭)
 각 JPG/PNG, 폭 4,750px 이하, 5MB 이하, RGB. 파일명 "Entry-ID – Anbu – 1/2".
 
+## 만든 파일 (2026-12-23)
+- 포스터: [`if/anbu-poster-A1.pdf`](if/anbu-poster-A1.pdf) — A1 가로 841×594mm, 0.96MB, 영어(화면 캡처 속 한글 UI 제외)
+- 가로 이미지: [`if/anbu-image-landscape.jpg`](if/anbu-image-landscape.jpg) — 3600×2400, 담당자 대시보드
+- 세로 이미지: [`if/anbu-image-portrait.jpg`](if/anbu-image-portrait.jpg) — 2400×3600, 어르신 화면
+- 다시 만들기: `python3 tools/make-if-poster.py` (Pillow, Inter 폰트). 입력은 `if/src/`의 실사이트 캡처(합성 시연 데이터).
+
+한계:
+- iF가 주는 **예시 템플릿을 쓰라고 함**(FAQ). 템플릿은 공식 페이지가 이 환경에서 열리지 않아 받지 못했습니다. 제출 전 템플릿과 배치를 맞춰야 할 수 있습니다.
+- 화면 캡처 원본 해상도가 낮아(데스크톱 1417px, 휴대폰 500px) 크게 키우면 흐릿할 수 있습니다. 고해상도 기기에서 다시 캡처해 `if/src/`를 바꾸고 스크립트를 돌리면 됩니다.
+- 화면 안 글자는 한국어입니다. 캡션에 "Interface in Korean"을 적었습니다.
+- 23.4%는 스마트폰 보유율 76.6%에서 계산한 값으로 포스터에 함께 적었습니다.
+
 ## 사용자가 할 일
 my iF 계정 생성, 학생증 업로드, 포스터 PDF·이미지 업로드, 제출. (계정 생성과 제출은 본인만 할 수 있습니다.)
