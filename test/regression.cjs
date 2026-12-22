@@ -7,14 +7,14 @@ function boot(opts = {}) {
   const mem = new Map(Object.entries(opts.stored || {}));
   const storage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { if (opts.failSave) throw new Error("QuotaExceededError"); mem.set(k, v); }, removeItem: k => mem.delete(k) };
   const c = vm.createContext({ console, Date, Math, JSON, localStorage: storage, sessionStorage: storage, location: { hash: "#home", protocol: "https:" }, history: { pushState() {}, replaceState() {} },
-    document: { createElement() { const a = node("created"); a.click = () => downloads.push({ name: a.download, href: a.href }); return a; }, getElementById: node, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, body: { appendChild() {} }, documentElement: { dataset: {}, classList: { toggle() {} } } },
+    document: { createElement() { const a = node("created"); a.click = () => downloads.push({ name: a.download, href: a.href }); return a; }, getElementById: node, addEventListener(t, f) { if (t === "click") (c.__click = f); }, querySelector() { return null; }, querySelectorAll() { return []; }, body: { appendChild() {} }, documentElement: { dataset: {}, classList: { toggle() {} } } },
     addEventListener() {}, window: {}, navigator: {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, matchMedia() { return { matches: true }; }, confirm: () => true, prompt: () => null,
     Blob: class { constructor(parts) { this.text = parts.join(""); } }, URL: { createObjectURL: b => b, revokeObjectURL() {} } });
-  for (const f of ["public-data.js", "data.js", "sim.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","field-review.js", "summary.js", "app.js"]) {
+  for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","field-review.js", "summary.js", "app.js"]) {
     let s = fs.readFileSync(dir + "/" + f, "utf8"); if (f === "app.js") s = s.replace(/\brender\(\);\s*$/, "");
     vm.runInContext(s, c, { filename: f });
   }
-  vm.runInContext("var __toasts=[];toast=function(m){__toasts.push(m)};", c);
+  vm.runInContext("var __toasts=[];toast=function(m){__toasts.push(m)};var clickData=function(d){const b={dataset:d,checked:false};__click({target:{closest:s=>/button/.test(s)?b:null}});};", c);
   const run = x => vm.runInContext(x, c);
   return { run, mem, downloads };
 }
@@ -159,6 +159,65 @@ ok("100명 기준 확인 업무시간과 필요 인력 계산, 부족 시 표시
   assert.ok(w.weeklyHours > 0); assert.ok(w.requiredStaff >= 1); assert.equal(typeof w.shortfall, "boolean");
   const big = JSON.parse(run(`JSON.stringify(workloadPlan({participants:1e9,months:6,visitsPerWeek:2,callShare:0.5,visitMin:40,callMin:10,travelMin:20,staffHoursPerWeek:20,staff:2}))`));
   assert.ok(Number.isFinite(big.weeklyHours)); assert.equal(big.shortfall, true);
+});
+
+console.log("2차 P0: 시연 데이터·업무 인박스·시나리오");
+const counts = run => JSON.parse(run(`(()=>{const js=D.P.map(judge),c={};js.forEach(j=>c[j.st]=(c[j.st]||0)+1);return JSON.stringify(c)})()`));
+ok("며칠 뒤 다시 열어도 시연 상태 분포가 처음과 같다(날짜 노후화 방지)", () => {
+  const a = boot(); const fresh = counts(a.run);
+  a.run(`shiftDemoTime(D,-5*DAY);D.seedDay-=5*DAY;save()`);              // 5일 전에 저장된 데이터처럼
+  const stored = Object.fromEntries(a.mem); const b = boot({ stored });
+  assert.deepEqual(counts(b.run), fresh); assert.equal(b.run("D.seedDay"), b.run("today0()"));
+  assert.ok((fresh.bad || 0) + (fresh.warn || 0) < 15, "확인 필요가 24명 중 대부분이 되면 안 됨");
+});
+ok("합성 성과 화면: 완료율·기한 내 확인율이 0%로만 보이지 않음(합성 이력 표시)", () => {
+  const { run } = boot(); const e = JSON.parse(run(`JSON.stringify(evalStats(D.P.map(judge)))`));
+  assert.ok(e.closed > 0 && e.alerts >= e.closed); assert.ok(e.eligible > 0 && e.eligibleTimely > 0 && e.eligibleTimely < e.eligible, "기한 내 확인율은 0%도 100%도 아닌 합성 값");
+  assert.ok(e.lapsed > 0, "직접 확인 없이 사라진 사건도 분모에 남는다");
+});
+ok("정원 24명 선택 → 사업비·업무 배정·사업 요약 모두 24명", () => {
+  const { run, mem } = boot(); run(`D.me="s0";handleGeo({geoslots:"24"})`);
+  assert.equal(run("calculatePlan(plan).rows.reduce((s,r)=>s+r.slots,0)"), 24);
+  assert.equal(run("engineFromPlan().n"), Math.round(24 * 2 * 3 / 7));
+  assert.ok(run(`summaryHTML()`).includes("24명"));
+  const b = boot({ stored: Object.fromEntries(mem) }); assert.equal(b.run("plan.participants"), 24, "새로고침 뒤에도 유지");
+});
+ok("시나리오 저장·불러오기·복제·비교·삭제, 잘못된 저장값은 정리", () => {
+  const { run, mem } = boot(); run(`D.me="s0";plan.participants=50`);
+  run(`handleEvidencePlus({scnsave:""})`); run(`plan.participants=200`); run(`handleEvidencePlus({scndup:"0"})`); run(`handleEvidencePlus({scncmp:"0"})`);
+  assert.ok(run(`planHTML()`).includes("현재와 비교")); assert.equal(run("SCN.saved.length"), 2);
+  run(`handleEvidencePlus({scnload:"0"})`); assert.equal(run("plan.participants"), 50);
+  const bad = boot({ stored: { anbu_scenario_v1: JSON.stringify({ current: { participants: -5, scope: "<img>", mode: "x", staff: "abc" }, saved: [{ name: "<b>x", plan: { participants: 99999 } }] }) } });
+  assert.equal(bad.run("plan.participants"), 1); assert.equal(bad.run("plan.scope"), "전체"); assert.equal(bad.run("SCN.saved[0].plan.participants"), 1000);
+  assert.ok(!bad.run(`planHTML()`).includes("<b>x"), "저장된 이름은 이스케이프");
+});
+ok("대체 담당: 가용시간·업무량 표시, 사유와 이전 담당이 이력에 남음", () => {
+  const { run } = boot(); run(`D.me="s0";var k=Object.keys(D.alerts).find(k=>!D.alerts[k].done&&!D.alerts[k].superseded)||(syncAlerts(D.P.map(judge)),Object.keys(D.alerts).find(k=>!D.alerts[k].done&&!D.alerts[k].superseded));`);
+  run(`var __sh="";openSheet=h=>{__sh=h};handleEnhancement({assignalert:k})`); const html = run("__sh"); assert.ok(html.includes("가동률") && html.includes("변경 사유"));
+  const L = JSON.parse(run(`JSON.stringify(staffLoad(D.staff[1]))`)); assert.ok(L.hours === 30 && L.need > 0 && L.util > 0);
+  run(`var to=D.staff.find(s=>s.id!==(D.alerts[k].owner)&&s.role!=="admin").id;document.getElementById("own-reason").value="담당자 업무 과다";handleEnhancement({owner:k,staff:to})`);
+  const ev = JSON.parse(run(`JSON.stringify(D.alerts[k].events.filter(e=>e.type==="reassigned"))`));
+  assert.equal(ev.length, 1); assert.equal(ev[0].reason, "담당자 업무 과다"); assert.ok(run(`!!D.alerts[k].backupOwner`));
+});
+ok("인박스: 본인 요청은 필터와 별개로 맨 위, 담당 인수는 담당자만, 기한 초과 필터", () => {
+  const { run } = boot(); fresh(run);
+  run(`D.R.push({id:"sos",pid:tp.id,vid:null,t:Date.now()-60e3,kind:"self",note:"도움 요청",alarm:true});syncAlerts(D.P.map(judge));ibx={q:"",st:"closed",urg:"normal",owner:"all",dong:"all"}`);
+  const h = run(`alertsHTML(D.P.map(judge))`); assert.ok(h.includes("본인 도움 요청 1건") && h.indexOf("ibx-sos") < h.indexOf("ibx-filters"));
+  const k = run(`alertKey(judge(tp))`); run(`D.alerts["${k}"].owner="s1"`);
+  const before = run(`(D.alerts["${k}"].events||[]).length`);
+  run(`D.me="s3";clickData({accept:"${k}"})`); assert.equal(run(`(D.alerts["${k}"].events||[]).length`), before, "담당자가 아니면 인수 불가");
+  run(`D.me="s1";clickData({accept:"${k}"})`);
+  assert.equal(run(`flowStep(D.alerts["${k}"],tp.id)`), 2); assert.equal(run(`(D.alerts["${k}"].events||[]).length`), before + 1);
+  run(`D.alerts["${k}"].dueAt=Date.now()-3*36e5;ibx={q:"",st:"overdue",urg:"all",owner:"all",dong:"all"}`);
+  assert.ok(run(`ibxItems(D.P.map(judge)).some(x=>x.k==="${k}"&&x.state==="overdue")`));
+});
+ok("형평 보정 배분: λ=0은 인구 비례, λ=1은 균등, 정원 합계 보존", () => {
+  const { run } = boot(); const rows = "PUBLIC_DATA.district.dongs";
+  for (const n of [7, 24, 100, 333]) {
+    assert.equal(run(`allocateBlend(${n},${rows},0.3).reduce((s,r)=>s+r.slots,0)`), n);
+    assert.equal(run(`JSON.stringify(allocateBlend(${n},${rows},0).map(r=>r.slots))===JSON.stringify(allocateSlots(${n},${rows}).map(r=>r.slots))`), true);
+    assert.ok(run(`(a=>Math.max(...a)-Math.min(...a))(allocateBlend(${n},${rows},1).map(r=>r.slots))`) <= 1);
+  }
 });
 
 console.log(`PASS: regression ${n}건`);

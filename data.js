@@ -19,11 +19,11 @@ const RES = [
   { id: "r7", name: "(가상) 나래 행정복지센터", cat: "기타 생활지원", area: "전 지역", desc: "긴급복지·급여 상담", cond: "기관 판단", avail: 1 },
 ];
 const STAFF = [
-  { id: "s0", name: "김하늘", role: "admin", title: "사회복지사 (관리자)" },
-  { id: "s1", name: "박선영", role: "worker", title: "생활지원사" },
-  { id: "s2", name: "이정민", role: "worker", title: "생활지원사" },
-  { id: "s3", name: "최도윤", role: "volunteer", title: "봉사자" },
-  { id: "s4", name: "한서진", role: "volunteer", title: "봉사자" },
+  { id: "s0", name: "김하늘", role: "admin", title: "사회복지사 (관리자)", hours: 10 },
+  { id: "s1", name: "박선영", role: "worker", title: "생활지원사", hours: 30 },
+  { id: "s2", name: "이정민", role: "worker", title: "생활지원사", hours: 30 },
+  { id: "s3", name: "최도윤", role: "volunteer", title: "봉사자", hours: 8 },
+  { id: "s4", name: "한서진", role: "volunteer", title: "봉사자", hours: 6 },
 ];
 
 /* 예시 데이터 만들기: 대상자 24명, 최근 45일 방문 기록. 이름 대신 가명 코드 */
@@ -74,10 +74,19 @@ function seedData() {
   keep.push({ id: "rn9", pid: "p15", vid: P[15].vid, t: today0() + 8 * 36e5, kind: "nbr", alarm: 1, note: P[15].nbr[0].name + ": 며칠째 안 보이세요" });
   keep.forEach(r => { r.t=Math.min(r.t,Date.now()); if(r.kind==="nbr") r.vid=null; });
   P.forEach(p=>{p.consents=defaultConsents(!!p.nbr.length);});
+  /* 지난 30일 합성 사건 이력: 기한 내 해결·기한 초과 해결·직접 확인 없이 사라진 사건을 섞어 평가 화면이 0%로만 보이지 않게 함(실측 아님) */
+  const AH = {};
+  [[26, 2, 1, "warn", "s1"], [22, 5, 3, "bad", "s0"], [19, 1, 1, "warn", "s2"], [15, 30, 6, "bad", "s0"], [12, 3, 2, "warn", "s1"], [9, null, null, "warn", "s3"], [7, 2, 1, "bad", "s0"], [4, 6, 2, "warn", "s2"]]
+    .forEach(([dd, doneH, actH, st, owner], i) => {
+      const at = ago(dd) + 10 * 36e5, due = at + (st === "bad" ? 4 : 24) * 36e5, pid = "p" + ((i * 5 + 2) % 24), id = "hist|" + i;
+      const done = doneH === null ? null : at + doneH * 36e5;
+      AH[id] = { at, pid, st, owner, dueAt: due, incidentId: id, firstDetectedAt: at, firstActionAt: actH === null ? null : at + actH * 36e5, done: done ? "직접 " + (i % 2 ? "통화" : "만남") + " 기록(합성 이력)" : null, doneAt: done, resolvedAt: done, resolutionReason: done ? "직접 확인" : null,
+        superseded: done ? null : at + 30 * 36e5, lapsedAt: done ? null : at + 30 * 36e5, checks: {}, severityHistory: [{ st, at }], events: [{ t: at, type: "detected", st }].concat(done ? [{ t: done, type: "resolved", how: "직접 확인" }] : [{ t: at + 30 * 36e5, type: "lapsed" }]), synthetic: true };
+    });
   return {
-    v: 13, staff: STAFF.map(s => ({ ...s, q: s.role === "admin" ? {} : Object.fromEntries(QS.slice(0, Math.floor(new Date().getMonth() / 3) + 1).slice(s.id === "s4" ? -1 : -2).map(q => [q, s.id === "s3" ? "연희동" : ""])) })), P, R: keep,
+    v: 13, seedDay: today0(), staff: STAFF.map(s => ({ ...s, q: s.role === "admin" ? {} : Object.fromEntries(QS.slice(0, Math.floor(new Date().getMonth() / 3) + 1).slice(s.id === "s4" ? -1 : -2).map(q => [q, s.id === "s3" ? "연희동" : ""])) })), P, R: keep,
     rules: { warnMiss: 2, warnDays: 3, badDays: 5, holdDays: 7 },
-    alerts: {}, cases: C, feed: [], intakes: [], log: [{ t: ago(12) + 10 * 36e5, who: "s0", msg: `${P[4].name} 어르신 담당을 최도윤 → 박선영으로 변경` }],
+    alerts: AH, cases: C, feed: [], intakes: [], log: [{ t: ago(12) + 10 * 36e5, who: "s0", msg: `${P[4].name} 어르신 담당을 최도윤 → 박선영으로 변경` }],
     notice: [
       { id: "n0", t: ago(1) + 9 * 36e5, by: "s0", pin: true, title: "한파 기간 방문 때 난방 꼭 확인해 주세요", body: "이번 주 최저기온이 영하로 내려갑니다.\n방문하시면 보일러가 켜져 있는지, 전기장판을 너무 높게 쓰시지 않는지 함께 봐 주세요.\n난방비 지원이 필요한 분은 기록 메모에 '생활 물품 지원 필요'로 남겨 주시면 됩니다." },
       { id: "n1", t: ago(4) + 14 * 36e5, by: "s0", title: "다음 달 봉사자 교육 일정 안내", body: "다음 달 첫째 주 수요일 오후 2시, 복지관 2층에서 안부 방문 교육이 있습니다.\n처음 오시는 봉사자분은 꼭 참석해 주세요." },
@@ -112,6 +121,26 @@ let D, saveFailed = false;
 try { D = migrate(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
 if (!D) for (const k of OLD_KEYS) { try { D = migrate(JSON.parse(localStorage.getItem(k))); } catch (e) {} if (D) break; }
 if (!D) D = seedData();
+/* 시연 데이터가 날짜가 지나며 낡지 않게: 마지막으로 연 날 이후 지난 일수만큼 모든 시각을 함께 옮긴다(상대 간격 유지). 공개 시연 전용. */
+const TIME_KEYS = /^(t|at|since|from|to|doneAt|dueAt|firstDetectedAt|firstActionAt|lastAction|resolvedAt|lapsedAt|superseded|plan|given|endedAt|acceptedAt)$/;
+function shiftDemoTime(x, dt) {
+  if (Array.isArray(x)) { x.forEach(v => shiftDemoTime(v, dt)); return; }
+  if (!x || typeof x !== "object") return;
+  for (const [k, v] of Object.entries(x)) {
+    if (typeof v === "number" && v > 1e12 && TIME_KEYS.test(k)) x[k] = v + dt;
+    else if (v && typeof v === "object") shiftDemoTime(v, dt);
+  }
+}
+function refreshDemoDates(data) {
+  if (!data.seedDay) data.seedDay = today0();
+  const days = Math.round((today0() - data.seedDay) / DAY);
+  if (days <= 0) return 0;
+  shiftDemoTime(data, days * DAY);
+  if (data.seen) for (const k in data.seen) if (typeof data.seen[k] === "number") data.seen[k] += days * DAY;
+  data.seedDay = today0();
+  return days;
+}
+refreshDemoDates(D);
 /* 저장 실패를 삼키지 않는다: 실패하면 화면에 알리고 false를 돌려준다 */
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(D)); saveFailed = false; return true; }
