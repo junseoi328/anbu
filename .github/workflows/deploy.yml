@@ -1,0 +1,50 @@
+# 폰에서 배포: GitHub 앱(또는 폰 브라우저) → 이 저장소 → Actions → "배포" → Run workflow → 대상 고르기
+#   preview = 7일짜리 미리보기 주소에 올림(실사이트는 그대로). 주소는 실행 결과 Summary에 나옴
+#   live    = anbu-chulseokbu.web.app 실사이트에 배포
+# 필요한 설정: Settings → Secrets and variables → Actions → New repository secret
+#   FIREBASE_SERVICE_ACCOUNT  Firebase 프로젝트 stroke-web-1fa90의 서비스 계정 키 JSON 전체 (역할: Firebase Hosting 관리자)
+# main에 푸시해도 자동으로 배포되지 않는다 (공모전 심사 중인 사이트라 사람이 눌러야만 실행)
+name: 배포
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "어디에 올릴까요 (preview=미리보기 주소, live=실사이트)"
+        type: choice
+        options: [preview, live]
+        default: preview
+      ref:
+        description: 배포할 브랜치 (비우면 main)
+        default: main
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    env:
+      T: ${{ inputs.target || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref || 'main' }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 테스트
+        run: |
+          for f in *.js; do node --check "$f" || exit 1; done
+          node test/smoke.cjs .
+      - name: 서비스 계정 준비
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$SA" || { echo "FIREBASE_SERVICE_ACCOUNT 시크릿이 없어요"; exit 1; }
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: 미리보기 주소에 배포
+        if: env.T == 'preview'
+        run: npx --yes firebase-tools@15 hosting:channel:deploy preview --only anbu --expires 7d --project stroke-web-1fa90 --non-interactive | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 실사이트에 배포
+        if: env.T == 'live'
+        run: npx --yes firebase-tools@15 deploy --only hosting:anbu --project stroke-web-1fa90 --non-interactive | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 서비스 계정 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
