@@ -2,7 +2,7 @@ const fs=require("fs"),vm=require("vm"),assert=require("assert"); const dir=proc
 const nodes=new Map(); function node(id){if(!nodes.has(id))nodes.set(id,{innerHTML:"",value:"",appendChild(){},remove(){},addEventListener(){},querySelector(){return null;},querySelectorAll(){return []},classList:{toggle(){},add(){},remove(){}}});return nodes.get(id);}
 const storage={getItem(){return null;},setItem(){},removeItem(){}};
 const c=vm.createContext({console,Date,Math,localStorage:storage,sessionStorage:storage,location:{hash:"#home",protocol:"https:"},history:{pushState(){},replaceState(){}},document:{createElement(){return node('created')},getElementById:node,addEventListener(){},querySelector(){return null;},querySelectorAll(){return []},documentElement:{dataset:{},classList:{toggle(){}}}},addEventListener(){},window:{},navigator:{},scrollTo(){},setTimeout(){},clearTimeout(){},matchMedia(){return {matches:true}}});
-for(const f of ["public-data.js","data.js","sim.js","enhancements.js","evidence-plus.js","field-review.js","app.js"]){let source=fs.readFileSync(dir+"/"+f,"utf8");if(f==="app.js")source=source.replace(/\brender\(\);\s*$/,"");vm.runInContext(source,c,{filename:f})}
+for(const f of ["public-data.js","data.js","sim.js","enhancements.js","evidence-plus.js","field-review.js","summary.js","app.js"]){let source=fs.readFileSync(dir+"/"+f,"utf8");if(f==="app.js")source=source.replace(/\brender\(\);\s*$/,"");vm.runInContext(source,c,{filename:f})}
 const run=x=>vm.runInContext(x,c);
 assert.equal(run("D.P.length"),24);assert.equal(run("PUBLIC_DATA.district.dongs.length"),24); assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.alone,0)"),24523);assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.elderly,0)"),93707);assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.centenarian,0)"),29);assert.equal(run("syntheticDongAllocation(24).length"),24);assert.equal(run("D.R.some(r=>r.t>Date.now())"),false);
 run('D.me="s0";syncAlerts(judgeAll())');
@@ -48,8 +48,9 @@ assert(!node('app').innerHTML.includes('같은 인력, 다른 확인 순서'));
 console.log('PASS: V8 landing interactive preview, valid cap range, focused home and preserved research navigation.');
 // V9 retains the main workflows while making the public page and dialog more legible.
 run('D.me=null;loginPick=null;render()');
-assert(node('app').innerHTML.includes('필요한 복지 지원과 사후 확인까지 이어갑니다'));
-assert(!node('app').innerHTML.includes('class="landing-flow"'));
+// V10: 지시서 5절 — 첫 화면 대표 문구, 발견→배정→연결→전달 검증→다음 배분 흐름, 기존 사업 대비 보완점, 사업 요약 진입
+{const h=node('app').innerHTML;assert(h.includes('필요한 지원이 전달될 때까지'));assert(h.includes('class="landing-flow"'));assert(h.includes('class="landing-gap"'));assert(h.includes('data-entry="summary"'));assert(h.indexOf('data-tourstart')<h.indexOf('landing-flow'));}
+run('view="summary";D.me="s0";render()');assert(node('app').innerHTML.includes('인쇄 또는 PDF 저장'));assert(node('app').innerHTML.includes('15,000,000원'));run('D.me=null;loginPick=null;render()');
 run('D.me="s0";view="home";render()');
 assert(node('app').innerHTML.includes('오늘의 안부를 확인하세요'));
 assert(node('app').innerHTML.includes('aria-label="주요 메뉴"'));

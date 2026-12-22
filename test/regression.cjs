@@ -10,7 +10,7 @@ function boot(opts = {}) {
     document: { createElement() { const a = node("created"); a.click = () => downloads.push({ name: a.download, href: a.href }); return a; }, getElementById: node, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, body: { appendChild() {} }, documentElement: { dataset: {}, classList: { toggle() {} } } },
     addEventListener() {}, window: {}, navigator: {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, matchMedia() { return { matches: true }; }, confirm: () => true, prompt: () => null,
     Blob: class { constructor(parts) { this.text = parts.join(""); } }, URL: { createObjectURL: b => b, revokeObjectURL() {} } });
-  for (const f of ["public-data.js", "data.js", "sim.js", "enhancements.js", "evidence-plus.js", "field-review.js", "app.js"]) {
+  for (const f of ["public-data.js", "data.js", "sim.js", "enhancements.js", "evidence-plus.js", "field-review.js", "summary.js", "app.js"]) {
     let s = fs.readFileSync(dir + "/" + f, "utf8"); if (f === "app.js") s = s.replace(/\brender\(\);\s*$/, "");
     vm.runInContext(s, c, { filename: f });
   }

@@ -174,10 +174,10 @@ function loginHTML() {
     ${landingHeader()}
     <div class="landing-top">
       <section class="landing-hero" aria-labelledby="landingTitle">
-        <h1 id="landingTitle">놓친 안부를 찾고,<br><em>필요한 지원을 잇다.</em></h1>
-        <p>연락이 닿지 않는 어르신을 먼저 찾고, 필요한 복지 지원과 사후 확인까지 이어갑니다.</p>
+        <h1 id="landingTitle">안부 확인에서 끝나지 않고,<br><em>필요한 지원이 전달될 때까지.</em></h1>
+        <p>기존 돌봄사업을 대체하지 않습니다. 그 사이에서 빠지기 쉬운 확인 공백, 담당 인수인계, 지원 수령 확인을 끝까지 기록합니다.</p>
         <button class="landing-primary" data-tourstart><span>60초 사업 체험 시작</span><span aria-hidden="true">→</span></button>
-        <div class="landing-secondary"><span>가입 없이 가상 사례로 체험합니다.</span><button data-quick="s0">관리자 화면 보기 <span aria-hidden="true">›</span></button></div>
+        <div class="landing-secondary"><span>가입 없이 가상 사례로 체험합니다.</span><button data-quick="s0">관리자 화면 보기 <span aria-hidden="true">›</span></button><button data-entry="summary">사업 요약 보기 <span aria-hidden="true">›</span></button></div>
 
       </section>
       <section class="landing-demo" id="landingPreview" aria-label="돌봄 일정 배정 미리보기">${landingPreviewHTML()}</section>
@@ -186,6 +186,10 @@ function loginHTML() {
       <div class="landing-section-intro"><h2 id="landingFactsTitle">돌봄이 필요한 현실</h2><p>실제 공개 통계로 지역의 사업 수요를 검토합니다.</p></div>
       <div class="landing-facts"><div class="land-stats"><div><strong>24,523<span>명</span></strong><small>2025년 인천 당시 서구 독거노인</small></div><div><strong>73.9<span>%</span></strong><small>2023년 독거노인 생활상 어려움 응답</small></div></div><p class="landing-source">공식 공개 집계 · 개인 위험도 판정에 사용하지 않습니다.</p><button class="plain-action" data-entry="geo">24개 동 실제 배분 비교 <span aria-hidden="true">→</span></button></div>
     </section>
+    <section class="landing-flow" aria-labelledby="landingFlowTitle"><div class="landing-section-intro"><h2 id="landingFlowTitle">안부 발견에서 지원 수령까지</h2><p>한 사람의 돌봄 공백이 다음 배분 결정으로 이어지는 흐름입니다.</p></div>
+      <ol class="flow-steps">${[["돌봄 공백 발견","방문·통화 기록, 본인 도움 요청, 이웃 참고 신호를 따로 기록"],["확인 업무 배정","확인 기한, 담당·대체 담당, 인력과 이동시간을 반영"],["복지 자원 연결","확인된 생활 수요와 남은 사업비를 함께 검토"],["지원 전달 검증","제공, 본인 수령, 미지원 사유, 사후 확인을 각각 기록"],["다음 배분 결정","미충족 수요와 지역별 공백을 집계해 보고"]].map(([t,dd],i)=>`<li><span class="flow-n">${i+1}</span><div><b>${t}</b><p>${dd}</p></div></li>`).join("")}</ol></section>
+    <section class="landing-gap" aria-labelledby="landingGapTitle"><div class="landing-section-intro"><h2 id="landingGapTitle">기존 사업과 무엇이 다른가</h2><p>노인맞춤돌봄·응급안전안심·통합돌봄을 대신하지 않고 그 사이를 잇습니다.</p></div>
+      <dl class="gap-list"><div><dt>기존 사업에서 자주 끊기는 곳</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않음</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>기부금 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">사업 설계와 검증</h2><p>예산, 효과 검증, 현장 적용 절차까지 확인하세요.</p></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <section class="landing-institution"><div><h2>근무자가 바뀌어도 이어지는 돌봄</h2><p>재가노인복지에서 시작해 요양시설과 아동양육시설의 비의료 인수인계로 확장하는 가상 체험입니다.</p></div><button class="plain-action" data-entry="handover">기관 인수인계 체험 <span aria-hidden="true">→</span></button></section>
     <details class="landing-roles"><summary><span>${icon("user")} <b>역할별 체험 계정</b></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
@@ -627,14 +631,28 @@ function moreHTML() {
 /* 화면 및 운영 기능 */
 function notify(t, body) { try { if (Notification.permission !== "granted") return; navigator.serviceWorker?.ready.then(r => r.showNotification(t, { body, icon: "icon-192.png", tag: t })).catch(() => new Notification(t, { body })); } catch (e) {} }
 /* 어르신 화면 — 큰 버튼 하나로 "나 괜찮아요". 누르면 직접 연락 1건으로 셈 */
-function elderSheet(pid) {
+/* 어르신 화면: 세 가지 큰 행동만. 결과는 큰 글씨로 알리고, 실제 전송이 없음을 분명히 한다.
+   스마트폰이 없는 분은 담당자가 통화·방문 중 동의를 받고 '본인 요청'을 대리 기록한다. */
+function elderSheet(pid, done) {
   const p = person(pid);if(!canAccessPerson(p))return;
-  openSheet(`<div class="elder">${avatar(p, "lg")}<h3>${esc(p.name)} 어르신</h3><p>오늘도 잘 지내고 계시면<br>아래 버튼을 눌러 주세요</p>
-    <button class="okbig" id="e-ok">괜찮아요</button><button class="btn block danger" id="e-help">도움이 필요해요</button>
+  if (done) {
+    const help = done === "help";
+    openSheet(`<div class="elder" role="status" aria-live="polite">${avatar(p, "lg")}<p class="elder-result">${help ? "도움 요청을 남겼어요." : "오늘 안부를 남겼어요."}<small>${help ? "담당자가 직접 연락해 확인할 때까지 이 요청은 '우선 확인'으로 남아 있어요. 방문 중지 기간이어도 마찬가지예요." : "고맙습니다. 이 버튼은 담당자의 직접 확인을 대신하지 않아요."}</small></p><p class="note">체험 화면이에요. 이 기기에만 기록되고 실제 기관에 전송되지 않아요. 위급하면 119에 바로 전화하세요.</p><button class="btn block" data-close>닫기</button></div>`);
+    return;
+  }
+  openSheet(`<div class="elder">${avatar(p, "lg")}<h3>${esc(p.name)} 어르신</h3><p class="elder-lead">오늘 어떠세요?</p>
+    <button class="okbig" id="e-ok">괜찮아요</button><button class="btn block help" id="e-help">도움이 필요해요</button><button class="btn block" id="e-contact">기관 연락 방법</button>
+    <div id="e-contact-box" hidden><p class="elder-contact">담당 기관에 전화하거나, 담당 생활지원사가 방문할 때 말씀해 주세요.<br>(시연에서는 실제 전화번호를 표시하지 않아요)<br><b>위급하면 119</b></p></div>
+    ${isAdmin() || p.vid === D.me ? `<button class="btn block" id="e-proxy">담당자가 대신 기록 (통화·방문 중 본인 동의)</button>` : ""}
     <p class="note">체험 화면입니다. 이 기기에만 기록되며 실제 연락은 전송되지 않습니다. 긴급한 상황은 119에 직접 연락하세요.</p><button class="btn block" data-close>닫기</button></div>`);
-  const add = (note) => { D.R.push({ id: "r" + Date.now(), pid, vid: null, t: Date.now(), kind: "self", note, alarm: note==="도움 요청"?1:0 }); addLog(`${p.name} 어르신이 직접 ${note || "안부 버튼"}`); };
-  document.getElementById("e-ok").onclick = () => { add(""); syncAlerts([judge(p)]); save(); closeSheet(); render(); toast("안부를 전했어요. 오늘도 건강하세요"); };
-  document.getElementById("e-help").onclick = () => { add("도움 요청"); syncAlerts([judge(p)]); D.feed.push({ t: Date.now(), to: "s0", pid, st: "bad", msg: "어르신이 직접 '도움이 필요해요'를 눌렀습니다. 바로 연락해 주세요." }); notify(`${p.name} 어르신 도움 요청`, "바로 연락해 주세요"); save(); closeSheet(); render(); toast("이 기기의 확인 목록에 도움 요청을 기록했어요"); };
+  let busy = false;
+  const add = (note, proxy) => { const r = { id: "r" + Date.now() + Math.random().toString(36).slice(2, 6), pid, vid: null, t: Date.now(), kind: "self", note, alarm: note==="도움 요청"?1:0 }; if (proxy) r.proxyBy = D.me; D.R.push(r); addLog(`${p.name} 어르신 ${proxy ? "요청을 담당자가 대리 기록" : "직접 " + (note || "안부 버튼")}`); };
+  const once = fn => () => { if (busy) return; busy = true; fn(); };
+  const help = proxy => { add("도움 요청", proxy); syncAlerts([judge(p)]); D.feed.push({ t: Date.now(), to: "s0", pid, st: "bad", msg: "어르신이 '도움이 필요해요'를 눌렀습니다. 직접 연락해 확인하세요." }); notify(`${p.name} 어르신 도움 요청`, "직접 연락해 확인하세요"); save(); render(); elderSheet(pid, "help"); };
+  document.getElementById("e-ok").onclick = once(() => { add(""); syncAlerts([judge(p)]); save(); render(); elderSheet(pid, "ok"); });
+  document.getElementById("e-help").onclick = once(() => help(false));
+  document.getElementById("e-contact").onclick = () => { const b = document.getElementById("e-contact-box"); b.hidden = !b.hidden; };
+  const px = document.getElementById("e-proxy"); if (px) px.onclick = once(() => { if (!confirm("통화나 방문 중 어르신이 도움을 요청했고, 대리 기록에 동의하셨나요?")) { busy = false; return; } help(true); });
 }
 
 function nbrSheet(pid) {
@@ -813,7 +831,7 @@ function askSheet(q) {
 
 /* ── 그리기 ───────────────────────── */
 const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", "대상자", "people"], ["alerts", "확인 필요", "alert"], ["more", "더보기", "more"]];
-const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more" };
+const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more" };
 function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
@@ -827,10 +845,10 @@ function render() {
   const js = judgeAll(); syncAlerts(js); save();
   const open = openAlerts(js).length, me = staff(D.me);
   const myFeed = D.feed.filter(f => isAdmin() || f.to === D.me), seen = (D.seen || {})[D.me] || 0, unread = myFeed.filter(f => f.t > seen).length;
-  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML }[view](js);
+  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML }[view](js);
   const back = SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ 더보기</button>` : "";
   const active = SUBVIEWS[view] || view;
-  app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo"].includes(view) ? " wide" : ""} view-${view}">
+  app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary"].includes(view) ? " wide" : ""} view-${view}">
     <div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div>
     <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" data-act="bell" aria-label="알림 ${unread}건">${icon("bell")}${unread ? `<span class="badge">${unread > 99 ? "99+" : unread}</span>` : ""}</button>
     <button class="who" data-go="more"><i>${esc(me.name[0])}</i>${esc(me.name)}</button></div></div>
@@ -849,7 +867,8 @@ document.addEventListener("click", e => {
   if (d.pick !== undefined) { loginPick = d.pick || null; pin = ""; render(); scrollTo(0, 0); return; }
   if(handleLandingPreview(d))return;
   if(d.tourstart!==undefined){login("s0");go("tour");return;}
-  if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo"].includes(d.entry)){if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
+  if(d.print!==undefined){window.print();return;}
+  if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo","summary"].includes(d.entry)){if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
   if(handleGeo(d))return;
   if(handleCareLab(d))return;
   if(handleFieldReview(d))return;
