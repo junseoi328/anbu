@@ -1,6 +1,6 @@
 # 폰에서 배포: GitHub 앱(또는 폰 브라우저) → 이 저장소 → Actions → "배포" → Run workflow → 대상 고르기
 #   preview = 7일짜리 미리보기 주소에 올림(실사이트는 그대로). 주소는 실행 결과 Summary에 나옴
-#   live    = anbu-chulseokbu.web.app 실사이트에 배포
+#   live    = anbu-chulseokbu.web.app 실사이트에 배포 (배포 후 새 버전이 떴는지 확인)
 # 필요한 설정: Settings → Secrets and variables → Actions → New repository secret
 #   FIREBASE_SERVICE_ACCOUNT  Firebase 프로젝트 stroke-web-1fa90의 서비스 계정 키 JSON 전체 (역할: Firebase Hosting 관리자)
 # main에 푸시해도 자동으로 배포되지 않는다 (공모전 심사 중인 사이트라 사람이 눌러야만 실행)
@@ -32,6 +32,8 @@ jobs:
         run: |
           for f in *.js; do node --check "$f" || exit 1; done
           node test/smoke.cjs .
+          node test/regression.cjs .
+          node tools/verify-data.cjs
       - name: 서비스 계정 준비
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -45,6 +47,14 @@ jobs:
       - name: 실사이트에 배포
         if: env.T == 'live'
         run: npx --yes firebase-tools@15 deploy --only hosting:anbu --project stroke-web-1fa90 --non-interactive | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 실사이트 새 버전 확인
+        if: env.T == 'live'
+        run: |
+          sleep 10
+          v=$(grep -o 'app.js?v=[^"]*' index.html)
+          curl -fsS "https://anbu-chulseokbu.web.app/" | grep -q "$v" || { echo "실사이트 index.html이 새 버전($v)이 아니에요"; exit 1; }
+          curl -fsS "https://anbu-chulseokbu.web.app/$v" | grep -q "지원이 전달될 때까지" || { echo "실사이트 app.js에서 새 문구를 찾지 못했어요"; exit 1; }
+          echo "실사이트 새 버전 확인: $v" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 서비스 계정 지우기
         if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"

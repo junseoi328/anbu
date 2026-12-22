@@ -2,7 +2,7 @@ const fs=require("fs"),vm=require("vm"),assert=require("assert"); const dir=proc
 const nodes=new Map(); function node(id){if(!nodes.has(id))nodes.set(id,{innerHTML:"",value:"",appendChild(){},remove(){},addEventListener(){},querySelector(){return null;},querySelectorAll(){return []},classList:{toggle(){},add(){},remove(){}}});return nodes.get(id);}
 const storage={getItem(){return null;},setItem(){},removeItem(){}};
 const c=vm.createContext({console,Date,Math,localStorage:storage,sessionStorage:storage,location:{hash:"#home",protocol:"https:"},history:{pushState(){},replaceState(){}},document:{createElement(){return node('created')},getElementById:node,addEventListener(){},querySelector(){return null;},querySelectorAll(){return []},documentElement:{dataset:{},classList:{toggle(){}}}},addEventListener(){},window:{},navigator:{},scrollTo(){},setTimeout(){},clearTimeout(){},matchMedia(){return {matches:true}}});
-for(const f of ["public-data.js","data.js","enhancements.js","evidence-plus.js","field-review.js","app.js"]){let source=fs.readFileSync(dir+"/"+f,"utf8");if(f==="app.js")source=source.replace(/\brender\(\);\s*$/,"");vm.runInContext(source,c,{filename:f})}
+for(const f of ["public-data.js","data.js","sim.js","enhancements.js","evidence-plus.js","field-review.js","summary.js","app.js"]){let source=fs.readFileSync(dir+"/"+f,"utf8");if(f==="app.js")source=source.replace(/\brender\(\);\s*$/,"");vm.runInContext(source,c,{filename:f})}
 const run=x=>vm.runInContext(x,c);
 assert.equal(run("D.P.length"),24);assert.equal(run("PUBLIC_DATA.district.dongs.length"),24); assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.alone,0)"),24523);assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.elderly,0)"),93707);assert.equal(run("PUBLIC_DATA.district.dongs.reduce((a,d)=>a+d.centenarian,0)"),29);assert.equal(run("syntheticDongAllocation(24).length"),24);assert.equal(run("D.R.some(r=>r.t>Date.now())"),false);
 run('D.me="s0";syncAlerts(judgeAll())');
@@ -11,7 +11,7 @@ for(const n of [10,24,100,101,1000])for(const sc of ["전체","서해구","검�
 for(const v of ["home","visit","people","alerts","more","report","rules","log","guide","support","accounts","facts","tips","calls","region","tour","intake","evidence","plan","evaluation","field","lab","handover","geo"]){run('view='+JSON.stringify(v)+';render()');assert(node("app").innerHTML.length>100,v)}
 run('view="tour";tourSimStage=0;tourStep=0;render()');assert(node("app").innerHTML.includes("도움 요청 등록 실행"));for(const step of [0,1,2,2,2,2,3])run('handleEnhancement({tourstep:"'+step+'"});handleEnhancement({touraction:""})');assert.equal(run("tourSimStage"),7);assert(node("app").innerHTML.includes("가상 수령 및 사후 확인 1건"));run('handleEnhancement({tourreset:""})');assert.equal(run("tourSimStage"),0);run('view="plan";render()');assert(node('app').innerHTML.includes('15,000,000원'));node('plan-n').value='150';node('plan-months').value='9';node('plan-scope').value='검단구';node('plan-mode').value='minimum';run('handleEvidencePlus({plancalc:""})');assert.equal(run('plan.participants'),150);assert.equal(run('plan.months'),9);assert.equal(run('plan.scope'),'검단구');assert.equal(run('calculatePlan(plan).rows.reduce((a,r)=>a+r.slots,0)'),150);run('handleEvidencePlus({planreset:""})');assert.equal(run('calculatePlan(plan).total'),15000000);
 run('view="field";render()');assert(node("app").innerHTML.includes("현장 실증 미실시"));assert(node("app").innerHTML.includes("0 / 2"));assert.equal(run("fieldPractice.size"),0);run('handleFieldReview({fieldcheck:"workflow"})');assert.equal(run("fieldPractice.size"),1);assert(node("app").innerHTML.includes("모의 점검 1/6"));assert(node("app").innerHTML.includes("현장 실증 미실시"));run('handleFieldReview({fieldreset:""})');assert.equal(run("fieldPractice.size"),0);
-for(const asset of ["field-review.js","care-design.css"]){assert(fs.readFileSync(dir+"/index.html","utf8").includes(asset+"?v=20261221-9"));assert(fs.readFileSync(dir+"/sw.js","utf8").includes(asset+"?v=20261221-9"));}
+for(const asset of ["field-review.js","care-design.css"]){assert(fs.readFileSync(dir+"/index.html","utf8").includes(asset+"?v=20261222-10"));assert(fs.readFileSync(dir+"/sw.js","utf8").includes(asset+"?v=20261222-10"));}
 run('D.me=null;render()');assert(node("app").innerHTML.includes("60초")&&node("app").innerHTML.includes("현장 검증 계획")&&node("app").innerHTML.includes("24,523"));
 const landing=node("app").innerHTML;
 assert(landing.includes('class="landing"'));assert(landing.indexOf('data-tourstart')<landing.indexOf('24,523'));assert(landing.includes('<details class="landing-roles">'));assert(landing.includes('data-quick="s0"'));
@@ -20,7 +20,7 @@ run('var tp=D.P[0];D.R=D.R.filter(r=>r.pid!==tp.id);tp.since=ago(10);D.R.push({i
 assert.equal(run("judge(tp).last"),undefined);run('syncAlerts([judge(tp)]);var ak=alertKey(judge(tp));doneAlert(ak,"외부 기관에 연계")');assert.equal(run("D.alerts[ak].done"),null);
 run('D.R.push({id:"need",pid:tp.id,kind:"self",vid:null,t:Date.now(),alarm:1});syncAlerts([judge(tp)])');assert.equal(run("judge(tp).st"),"bad");
 assert.equal(run('judge(tp).trigger.id'),"need");
-run('var k2=alertKey(judge(tp));record(tp.id,"call","test",null,[],[]);');assert.ok(run("D.alerts[k2].doneAt>0"));assert.ok(run("D.alerts[k2].firstActionAt>=D.alerts[k2].at"));
+run('var k2=alertKey(judge(tp));record(tp.id,"call","test",null,[],[]);');assert.ok(run("D.alerts[k2].doneAt>0"));assert.ok(run("D.alerts[k2].firstActionAt>=D.alerts[k2].firstDetectedAt"));
 assert.equal(run('D.R.filter(r=>r.pid===tp.id&&direct(r)).length'),1);
 run('D.me="s1";var forbidden=D.P.find(p=>p.vid!=="s1");');assert.equal(run("canAccessPerson(forbidden)"),false);assert(run("evaluationHTML(judgeAll()).includes('기관 관리자')"));
 console.log("PASS: 24 views render; 30 allocation scenarios and 15M default budget verified, 24-dong official totals reconciled; 24 synthetic cases allocated, future dates excluded, self report not professional contact, help priority, agency action remains open, direct-contact completion, role access.");
@@ -48,8 +48,9 @@ assert(!node('app').innerHTML.includes('같은 인력, 다른 확인 순서'));
 console.log('PASS: V8 landing interactive preview, valid cap range, focused home and preserved research navigation.');
 // V9 retains the main workflows while making the public page and dialog more legible.
 run('D.me=null;loginPick=null;render()');
-assert(node('app').innerHTML.includes('필요한 복지 지원과 사후 확인까지 이어갑니다'));
-assert(!node('app').innerHTML.includes('class="landing-flow"'));
+// V10: 지시서 5절 — 첫 화면 대표 문구, 발견→배정→연결→전달 검증→다음 배분 흐름, 기존 사업 대비 보완점, 사업 요약 진입
+{const h=node('app').innerHTML;assert(h.includes('지원이 전달될 때까지'));assert(h.includes('class="landing-journey"'));assert(h.includes('class="landing-gap"'));assert(h.includes('data-entry="summary"'));assert(h.indexOf('data-tourstart')<h.indexOf('landing-journey'));}
+run('view="summary";D.me="s0";render()');assert(node('app').innerHTML.includes('인쇄 또는 PDF 저장'));assert(node('app').innerHTML.includes('15,000,000원'));run('D.me=null;loginPick=null;render()');
 run('D.me="s0";view="home";render()');
 assert(node('app').innerHTML.includes('오늘의 안부를 확인하세요'));
 assert(node('app').innerHTML.includes('aria-label="주요 메뉴"'));

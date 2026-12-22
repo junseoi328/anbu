@@ -2,7 +2,7 @@
 const DAY = 864e5;
 const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const ago = n => today0() - n * DAY;
-const KEY = "anbu_demo_v12";
+const KEY = "anbu_demo_v13", OLD_KEYS = ["anbu_demo_v12"];
 
 const QS = (() => { const d = new Date(), y = d.getFullYear(); return [1, 2, 3, 4].map(q => `${y} ${q}분기`); })();
 const QNOW = QS[Math.floor(new Date().getMonth() / 3)];
@@ -73,9 +73,9 @@ function seedData() {
   [0, 3, 6, 15, 18].forEach((pi, k) => keep.push({ id: "rn" + k, pid: "p" + pi, vid: P[pi].vid, t: ago(4 + k % 3) + (8 + k) * 36e5, kind: "nbr", note: P[pi].nbr[0].name + ": 오늘 뵀어요" }));
   keep.push({ id: "rn9", pid: "p15", vid: P[15].vid, t: today0() + 8 * 36e5, kind: "nbr", alarm: 1, note: P[15].nbr[0].name + ": 며칠째 안 보이세요" });
   keep.forEach(r => { r.t=Math.min(r.t,Date.now()); if(r.kind==="nbr") r.vid=null; });
-  P.forEach(p=>p.consent=!!p.nbr.length);
+  P.forEach(p=>{p.consents=defaultConsents(!!p.nbr.length);});
   return {
-    v: 12, staff: STAFF.map(s => ({ ...s, q: s.role === "admin" ? {} : Object.fromEntries(QS.slice(0, Math.floor(new Date().getMonth() / 3) + 1).slice(s.id === "s4" ? -1 : -2).map(q => [q, s.id === "s3" ? "연희동" : ""])) })), P, R: keep,
+    v: 13, staff: STAFF.map(s => ({ ...s, q: s.role === "admin" ? {} : Object.fromEntries(QS.slice(0, Math.floor(new Date().getMonth() / 3) + 1).slice(s.id === "s4" ? -1 : -2).map(q => [q, s.id === "s3" ? "연희동" : ""])) })), P, R: keep,
     rules: { warnMiss: 2, warnDays: 3, badDays: 5, holdDays: 7 },
     alerts: {}, cases: C, feed: [], intakes: [], log: [{ t: ago(12) + 10 * 36e5, who: "s0", msg: `${P[4].name} 어르신 담당을 최도윤 → 박선영으로 변경` }],
     notice: [
@@ -87,10 +87,36 @@ function seedData() {
   };
 }
 
-let D;
-try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!D || D.v !== 12) D = seedData();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+/* 동의는 하나의 체크가 아니라 서로 다른 상태다. 정보공유 철회가 돌봄 종료를 뜻하지 않는다. */
+const CONSENT_LABEL = { program: "사업 참여 동의", privacy: "개인정보 처리 근거(동의 등)", sharing: "기관 간 정보공유 동의", neighbor: "이웃 참여 동의" };
+function defaultConsents(neighbor) { return { program: true, privacy: true, sharing: true, neighbor: !!neighbor, endedAt: null }; }
+function setConsent(p, key, on) {
+  if (!p || !(key in CONSENT_LABEL)) return false;
+  p.consents = p.consents || defaultConsents(false);
+  p.consents[key] = !!on;
+  if (key === "neighbor" && !on) p.nbr = [];
+  if (key === "program") p.consents.endedAt = on ? null : Date.now();
+  return true;
+}
+/* 이전 형식(v12: consent 하나) → v13. 알 수 없는 형식이면 null */
+function migrate(x) {
+  if (!x || !Array.isArray(x.P) || !Array.isArray(x.R)) return null;
+  if (x.v === 12) {
+    x.P.forEach(p => { p.consents = { ...defaultConsents(!!p.nbr?.length), sharing: p.consent !== false, neighbor: p.consent !== false && !!p.nbr?.length }; delete p.consent; });
+    Object.entries(x.alerts || {}).forEach(([k, a]) => { a.incidentId = a.incidentId || k; a.firstDetectedAt = a.firstDetectedAt || a.at; a.severityHistory = a.severityHistory || [{ st: a.st, at: a.at }]; a.events = a.events || [{ t: a.at, type: "detected", st: a.st }]; });
+    x.v = 13;
+  }
+  return x.v === 13 ? x : null;
+}
+let D, saveFailed = false;
+try { D = migrate(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+if (!D) for (const k of OLD_KEYS) { try { D = migrate(JSON.parse(localStorage.getItem(k))); } catch (e) {} if (D) break; }
+if (!D) D = seedData();
+/* 저장 실패를 삼키지 않는다: 실패하면 화면에 알리고 false를 돌려준다 */
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(D)); saveFailed = false; return true; }
+  catch (e) { if (!saveFailed && typeof toast === "function") toast("이 기기에 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요."); saveFailed = true; return false; }
+}
 function resetData() { const me = D.me; D = seedData(); D.me = me; try { localStorage.removeItem(KEY); } catch (e) {} save(); }
 
 const staff = id => D.staff.find(s => s.id === id) || { name: "", title: "" };
@@ -111,9 +137,14 @@ function judge(p) {
   const days=Math.max(0,Math.round((today0()-base)/DAY));
   let run=0; for(const r of rs.filter(attempt)){if(r.kind==="miss")run++;else break;}
   const missing=!D.R.some(r=>r.vid===p.vid && attempt(r) && r.t>=ago(R.holdDays-1)&&r.t<=now);
-  const trigger=rs.find(r=>(r.kind==="self"||r.kind==="nbr")&&r.alarm&&(!last||r.t>last.t));
+  /* 미해결 신호는 시간순 최신 하나가 아니라 각각 보존한다. 본인 도움 요청은 이후의 낮은 우선순위 신호에 가려지지 않는다. */
+  const openSignals=rs.filter(r=>(r.kind==="self"||r.kind==="nbr")&&r.alarm&&(!last||r.t>last.t));
+  const selfHelp=openSignals.find(r=>r.kind==="self")||null;
+  const trigger=selfHelp||openSignals[0];
+  const ended=p.consents?.program===false;
   let st="ok",why="";
-  if(trigger?.kind==="self"){st="bad";why="본인이 도움을 요청했습니다. 사람이 직접 확인하고 필요한 조치를 판단하세요.";}
+  if(selfHelp){st="bad";why="본인이 도움을 요청했습니다. 사람이 직접 확인하고 필요한 조치를 판단하세요."+(paused?" (방문 중지 기간이어도 본인 요청은 확인합니다)":"")+(ended?" (사업 참여 종료 후에도 본인 요청은 확인합니다)":"");}
+  else if(ended){st="off";why="사업 참여 동의를 철회해 정기 안부 확인을 종료했습니다. 본인 도움 요청은 계속 받습니다.";}
   else if(paused){st="pause";why=pz.reason+"으로 서비스 일시 중지 중입니다. 본인 도움 요청은 계속 확인합니다.";}
   else if(days>=R.badDays){st="bad";why=days+"일째 직접 확인이 없습니다. 대체 담당자를 포함해 우선 확인하세요.";}
   else if(trigger){st="warn";why="이웃의 재확인 요청이 있습니다. 제3자 신호는 직접 확인을 대신하지 않습니다.";}
@@ -122,31 +153,58 @@ function judge(p) {
   if(missing && st==="bad")why+=" 담당자 기록도 누락되어 대체 담당자 확인이 필요합니다.";
   const visitedToday=!!last&&last.t>=today0();
   const gap=Math.max(1,Math.floor(7/p.perWeek));
-  const due=st==="bad"||st==="warn"||st==="hold"||(!paused&&!visitedToday&&(!last||days>=gap));
-  return {p,rs,last,days,run,st,why,due,visitedToday,trigger,missing};
+  const due=st==="bad"||st==="warn"||st==="hold"||(!paused&&!ended&&!visitedToday&&(!last||days>=gap));
+  return {p,rs,last,days,run,st,why,due,visitedToday,trigger,missing,paused,ended,selfHelp,openSignals};
 }
-const ORDER={bad:0,hold:1,warn:2,ok:3,pause:4};
+const ORDER={bad:0,hold:1,warn:2,ok:3,pause:4,off:5};
 function judgeAll(){return D.P.map(judge).sort((a,b)=>ORDER[a.st]-ORDER[b.st]||b.days-a.days);}
 const alertKey=j=>[j.p.id,j.st,j.last?.id||"none",j.trigger?.id||"rule"].join("|");
+/* 확인 신호는 '사건' 단위로 관리한다. 같은 미해결 사건의 상태가 바뀌어도(예: 재확인 → 우선 확인)
+   최초 발견·최초 조치·담당·기한·심각도 이력을 새 신호가 이어받는다. 이력은 지우지 않고 덧붙이기만 한다. */
+const ACTIVE_ST=st=>st!=="ok"&&st!=="pause"&&st!=="off";
 function syncAlerts(js){
   js.forEach(j=>{
-    const active=j.st!=="ok"&&j.st!=="pause",k=alertKey(j);
+    const active=ACTIVE_ST(j.st),k=alertKey(j),now=Date.now();
+    let prev=null;
     Object.entries(D.alerts).forEach(([old,a])=>{
       if(a.pid===j.p.id&&!a.done&&!a.superseded&&(!active||old!==k)){
-        a.superseded=Date.now(); a.supersededReason=active?"판정 조건 변경":"상태 변경(실제 확인 완료와 구분)";
+        a.superseded=now; a.supersededReason=active?"판정 조건 변경":"상태 변경(실제 확인 완료와 구분)";
+        (a.events=a.events||[]).push({t:now,type:active?"changed":"lapsed",st:j.st});
+        if(!active){a.lapsedAt=now;} else {prev=a;a.continuedBy=k;}
       }
     });
     if(!active)return;
     if(!D.alerts[k]||D.alerts[k].superseded){
-      const at=Date.now(),owner=j.st==="bad"||j.st==="hold"?"s0":j.p.vid;
-      D.alerts[k]={at,pid:j.p.id,st:j.st,done:null,checks:{},owner,dueAt:at+(j.st==="bad"?4:24)*36e5};
-      D.feed.push({t:at,to:owner,pid:j.p.id,st:j.st,msg:j.why});
+      const owner=j.st==="bad"||j.st==="hold"?"s0":j.p.vid,due=now+(j.st==="bad"?4:24)*36e5;
+      const a={at:now,pid:j.p.id,st:j.st,done:null,checks:{},owner,dueAt:due,incidentId:k,firstDetectedAt:now,firstActionAt:null,backupOwner:null,
+        severityHistory:[{st:j.st,at:now}],events:[{t:now,type:"detected",st:j.st,why:j.why}],contactOutcome:null,resolvedAt:null,resolutionReason:null};
+      if(prev){
+        Object.assign(a,{incidentId:prev.incidentId||a.incidentId,firstDetectedAt:prev.firstDetectedAt||prev.at,firstActionAt:prev.firstActionAt||null,
+          backupOwner:prev.owner!==owner?prev.owner:prev.backupOwner||null,checks:{...prev.checks},progress:prev.progress,lastAction:prev.lastAction,
+          dueAt:Math.min(due,prev.dueAt||due),severityHistory:[...(prev.severityHistory||[{st:prev.st,at:prev.at}]),{st:j.st,at:now}],
+          events:[...(prev.events||[]),{t:now,type:"escalated",from:prev.st,st:j.st,why:j.why}]});
+      }
+      D.alerts[k]=a;
+      D.feed.push({t:now,to:owner,pid:j.p.id,st:j.st,msg:j.why});
     }
   });
   D.feed=D.feed.slice(-200);
 }
 function resolveByContact(pid,kind){
   if(!["meet","call"].includes(kind))return;
-  Object.values(D.alerts).forEach(a=>{if(a.pid===pid&&!a.done&&!a.superseded){a.done="직접 "+(kind==="meet"?"만남":"통화")+" 기록 · "+staff(D.me).name;a.doneAt=Date.now();}});
+  const now=Date.now(),how="직접 "+(kind==="meet"?"만남":"통화");
+  Object.values(D.alerts).forEach(a=>{if(a.pid===pid&&!a.done&&!a.superseded){a.done=how+" 기록 · "+staff(D.me).name;a.doneAt=now;a.resolvedAt=now;a.resolutionReason=how;a.contactOutcome=how;(a.events=a.events||[]).push({t:now,type:"resolved",by:D.me,how});}});
+}
+/* 사건 목록: 이어진 신호를 하나로 묶는다. 직접 확인 없이 사라진 사건도 'lapsed'로 남긴다(분모에서 빼지 않음). */
+function incidents(){
+  const by=new Map();
+  Object.entries(D.alerts||{}).forEach(([k,a])=>{const id=a.incidentId||k;(by.get(id)||by.set(id,[]).get(id)).push(a);});
+  return [...by.entries()].map(([id,ch])=>{
+    ch.sort((x,y)=>x.at-y.at);const last=ch[ch.length-1],first=ch[0];
+    const resolvedAt=last.resolvedAt||last.doneAt||null;
+    const status=resolvedAt?"resolved":last.superseded?"lapsed":"open";
+    return {id,pid:last.pid,st:last.st,firstDetectedAt:first.firstDetectedAt||first.at,firstActionAt:ch.map(a=>a.firstActionAt).filter(Boolean).sort((x,y)=>x-y)[0]||null,
+      dueAt:Math.min(...ch.map(a=>a.dueAt||Infinity)),resolvedAt,status,owner:last.owner,severity:ch.flatMap(a=>a.severityHistory||[{st:a.st,at:a.at}]).filter((x,i,arr)=>i===0||arr[i-1].st!==x.st)};
+  });
 }
 function addLog(msg) { D.log.push({ t: Date.now(), who: D.me, msg }); if (D.log.length > 300) D.log = D.log.slice(-300); }

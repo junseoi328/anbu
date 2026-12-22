@@ -7,6 +7,8 @@
       "**/.*",
       "*.md",
       "tools/**",
+      "docs/**",
+      "data/**",
       "test/**",
       "*.zip",
       "firebase-debug*.log"

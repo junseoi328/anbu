@@ -1,6 +1,6 @@
 /* Offline static assets for the local-only demonstration. */
-const CACHE="anbu-v12-20261221-9";
-const ASSETS=["./","index.html","app.css?v=20261221-9","care-design.css?v=20261221-9","public-data.js?v=20261221-9","data.js?v=20261221-9","enhancements.js?v=20261221-9","evidence-plus.js?v=20261221-9","field-review.js?v=20261221-9","app.js?v=20261221-9","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-180.png"];
+const CACHE="anbu-v13-20261222-10";
+const ASSETS=["./","index.html","app.css?v=20261222-10","care-design.css?v=20261222-10","public-data.js?v=20261222-10","data.js?v=20261222-10","sim.js?v=20261222-10","enhancements.js?v=20261222-10","evidence-plus.js?v=20261222-10","field-review.js?v=20261222-10","summary.js?v=20261222-10","app.js?v=20261222-10","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-180.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("anbu-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
