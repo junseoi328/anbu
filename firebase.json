@@ -9,6 +9,7 @@
       "tools/**",
       "docs/**",
       "data/raw/**",
+      "data/experiments/**",
       "test/**",
       "*.zip",
       "firebase-debug*.log"

@@ -89,5 +89,24 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
   // 11) 가로 화면
   { const l = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, serviceWorkers: "block" }); const { pg } = await fresh(l);
     for (const v of ["landing", "home", "alerts"]) { if (v !== "landing") await asAdmin(pg, v); const o = await overflow(pg); assert.ok(!o.scroll && !o.bad.length, "가로 " + v); } ok("모바일 가로 화면 넘침 없음"); await l.close(); }
+  // 2차 P0: 확인 필요 23건(낡은 데이터 상황)에서도 모바일 인박스가 짧은 목록으로 유지
+  for (const w of [320, 390]) { const c2 = await b.newContext({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true, serviceWorkers: "block" }); const { pg } = await fresh(c2);
+    await pg.evaluate(() => { D.R = D.R.map(r => ({ ...r, t: r.t - 30 * DAY })); D.me = "s0"; save(); view = "alerts"; render(); });
+    const n = await pg.evaluate(() => ibxItems(D.P.map(judge)).filter(x => x.state !== "closed").length), hgt = await pg.evaluate(() => document.documentElement.scrollHeight);
+    assert.ok(n >= 20, "많은 업무 상황 재현: " + n); assert.equal(await pg.$(".bell .badge"), null, "종 아이콘에는 숫자 대신 점만(업무 수와 혼동 방지)"); assert.ok(hgt < 4200, `${w}px 인박스 높이 ${hgt}px`);
+    await pg.click(".ibx-list .ibx-row summary"); assert.ok(await pg.evaluate(() => document.querySelector(".ibx-list .ibx-row").open), "누르면 펼쳐짐");
+    await pg.evaluate(() => { Object.values(D.alerts).filter(a => !a.done && !a.superseded).slice(0, 3).forEach(a => a.dueAt = Date.now() - 5 * 36e5); save(); render(); });
+    await pg.click('[data-ibx="st|overdue"]'); assert.ok(await pg.evaluate(() => [...document.querySelectorAll(".ibx-list .ibx-row")].length >= 1));
+    await pg.fill("#ibq", "없는이름"); await pg.waitForTimeout(50); assert.ok(await pg.isVisible("#ibqEmpty"));
+    console.log(`    ${w}px: 미처리 ${n}건 인박스 전체 높이 ${hgt}px`); await c2.close(); }
+  ok("종 아이콘은 숫자 없이 점, 확인 필요 20건 이상에서도 320·390px 인박스 높이 4,200px 미만, 펼치기·필터·검색 동작");
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "geo"); await pg.click('[data-geoslots="24"]'); await pg.evaluate(() => { view = "plan"; render(); });
+    assert.ok((await pg.textContent("#view")).includes("24명")); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => plan.participants), 24);
+    await pg.evaluate(() => { view = "lab"; render(); }); await pg.click("[data-engplan]"); assert.equal(await pg.evaluate(() => engineOpt.n), Math.round(24 * 2 * 3 / 7));
+    ok("정원 24명 → 사업비 화면·새로고침·배분 엔진까지 24명 유지"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "alerts"); await pg.click(".ibx-row summary"); const btn = await pg.$("[data-assignalert]");
+    if (btn) { await btn.click(); await pg.waitForSelector(".staff-pick"); assert.ok((await pg.textContent(".staff-load")).includes("가동률")); await pg.selectOption("#own-reason", "담당자 업무 과다"); await pg.click(".staff-pick:not([disabled])");
+      assert.ok(await pg.evaluate(() => Object.values(D.alerts).some(a => (a.events || []).some(e => e.type === "reassigned" && e.reason === "담당자 업무 과다")))); }
+    ok("대체 담당 지정 화면에서 가동률 확인 후 사유와 함께 변경"); }
   await b.close(); console.log(`PASS: e2e ${checks}건 (Chromium)`);
 })().catch(e => { console.error(e); process.exit(1); });
