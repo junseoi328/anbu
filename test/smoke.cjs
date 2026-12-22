@@ -73,4 +73,6 @@ run('handleCareMap({cdong:"연희동"})');assert.equal(run('careDong'),'연희�
 for(const sc of ["전체","서해구","검단구"])for(const n of [10,100,1000]){const p=JSON.stringify({...run("PLAN_DEFAULT"),scope:sc,participants:n,base:"est2026"});assert.equal(run(`calculatePlan(${p}).rows.reduce((a,r)=>a+r.slots,0)`),n);}
 assert.equal(run('calculatePlan({...PLAN_DEFAULT,base:"est2026"}).pop.alone'),run("CARE_MAP.dongs.reduce((a,d)=>a+d.est2026,0)"));assert.equal(run('calculatePlan(PLAN_DEFAULT).pop.alone'),24523);
 run('view="plan";render()');node('plan-base').value='est2026';run('handleEvidencePlus({plancalc:""})');assert.equal(run('plan.base'),'est2026');assert(node('app').innerHTML.includes('추정 독거노인 (2026)'));run('handleEvidencePlus({planreset:""})');assert.equal(run('plan.base'),'alone2025');
-console.log('PASS: 돌봄 공백 지도 24개 동, 주민등록 65세+ 102,254명·독거 24,523명 대사, '+run("careMetricList().length")+'개 지표 전환, 동 선택, 추정 기준 배분 9개 조건.');
+assert.equal(run("CARE_MAP.dongs.reduce((a,d)=>a+d.fac['경로당'],0)"),278);assert.equal(run("CARE_MAP.facilities.length"),278);assert(run("CARE_MAP.dongs.every(d=>d.fac['경로당']>0)"));run('view="caremap";handleCareMap({cmetric:"per:경로당"})');assert(node('app').innerHTML.includes('경로당 1곳당'));
+run('handleCareMap({cdong:"석남1동"})');assert(node('app').innerHTML.includes('바로잡았습니다'));run('handleCareMap({cdong:"석남1동"})');
+console.log('PASS: 경로당 278곳 좌표 배정; 돌봄 공백 지도 24개 동, 주민등록 65세+ 102,254명·독거 24,523명 대사, '+run("careMetricList().length")+'개 지표 전환, 동 선택, 추정 기준 배분 9개 조건.');

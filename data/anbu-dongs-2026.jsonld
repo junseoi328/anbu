@@ -20,6 +20,13 @@
   },
   {
    "@type": "Dataset",
+   "name": "행정안전부 주민등록 인구통계 · 행정동별 연령별 인구현황",
+   "url": "https://jumin.mois.go.kr/ageStatMonth.do",
+   "temporalCoverage": "2025-12-31",
+   "license": "공공누리 제1유형(출처표시)"
+  },
+  {
+   "@type": "Dataset",
    "name": "인천광역시 동별 독거노인 현황",
    "url": "https://www.data.go.kr/data/15090750/fileData.do",
    "temporalCoverage": "2025-12-31",
@@ -31,6 +38,20 @@
    "url": "https://github.com/vuski/admdongkor",
    "temporalCoverage": "2026-10-01",
    "license": "공공누리 제1유형 원자료, 가공본 CC BY 4.0"
+  },
+  {
+   "@type": "Dataset",
+   "name": "인천광역시_경로당 현황 (공공데이터포털 15178318)",
+   "url": "https://www.data.go.kr/data/15178318/fileData.do",
+   "temporalCoverage": "2025-12-31",
+   "license": "이용허락범위 제한 없음"
+  },
+  {
+   "@type": "Dataset",
+   "name": "인천광역시 서해구_노인복지시설 (공공데이터포털 15055116)",
+   "url": "https://www.data.go.kr/data/15055116/fileData.do",
+   "temporalCoverage": "2026-06-10",
+   "license": "이용허락범위 제한 없음"
   }
  ],
  "variableMeasured": [
@@ -38,7 +59,8 @@
   "75세이상인구",
   "85세이상인구",
   "독거노인_2025",
-  "추정독거노인_2026"
+  "추정독거노인_2026",
+  "경로당_수"
  ],
  "hasPart": [
   {
@@ -86,6 +108,12 @@
      "name": "추정독거노인",
      "value": 1449,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 17,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -134,6 +162,12 @@
      "name": "추정독거노인",
      "value": 2882,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 18,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -182,6 +216,12 @@
      "name": "추정독거노인",
      "value": 437,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 11,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -230,6 +270,12 @@
      "name": "추정독거노인",
      "value": 769,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 12,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -278,6 +324,12 @@
      "name": "추정독거노인",
      "value": 359,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 12,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -326,6 +378,12 @@
      "name": "추정독거노인",
      "value": 1886,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 13,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -374,6 +432,12 @@
      "name": "추정독거노인",
      "value": 431,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 7,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -422,6 +486,12 @@
      "name": "추정독거노인",
      "value": 558,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 3,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -462,14 +532,20 @@
     {
      "@type": "PropertyValue",
      "name": "독거노인",
-     "value": 857,
+     "value": 1546,
      "description": "2025-12-31"
     },
     {
      "@type": "PropertyValue",
      "name": "추정독거노인",
-     "value": 1420,
+     "value": 1672,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 5,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -510,14 +586,20 @@
     {
      "@type": "PropertyValue",
      "name": "독거노인",
-     "value": 1013,
+     "value": 857,
      "description": "2025-12-31"
     },
     {
      "@type": "PropertyValue",
      "name": "추정독거노인",
-     "value": 1120,
+     "value": 907,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 5,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -558,14 +640,20 @@
     {
      "@type": "PropertyValue",
      "name": "독거노인",
-     "value": 1295,
+     "value": 1013,
      "description": "2025-12-31"
     },
     {
      "@type": "PropertyValue",
      "name": "추정독거노인",
-     "value": 718,
+     "value": 1060,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 8,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -606,14 +694,20 @@
     {
      "@type": "PropertyValue",
      "name": "독거노인",
-     "value": 1546,
+     "value": 1295,
      "description": "2025-12-31"
     },
     {
      "@type": "PropertyValue",
      "name": "추정독거노인",
-     "value": 1959,
+     "value": 1391,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -662,6 +756,12 @@
      "name": "추정독거노인",
      "value": 1026,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 7,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -710,6 +810,12 @@
      "name": "추정독거노인",
      "value": 970,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 12,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -758,6 +864,12 @@
      "name": "추정독거노인",
      "value": 1336,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -806,6 +918,12 @@
      "name": "추정독거노인",
      "value": 812,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 7,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -854,6 +972,12 @@
      "name": "추정독거노인",
      "value": 1744,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 26,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -902,6 +1026,12 @@
      "name": "추정독거노인",
      "value": 1273,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 17,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -950,6 +1080,12 @@
      "name": "추정독거노인",
      "value": 938,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 8,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -998,6 +1134,12 @@
      "name": "추정독거노인",
      "value": 1619,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 16,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -1046,6 +1188,12 @@
      "name": "추정독거노인",
      "value": 1208,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 25,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -1094,6 +1242,12 @@
      "name": "추정독거노인",
      "value": 604,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -1142,6 +1296,12 @@
      "name": "추정독거노인",
      "value": 818,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 13,
+     "description": "2025-12-31"
     }
    ]
   },
@@ -1190,6 +1350,12 @@
      "name": "추정독거노인",
      "value": 539,
      "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
     }
    ]
   }

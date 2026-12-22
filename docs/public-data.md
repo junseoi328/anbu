@@ -10,6 +10,9 @@
 | [인천광역시 동별 독거노인 현황 (공공데이터포털 15090750)](https://www.data.go.kr/data/15090750/fileData.do) | 2025-12-31 | 실측 집계 | 이용허락범위 제한 없음 | `public-data.js` |
 | [통계청 SGIS 행정동 경계, 가공 vuski/admdongkor ver20261001](https://github.com/vuski/admdongkor) | 2026-10-01 | 경계 | 원자료 공공누리 제1유형, 가공본 CC BY 4.0 | `data/raw/admdong-seohae-geomdan-20261001.geojson` |
 | [인천광역시 노인여가시설(복지관·문화센터·노인대학)](https://www.incheon.go.kr/welfare/WE050403) | 2026-09-15 | 시설 목록 | 공공누리 제1유형(출처표시) | `care-map.js` (`CARE_HALLS`) |
+| [행정안전부 주민등록 · 행정동별 연령별 (대조용)](https://jumin.mois.go.kr/ageStatMonth.do) | 2025-12-31 | 실측 집계 | 공공누리 제1유형(출처표시) | `data/raw/jumin-age65-2025-12.tsv` |
+| [인천광역시_경로당 현황 (15178318)](https://www.data.go.kr/data/15178318/fileData.do) | 2025-12-31 | 시설 목록(좌표) | 이용허락범위 제한 없음 | `data/raw/incheon-gyeongrodang-20251231.csv` |
+| [인천광역시 서해구_노인복지시설 (15055116)](https://www.data.go.kr/data/15055116/fileData.do) | 2026-06-10 | 시설 목록(주소) | 이용허락범위 제한 없음 | `data/raw/seohae-elderly-welfare-20260610.csv` |
 
 경계 출처 표기(라이선스 요구 문구): 본 데이터는 통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor, https://github.com/vuski/admdongkor), CC BY 4.0으로 배포됩니다.
 
@@ -39,18 +42,33 @@
 - `data/anbu-dongs-2026.jsonld` schema.org `Dataset` + 동별 `AdministrativeArea`(행정동 코드로 식별, 출처 `isBasedOn`)
 - `data/anbu-dongs-2026.meta.json` 출처·기준일·추정 방법
 
-## 시설 목록 추가 (경로당·노인복지시설 등)
-공공데이터포털 파일은 이 작업 환경에서 직접 내려받을 수 없어, 사람이 받은 CSV를 아래 형식으로 정리해 `data/raw/facilities.csv`에 둔다.
+## 시설 배정 방법
+- 경로당: 운영 중인 곳의 위도·경도로 24개 동 경계 안을 찾아 배정(옛 서구 278곳 전부 배정). 동별 `경로당 수`, `경로당 1곳당 65세 이상` 지표에 쓴다.
+- 노인복지시설: 주소에 법정동만 있다. 그 법정동의 경로당이 한 행정동에만 있으면 그 동, 아니면 경로당의 80% 이상이 있는 구로 배정하고 구 단위로만 집계한다. 주소에 동이 없는 1곳은 `확인 필요`.
+- 시설 전화번호는 화면과 공개 파일에 싣지 않는다.
 
-```
-종류,시설명,구,행정동,위도,경도,정원,출처ID,기준일
-경로당,○○경로당,서해구,,37.5,126.6,,15178318,2026-11-05
-```
+## 독거노인 원자료 동 이름 바로잡기
+2025-12-31 독거노인 원자료의 노인수는 같은 날 주민등록 65세 이상과 동마다 정확히 같아야 한다. 20개 동은 그대로 맞고, 4개 행은 이름이 한 칸씩 어긋난다.
 
-`행정동`을 비워 두면 위도·경도로 24개 동 경계 안을 찾아 배정한다. 다시 `node tools/build-care-map.cjs`를 실행하면 지도에 점, 동별 개수, `시설 1곳당 65세 이상` 지표가 생긴다.
-후보: [인천광역시_경로당 현황 15178318](https://www.data.go.kr/data/15178318/fileData.do) (좌표 포함), [인천광역시 서해구_노인복지시설 15055116](https://www.data.go.kr/data/15055116/fileData.do) (275곳, 주소만).
+| 원자료 표기 | 노인수 | 주민등록에서 같은 노인수인 동 |
+|---|---:|---|
+| 신현원창동 | 4,750 | 석남1동 |
+| 석남1동 | 3,101 | 석남2동 |
+| 석남2동 | 2,969 | 석남3동 |
+| 석남3동 | 5,602 | 신현원창동 |
+
+`public-data.js`에서 이름만 바로잡고 값은 그대로 두었다(`labelFix`). `tools/build-care-map.cjs`가 매번 다시 대조해, 어긋나면 실패한다. 제공기관(인천 서해구 정보통신과)에 확인을 요청할 만하다.
+
+## 다른 지역으로 넓히기
+`tools/build-care-map.cjs` 맨 위 `REGION`만 바꾼다. 같은 형식으로 준비할 것:
+1. 주민등록 행정동별 연령별 표(5세 단위, 65세 이상) 2개 시점 → `data/raw/jumin-age65-*.tsv`
+2. 그 구의 행정동 경계(admdongkor에서 시군구로 잘라 저장) → `data/raw/admdong-*.geojson`
+3. 동별 독거노인 집계(지자체마다 공개 여부 다름) → `public-data.js` 형식
+4. 시도 경로당 현황(좌표) · 노인복지시설 목록
+독거 집계가 없는 지역은 `추정 독거노인`을 빼고 고령인구·경로당 지표만 써도 된다.
 
 ## 갱신
+0. 시설 목록: 새 CSV를 `data/raw`에 같은 이름으로 덮어쓴다(경로당은 UTF-8, 노인복지시설 원본은 CP949라 UTF-8로 바꿔 저장).
 1. 새 달의 주민등록 표를 같은 조건으로 조회해 `data/raw/jumin-age65-YYYY-MM.tsv`로 바꾸고 스크립트의 파일 이름·기준일을 고친다.
 2. `node tools/build-care-map.cjs && node test/smoke.cjs .`
 
