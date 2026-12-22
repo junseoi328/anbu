@@ -1,0 +1,827 @@
+{
+ "@context": {
+  "qb": "http://purl.org/linked-data/cube#",
+  "dcat": "http://www.w3.org/ns/dcat#",
+  "dct": "http://purl.org/dc/terms/",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "xsd": "http://www.w3.org/2001/XMLSchema#",
+  "sdmx-dimension": "http://purl.org/linked-data/sdmx/2009/dimension#",
+  "schema": "https://schema.org/",
+  "anbu": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#"
+ },
+ "@graph": [
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset",
+   "@type": [
+    "qb:DataSet",
+    "dcat:Dataset"
+   ],
+   "dct:title": [
+    {
+     "@value": "인천 서구 행정동별 독거노인 현황 (2025-12-31, LOD 변환)",
+     "@language": "ko"
+    },
+    {
+     "@value": "仁川広域市西区 行政洞別 独居高齢者数 (2025-12-31, LOD化)",
+     "@language": "ja"
+    },
+    {
+     "@value": "Older adults living alone by administrative dong, Seo-gu, Incheon (as of 2025-12-31, Linked Data)",
+     "@language": "en"
+    }
+   ],
+   "dct:description": [
+    {
+     "@value": "원자료의 독거노인 집계(행정 집계). 개인 위험도·수급 자격 판단에 사용하지 않음. 2026-07-01 서해구·검단구 개편 이전 집계. 개편 후 값이 아니라 2025년 값을 새 관할로 재분류한 것",
+     "@language": "ko"
+    }
+   ],
+   "dct:source": {
+    "@id": "https://www.data.go.kr/data/15090750/fileData.do"
+   },
+   "dct:license": {
+    "@id": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "dct:temporal": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "dct:issued": {
+    "@value": "2026-12-23",
+    "@type": "xsd:date"
+   },
+   "qb:structure": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dsd"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dsd",
+   "@type": "qb:DataStructureDefinition",
+   "qb:component": [
+    {
+     "qb:dimension": {
+      "@id": "sdmx-dimension:refArea"
+     }
+    },
+    {
+     "qb:dimension": {
+      "@id": "sdmx-dimension:refPeriod"
+     }
+    },
+    {
+     "qb:measure": {
+      "@id": "anbu:elderly"
+     }
+    },
+    {
+     "qb:measure": {
+      "@id": "anbu:livingAlone"
+     }
+    },
+    {
+     "qb:measure": {
+      "@id": "anbu:centenarian"
+     }
+    }
+   ]
+  },
+  {
+   "@id": "anbu:elderly",
+   "@type": "qb:MeasureProperty",
+   "rdfs:label": [
+    {
+     "@value": "노인 인구(65세 이상)",
+     "@language": "ko"
+    },
+    {
+     "@value": "Population aged 65+",
+     "@language": "en"
+    }
+   ]
+  },
+  {
+   "@id": "anbu:livingAlone",
+   "@type": "qb:MeasureProperty",
+   "rdfs:label": [
+    {
+     "@value": "독거노인 수",
+     "@language": "ko"
+    },
+    {
+     "@value": "Older adults living alone",
+     "@language": "en"
+    }
+   ]
+  },
+  {
+   "@id": "anbu:centenarian",
+   "@type": "qb:MeasureProperty",
+   "rdfs:label": [
+    {
+     "@value": "100세 이상",
+     "@language": "ko"
+    },
+    {
+     "@value": "Aged 100+",
+     "@language": "en"
+    }
+   ]
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B2%80%EC%95%94%EA%B2%BD%EC%84%9C%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "검암경서동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B2%80%EC%95%94%EA%B2%BD%EC%84%9C%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B2%80%EC%95%94%EA%B2%BD%EC%84%9C%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 5674,
+   "anbu:livingAlone": 1332,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%97%B0%ED%9D%AC%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "연희동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%97%B0%ED%9D%AC%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%97%B0%ED%9D%AC%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 7760,
+   "anbu:livingAlone": 2663,
+   "anbu:centenarian": 6
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC1%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "청라1동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC1%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC1%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 2500,
+   "anbu:livingAlone": 399,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC2%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "청라2동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC2%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC2%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 4559,
+   "anbu:livingAlone": 702,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC3%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "청라3동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC3%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%B2%AD%EB%9D%BC3%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 2708,
+   "anbu:livingAlone": 317,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%951%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "가정1동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%951%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%951%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 5507,
+   "anbu:livingAlone": 1749,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%952%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "가정2동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%952%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%952%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 1829,
+   "anbu:livingAlone": 391,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%953%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "가정3동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%953%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A0%953%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 1792,
+   "anbu:livingAlone": 517,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "신현원창동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%8B%A0%ED%98%84%EC%9B%90%EC%B0%BD%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 4750,
+   "anbu:livingAlone": 1546,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A81%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "석남1동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A81%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A81%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 3101,
+   "anbu:livingAlone": 857,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A82%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "석남2동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A82%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A82%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 2969,
+   "anbu:livingAlone": 1013,
+   "anbu:centenarian": 3
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A83%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "석남3동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A83%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%84%9D%EB%82%A83%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 5602,
+   "anbu:livingAlone": 1295,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C1%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "가좌1동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C1%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C1%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 2690,
+   "anbu:livingAlone": 959,
+   "anbu:centenarian": 2
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C2%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "가좌2동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C2%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C2%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 3966,
+   "anbu:livingAlone": 902,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C3%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "가좌3동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C3%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C3%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 4049,
+   "anbu:livingAlone": 1279,
+   "anbu:centenarian": 4
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C4%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "가좌4동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C4%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B0%80%EC%A2%8C4%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 2643,
+   "anbu:livingAlone": 750,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B2%80%EB%8B%A8%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "검단동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B2%80%EB%8B%A8%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EA%B2%80%EB%8B%A8%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 5200,
+   "anbu:livingAlone": 1583,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%B6%88%EB%A1%9C%EB%8C%80%EA%B3%A1%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "불로대곡동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%B6%88%EB%A1%9C%EB%8C%80%EA%B3%A1%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%B6%88%EB%A1%9C%EB%8C%80%EA%B3%A1%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 4938,
+   "anbu:livingAlone": 1091,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%9B%90%EB%8B%B9%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "원당동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%9B%90%EB%8B%B9%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%9B%90%EB%8B%B9%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 3024,
+   "anbu:livingAlone": 825,
+   "anbu:centenarian": 4
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%8B%B9%ED%95%98%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "당하동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%8B%B9%ED%95%98%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%8B%B9%ED%95%98%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 5740,
+   "anbu:livingAlone": 1477,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%98%A4%EB%A5%98%EC%99%95%EA%B8%B8%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "오류왕길동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%98%A4%EB%A5%98%EC%99%95%EA%B8%B8%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%98%A4%EB%A5%98%EC%99%95%EA%B8%B8%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 4388,
+   "anbu:livingAlone": 1113,
+   "anbu:centenarian": 1
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%A7%88%EC%A0%84%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "마전동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%A7%88%EC%A0%84%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EB%A7%88%EC%A0%84%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 3056,
+   "anbu:livingAlone": 567,
+   "anbu:centenarian": 2
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%95%84%EB%9D%BC1%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "아라1동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%95%84%EB%9D%BC1%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%95%84%EB%9D%BC1%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 3031,
+   "anbu:livingAlone": 728,
+   "anbu:centenarian": 0
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%95%84%EB%9D%BC2%EB%8F%99",
+   "@type": "schema:AdministrativeArea",
+   "rdfs:label": {
+    "@value": "아라2동",
+    "@language": "ko"
+   },
+   "schema:containedInPlace": {
+    "@value": "인천광역시 서구(2025년 당시)",
+    "@language": "ko"
+   }
+  },
+  {
+   "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%95%84%EB%9D%BC2%EB%8F%99-2025",
+   "@type": "qb:Observation",
+   "qb:dataSet": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dataset"
+   },
+   "sdmx-dimension:refArea": {
+    "@id": "https://github.com/junseoi328/anbu/blob/main/data/lod/incheon-seogu-2025-elderly-alone.ttl#dong-%EC%95%84%EB%9D%BC2%EB%8F%99"
+   },
+   "sdmx-dimension:refPeriod": {
+    "@value": "2025-12-31",
+    "@type": "xsd:date"
+   },
+   "anbu:elderly": 2231,
+   "anbu:livingAlone": 468,
+   "anbu:centenarian": 0
+  }
+ ]
+}
