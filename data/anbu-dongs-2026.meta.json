@@ -1,0 +1,34 @@
+{
+  "asOf": "2026-12-22",
+  "sources": [
+    {
+      "id": "jumin",
+      "title": "행정안전부 주민등록 인구통계 · 행정동별 연령별 인구현황",
+      "date": "2026-11-30",
+      "url": "https://jumin.mois.go.kr/ageStatMonth.do",
+      "license": "공공누리 제1유형(출처표시)",
+      "kind": "실측 집계",
+      "note": "등록구분 전체(거주자·거주불명자·재외국민 포함), 2026년 11월말"
+    },
+    {
+      "id": "alone2025",
+      "title": "인천광역시 동별 독거노인 현황",
+      "date": "2025-12-31",
+      "url": "https://www.data.go.kr/data/15090750/fileData.do",
+      "license": "이용허락범위 제한 없음",
+      "kind": "실측 집계"
+    },
+    {
+      "id": "boundary",
+      "title": "통계청 SGIS 행정동 경계(가공: vuski/admdongkor ver20261001)",
+      "date": "2026-10-01",
+      "url": "https://github.com/vuski/admdongkor",
+      "license": "공공누리 제1유형 원자료, 가공본 CC BY 4.0",
+      "kind": "경계",
+      "note": "본 데이터는 통계청 통계지리정보서비스(SGIS)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor), CC BY 4.0으로 배포됩니다."
+    }
+  ],
+  "estimate": "추정 독거노인 = 2026년 11월 65세 이상 × 2025년 동별 독거비율. 실측이 아니며 2026년 독거 집계가 공개되면 교체",
+  "kinds": [],
+  "facilityCount": 0
+}

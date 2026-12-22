@@ -17,6 +17,12 @@
 명칭·나이·기록·수요·지원 내역은 가상이다. 집계 통계와 개인 위험도를 연결하지 않는다. 
 실제 기관과의 연계·수혜·운영은 시연하지 않았고 실제 개인정보 사용은 금지한다.
 
+## 돌봄 공백 지도 (2026-12-22)
+- 행정안전부 주민등록 2026년 11월말 행정동별 65세 이상(서해구 67,043명 · 검단구 35,211명), 2025 동별 독거노인, 통계청 SGIS 행정동 경계를 행정동 코드로 연결.
+- 지표: 65세·85세 이상, 고령 비중, 고령 인구 증가, 추정 독거노인(2026 고령인구 × 2025 독거비율, 추정). 배분 계산에서 기준 인구 선택 가능.
+- 공개 데이터: `data/anbu-dongs-2026.csv`, `data/anbu-dongs-2026.jsonld`. 자세한 출처·라이선스·갱신 방법은 `docs/public-data.md`.
+- 다시 만들기: `node tools/build-care-map.cjs`
+
 ## 운영 흐름
 - 접수 및 동의(모의), 담당 배정, 직접 방문·통화·부재, 본인 요청·이웃 참고 신호 분리.
 - 장기 미확인과 입력 누락을 별도로 처리. 개인이 도움을 요청하면 직접 확인이 우선.
@@ -98,4 +104,4 @@ firebase deploy --only hosting:anbu
 - 첫 화면 문구·흐름·차별점, 어르신 화면, 인쇄용 사업 요약, 단일 디자인 토큰(배경 #F8F8F5 · 본문 #202124 · 브랜드 #9E2637).
 - 테스트: `node test/smoke.cjs .`, `node test/regression.cjs .`, `node test/e2e.cjs http://localhost:8099/`(Playwright), `node tools/verify-data.cjs`.
 - 자세한 내용: `docs/audit-v10.md`, 제안서 초안 `docs/proposal-a4.md`, 현장 검증 양식 `docs/field-validation.md`, 배포·복구 `docs/deploy.md`.
-- 로컬 저장 키 `anbu_demo_v13`(v12 데이터는 자동 이전). 서비스워커 캐시 `anbu-v13-20261222-10`.
+- 로컬 저장 키 `anbu_demo_v13`(v12 데이터는 자동 이전). 서비스워커 캐시 `anbu-v13-20261222-11`.
