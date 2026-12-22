@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>안부 출석부 V9 모바일 검증</title>
+<style>body{font:16px/1.6 system-ui,"Malgun Gothic",sans-serif;background:#f6f5f2;color:#272624;padding:20px;margin:0}button{background:#2c2a28;color:#fff;padding:12px 16px;border:0;border-radius:8px;font:inherit;min-height:48px}pre{white-space:pre-wrap;background:#fff;padding:16px;border:1px solid #deddd7;overflow-wrap:anywhere}iframe{display:block;border:1px solid #deddd7;background:white;max-width:100%;min-height:640px}label{display:block;margin:10px 0} .scroll{overflow:auto}</style>
+<h1>V9 모바일·접근성 검증</h1>
+<p>로컬 개발 서버 전용입니다. 실제 사용자 데이터에 접속하지 않습니다. 320·360·390·430·768·1280px, 밝은/어두운 테마, 125% 글자 크기를 검사합니다. 표·명시적 가로 스크롤 영역은 제외하고 페이지 전체 및 잘린 글자를 기록합니다.</p>
+<label><input id="large" type="checkbox" checked> 320px에서 125% 글자 확대 검사 포함</label>
+<button id="run">전체 검증 실행</button>
+<pre id="log" aria-live="polite">실행 전</pre>
+<div class="scroll"><iframe id="frame" title="시연 앱 테스트" height="800"></iframe></div>
+<script>
+const log=document.getElementById("log"),frame=document.getElementById("frame"),run=document.getElementById("run");
+const routes=["home","visit","people","alerts","more","report","rules","log","guide","support","accounts","facts","tips","calls","region","tour","intake","evidence","plan","evaluation","field","lab","handover","geo"];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const line=x=>log.textContent+=x+"\n";
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+function audit(d,width,name,theme){
+ const vw=d.documentElement.clientWidth,errors=[],skipped=e=>e.closest(".tblw,.chips,.seg,.asklog,.evidence-table,svg,[hidden],details:not([open]) > :not(summary)");
+ if(d.documentElement.scrollWidth-vw>2)errors.push("페이지 가로 넘침 "+(d.documentElement.scrollWidth-vw)+"px");
+ for(const e of d.querySelectorAll("#app *,#layer *")){
+  if(skipped(e))continue;
+  const r=e.getBoundingClientRect(),style=d.defaultView.getComputedStyle(e);
+  if(r.width<1||r.height<1||style.display==="none"||style.visibility==="hidden")continue;
+  if((r.right>vw+3||r.left < -3)&&!e.classList.contains("badge"))errors.push("화면 밖 "+e.tagName+"."+String(e.className)+" "+e.textContent.trim().slice(0,32));
+  if(e.childElementCount===0&&e.textContent.trim()&&!["SCRIPT","STYLE"].includes(e.tagName)&&e.clientWidth>0&&e.scrollWidth-e.clientWidth>3&&["hidden","clip"].includes(style.overflowX))errors.push("문자 잘림 "+e.tagName+"."+String(e.className)+" "+e.textContent.trim().slice(0,32));
+ }
+ for(const t of errors.slice(0,8))line("주의 | "+width+"px "+theme+" "+name+" | "+t);
+ return errors.length;
+}
+run.onclick=async()=>{
+ run.disabled=true;log.textContent="";let scenes=0,warnings=0;
+ try{
+  check(location.protocol!=="file:","프로젝트 폴더에서 python -m http.server 8080 실행 후 http://localhost:8080/test/browser-qa.html 로 접속하세요.");
+  for(const width of [320,360,390,430,768,1280]){
+   frame.style.width=width+"px";frame.style.maxWidth="none";
+   const loaded=new Promise(r=>frame.onload=r);frame.src="../index.html?qa="+Date.now();await loaded;await sleep(900);
+   const w=frame.contentWindow,d=w.document;
+   // Dedicated demo only. No production account or data.
+   try{w.eval("D.me=null;loginPick=null;render()")}catch(e){throw Error("앱 실행 실패: "+e.message)}
+   check(!!d.querySelector("[data-tourstart]"),"인트로 없음");
+   warnings+=audit(d,width,"인트로","light");scenes++;
+   d.querySelector('[data-previewcap="5"]').click();check(!!d.querySelector('[data-previewcap="5"][aria-pressed="true"]'),"인트로 비교 버튼 실패");
+   d.querySelector(".landing-roles").open=true;warnings+=audit(d,width,"역할 선택","light");scenes++;
+   d.querySelector('[data-pick="s0"]').click();warnings+=audit(d,width,"PIN","light");scenes++;
+   d.querySelector('[data-pick=""]').click();d.querySelector('[data-pick="__about__"]').click();
+   warnings+=audit(d,width,"사업 소개","light");scenes++;
+   d.querySelector('[data-pick=""]').click();d.querySelector('[data-quick="s0"]').click();
+   for(const theme of ["light","dark"]){
+    d.documentElement.dataset.theme=theme;
+    for(const name of routes){
+     w.go(name);await sleep(40);check(!!d.querySelector("main#view"),name+" 화면 없음");
+     warnings+=audit(d,width,name,theme);scenes++;
+    }
+    w.go("people");d.querySelector("[data-person]")?.click();await sleep(50);
+    check(!!d.querySelector('[role="dialog"][aria-modal="true"]'),"접근 가능한 대화상자 없음");
+    check(!!d.querySelector(".sheet-dismiss"),"항상 보이는 닫기 버튼 없음");
+    warnings+=audit(d,width,"상세 시트",theme);scenes++;
+    d.querySelector(".sheet-dismiss").click();await sleep(50);
+   }
+   w.go("visit");d.querySelector('[data-vtab="1"]').click();warnings+=audit(d,width,"방문 14일 표","dark");scenes++;
+   d.querySelector('[data-vtab="0"]').click();d.querySelector("[data-chk]")?.click();
+   if(d.querySelector(".sheet")){warnings+=audit(d,width,"안부 기록 시트","dark");scenes++;d.querySelector(".sheet-dismiss").click();}
+   w.go("field");d.querySelector("[data-fieldcheck]").click();check(d.querySelector("#view").textContent.includes("모의 점검 1/6"),"현장 점검 실패");d.querySelector("[data-fieldreset]").click();
+   w.go("geo");d.querySelector('[data-geoslots="150"]').click();check(!!d.querySelector('[data-geoslots="150"][aria-pressed="true"]'),"지역 정원 변경 실패");
+   w.go("lab");d.querySelector('[data-simcap="6"]').click();check(!!d.querySelector('[data-simcap="6"][aria-pressed="true"]'),"배정 인원 변경 실패");
+   w.go("handover");d.querySelector('[data-handovertype="nursing"]').click();d.querySelector('[data-handoveraction="0"]').click();check(d.querySelector("#view").textContent.includes("오후 담당 인수 완료"),"인수 확인 실패");d.querySelector("[data-handoverreset]").click();
+   w.go("plan");check(d.querySelector("#view").textContent.includes("15,000,000원"),"기본 예산 불일치");
+   if(width===320&&document.getElementById("large").checked){
+    d.documentElement.style.fontSize="20px";
+    for(const name of routes){w.go(name);await sleep(50);warnings+=audit(d,width,name,"125% 글자 확대");scenes++;}
+    d.documentElement.style.fontSize="";
+   }
+   line(width+"px 기능 검증 완료");
+  }
+  line("총 검사 "+scenes+" 화면 상태 / 경고 "+warnings+"건. 경고는 화면과 함께 확인하세요. 시각 품질, iOS Safari 및 실제 사용자 테스트는 별도입니다.");
+ }catch(e){line("실패: "+e.message)}finally{run.disabled=false}
+};
+</script></html>

@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "stroke-web-1fa90"
+  },
+  "targets": {
+    "stroke-web-1fa90": {
+      "hosting": {
+        "anbu": [
+          "anbu-chulseokbu"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
