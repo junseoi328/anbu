@@ -53,9 +53,10 @@ jobs:
         if: env.T == 'live'
         run: |
           sleep 10
+          # 파이프(curl | grep -q)는 pipefail에서 grep이 먼저 끝나면 curl이 쓰기 실패(23)로 거짓 실패한다 → 파일로 받아서 검사
           v=$(grep -o 'app.js?v=[^"]*' index.html)
-          curl -fsS "https://anbu-chulseokbu.web.app/" | grep -q "$v" || { echo "실사이트 index.html이 새 버전($v)이 아니에요"; exit 1; }
-          curl -fsS "https://anbu-chulseokbu.web.app/$v" | grep -q "지원이 전달될 때까지" || { echo "실사이트 app.js에서 새 문구를 찾지 못했어요"; exit 1; }
+          curl -fsS "https://anbu-chulseokbu.web.app/" -o "$RUNNER_TEMP/index.html" && grep -qF "$v" "$RUNNER_TEMP/index.html" || { echo "실사이트 index.html이 새 버전($v)이 아니에요"; exit 1; }
+          curl -fsS "https://anbu-chulseokbu.web.app/$v" -o "$RUNNER_TEMP/app.js" && grep -q "지원이 전달될 때까지" "$RUNNER_TEMP/app.js" || { echo "실사이트 app.js에서 새 문구를 찾지 못했어요"; exit 1; }
           echo "실사이트 새 버전 확인: $v" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 서비스 계정 지우기
         if: always()
