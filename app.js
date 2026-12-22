@@ -282,7 +282,7 @@ function homeHTML(js) {
       <button data-go="lab"><span>${icon("visit")}</span><span><b>공백 실험실</b><small>같은 인력으로 배정 순서 비교</small></span><span aria-hidden="true">›</span></button>
       <button data-go="geo"><span>${icon("report")}</span><span><b>실데이터 검증</b><small>지역별 동일 정원 배분 비교</small></span><span aria-hidden="true">›</span></button>
     </div></section>
-    <details class="home-research"><summary><span><b>사업 자료와 검증</b><small>공식 통계 · 예산 · 현장·성과 검증</small></span><span aria-hidden="true">⌄</span></summary><div class="workspace-list"><button data-go="evidence"><span>${icon("report")}</span><span><b>공공데이터 근거</b><small>공식 노인 통계</small></span><span aria-hidden="true">›</span></button><button data-go="region"><span>${icon("people")}</span><span><b>지역 24개 동</b><small>동별 인구 현황</small></span><span aria-hidden="true">›</span></button><button data-go="plan"><span>${icon("log")}</span><span><b>배분 계산</b><small>사업비와 정원 산출</small></span><span aria-hidden="true">›</span></button><button data-go="field"><span>${icon("check")}</span><span><b>현장 검증</b><small>실무 검증 계획</small></span><span aria-hidden="true">›</span></button>${isAdmin()?`<button data-go="evaluation"><span>${icon("report")}</span><span><b>성과 검증</b><small>평가 지표</small></span><span aria-hidden="true">›</span></button>`:""}</div></details>
+    <details class="home-research"><summary><span><b>사업 자료와 검증</b><small>공식 통계 · 예산 · 현장·성과 검증</small></span><span aria-hidden="true">⌄</span></summary><div class="workspace-list"><button data-go="evidence"><span>${icon("report")}</span><span><b>공공데이터 근거</b><small>공식 노인 통계</small></span><span aria-hidden="true">›</span></button><button data-go="caremap"><span>${icon("people")}</span><span><b>돌봄 공백 지도</b><small>2026년 11월 주민등록 · 24개 동</small></span><span aria-hidden="true">›</span></button><button data-go="region"><span>${icon("people")}</span><span><b>지역 24개 동</b><small>동별 인구 현황</small></span><span aria-hidden="true">›</span></button><button data-go="plan"><span>${icon("log")}</span><span><b>배분 계산</b><small>사업비와 정원 산출</small></span><span aria-hidden="true">›</span></button><button data-go="field"><span>${icon("check")}</span><span><b>현장 검증</b><small>실무 검증 계획</small></span><span aria-hidden="true">›</span></button>${isAdmin()?`<button data-go="evaluation"><span>${icon("report")}</span><span><b>성과 검증</b><small>평가 지표</small></span><span aria-hidden="true">›</span></button>`:""}</div></details>
     ${(() => { const n = goodNews(); return n.length ? `<div class="sec"><h2>이번 주 좋은 소식</h2></div><div class="card news">${n.map(x => `<p>${x}</p>`).join("")}</div>` : ""; })()}
     <div class="sec"><h2>공지</h2>${isAdmin() ? `<button class="link" data-act="notice">+ 쓰기</button>` : ""}</div>
     <div class="card notice">${(D.notice || []).slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.t - a.t).slice(0, 3).map(n => `<button data-nid="${n.id}"><span class="pill ${n.pin ? "c-coral" : "gray"}">${n.pin ? "고정" : md(n.t)}</span><b>${esc(n.title)}</b><span class="go">›</span></button>`).join("") || `<p class="muted">공지가 없습니다.</p>`}</div>
@@ -831,7 +831,7 @@ function askSheet(q) {
 
 /* ── 그리기 ───────────────────────── */
 const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", "대상자", "people"], ["alerts", "확인 필요", "alert"], ["more", "더보기", "more"]];
-const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more" };
+const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more" };
 function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
@@ -845,10 +845,10 @@ function render() {
   const js = judgeAll(); syncAlerts(js); save();
   const open = openAlerts(js).length, me = staff(D.me);
   const myFeed = D.feed.filter(f => isAdmin() || f.to === D.me), seen = (D.seen || {})[D.me] || 0, unread = myFeed.filter(f => f.t > seen).length;
-  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML }[view](js);
+  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,caremap:careMapHTML }[view](js);
   const back = SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ 더보기</button>` : "";
   const active = SUBVIEWS[view] || view;
-  app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary"].includes(view) ? " wide" : ""} view-${view}">
+  app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary","caremap"].includes(view) ? " wide" : ""} view-${view}">
     <div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div>
     <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" data-act="bell" aria-label="알림 ${unread}건">${icon("bell")}${unread ? `<span class="badge">${unread > 99 ? "99+" : unread}</span>` : ""}</button>
     <button class="who" data-go="more"><i>${esc(me.name[0])}</i>${esc(me.name)}</button></div></div>
@@ -872,6 +872,7 @@ document.addEventListener("click", e => {
   if(handleGeo(d))return;
   if(handleCareLab(d))return;
   if(handleFieldReview(d))return;
+  if(handleCareMap(d))return;
   if(handleEvidencePlus(d))return;
   if(handleEnhancement(d))return;
   if (d.quick) { login(d.quick); return; }

@@ -1,0 +1,1363 @@
+{
+ "@context": {
+  "@vocab": "https://schema.org/",
+  "qb": "http://purl.org/linked-data/cube#"
+ },
+ "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld",
+ "@type": "Dataset",
+ "name": "안부 출석부 · 인천 서해구·검단구 24개 행정동 돌봄 공백 지표",
+ "inLanguage": "ko",
+ "description": "주민등록 고령인구(2026-11), 동별 독거노인(2025-12-31), 행정동 경계를 행정동 코드로 연결한 비식별 집계. 개인 정보 없음. 추정 독거노인은 추정 독거노인 = 2026년 11월 65세 이상 × 2025년 동별 독거비율. 실측이 아니며 2026년 독거 집계가 공개되면 교체",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "dateModified": "2026-12-22",
+ "isBasedOn": [
+  {
+   "@type": "Dataset",
+   "name": "행정안전부 주민등록 인구통계 · 행정동별 연령별 인구현황",
+   "url": "https://jumin.mois.go.kr/ageStatMonth.do",
+   "temporalCoverage": "2026-11-30",
+   "license": "공공누리 제1유형(출처표시)"
+  },
+  {
+   "@type": "Dataset",
+   "name": "행정안전부 주민등록 인구통계 · 행정동별 연령별 인구현황",
+   "url": "https://jumin.mois.go.kr/ageStatMonth.do",
+   "temporalCoverage": "2025-12-31",
+   "license": "공공누리 제1유형(출처표시)"
+  },
+  {
+   "@type": "Dataset",
+   "name": "인천광역시 동별 독거노인 현황",
+   "url": "https://www.data.go.kr/data/15090750/fileData.do",
+   "temporalCoverage": "2025-12-31",
+   "license": "이용허락범위 제한 없음"
+  },
+  {
+   "@type": "Dataset",
+   "name": "통계청 SGIS 행정동 경계(가공: vuski/admdongkor ver20261001)",
+   "url": "https://github.com/vuski/admdongkor",
+   "temporalCoverage": "2026-10-01",
+   "license": "공공누리 제1유형 원자료, 가공본 CC BY 4.0"
+  },
+  {
+   "@type": "Dataset",
+   "name": "인천광역시_경로당 현황 (공공데이터포털 15178318)",
+   "url": "https://www.data.go.kr/data/15178318/fileData.do",
+   "temporalCoverage": "2025-12-31",
+   "license": "이용허락범위 제한 없음"
+  },
+  {
+   "@type": "Dataset",
+   "name": "인천광역시 서해구_노인복지시설 (공공데이터포털 15055116)",
+   "url": "https://www.data.go.kr/data/15055116/fileData.do",
+   "temporalCoverage": "2026-06-10",
+   "license": "이용허락범위 제한 없음"
+  }
+ ],
+ "variableMeasured": [
+  "65세이상인구",
+  "75세이상인구",
+  "85세이상인구",
+  "독거노인_2025",
+  "추정독거노인_2026",
+  "경로당_수"
+ ],
+ "hasPart": [
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827551500",
+   "@type": "AdministrativeArea",
+   "name": "검암경서동",
+   "identifier": "2827551500",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 43547,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 6172,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 2023,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 466,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1332,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1449,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 17,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827553000",
+   "@type": "AdministrativeArea",
+   "name": "연희동",
+   "identifier": "2827553000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 35873,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 8399,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 3039,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 990,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 2663,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 2882,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 18,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827553600",
+   "@type": "AdministrativeArea",
+   "name": "청라1동",
+   "identifier": "2827553600",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 30653,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 2741,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 852,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 239,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 399,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 437,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 11,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827553700",
+   "@type": "AdministrativeArea",
+   "name": "청라2동",
+   "identifier": "2827553700",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 47906,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 4996,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1418,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 318,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 702,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 769,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 12,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827553900",
+   "@type": "AdministrativeArea",
+   "name": "청라3동",
+   "identifier": "2827553900",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 37148,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 3068,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 753,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 191,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 317,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 359,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 12,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827554200",
+   "@type": "AdministrativeArea",
+   "name": "가정1동",
+   "identifier": "2827554200",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 42705,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 5937,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1827,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 431,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1749,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1886,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 13,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827554300",
+   "@type": "AdministrativeArea",
+   "name": "가정2동",
+   "identifier": "2827554300",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 17237,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 2015,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 471,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 111,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 391,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 431,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 7,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827554400",
+   "@type": "AdministrativeArea",
+   "name": "가정3동",
+   "identifier": "2827554400",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 8188,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 1933,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 571,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 154,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 517,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 558,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 3,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827555000",
+   "@type": "AdministrativeArea",
+   "name": "석남1동",
+   "identifier": "2827555000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 19567,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 5138,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1706,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 400,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1546,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1672,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 5,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827556000",
+   "@type": "AdministrativeArea",
+   "name": "석남2동",
+   "identifier": "2827556000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 11654,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 3282,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1190,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 272,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 857,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 907,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 5,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827556100",
+   "@type": "AdministrativeArea",
+   "name": "석남3동",
+   "identifier": "2827556100",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 12514,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 3108,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1091,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 312,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1013,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1060,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 8,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827557500",
+   "@type": "AdministrativeArea",
+   "name": "신현원창동",
+   "identifier": "2827557500",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 28438,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 6019,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1725,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 358,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1295,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1391,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827558000",
+   "@type": "AdministrativeArea",
+   "name": "가좌1동",
+   "identifier": "2827558000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 12256,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 2877,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1006,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 254,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 959,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1026,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 7,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827559000",
+   "@type": "AdministrativeArea",
+   "name": "가좌2동",
+   "identifier": "2827559000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 17779,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 4267,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1392,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 392,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 902,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 970,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 12,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827560000",
+   "@type": "AdministrativeArea",
+   "name": "가좌3동",
+   "identifier": "2827560000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 14631,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 4230,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1526,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 382,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1279,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1336,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2827561000",
+   "@type": "AdministrativeArea",
+   "name": "가좌4동",
+   "identifier": "2827561000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 서해구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 12079,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 2861,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 908,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 242,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 750,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 812,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 7,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829051000",
+   "@type": "AdministrativeArea",
+   "name": "검단동",
+   "identifier": "2829051000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 34006,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 5730,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1955,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 534,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1583,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1744,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 26,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829052000",
+   "@type": "AdministrativeArea",
+   "name": "불로대곡동",
+   "identifier": "2829052000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 51862,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 5764,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 2268,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 651,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1091,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1273,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 17,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829053000",
+   "@type": "AdministrativeArea",
+   "name": "원당동",
+   "identifier": "2829053000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 24001,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 3437,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1412,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 408,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 825,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 938,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 8,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829054000",
+   "@type": "AdministrativeArea",
+   "name": "당하동",
+   "identifier": "2829054000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 43562,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 6290,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 2076,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 546,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1477,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1619,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 16,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829055000",
+   "@type": "AdministrativeArea",
+   "name": "오류왕길동",
+   "identifier": "2829055000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 25743,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 4762,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1664,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 485,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 1113,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 1208,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 25,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829056000",
+   "@type": "AdministrativeArea",
+   "name": "마전동",
+   "identifier": "2829056000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 20872,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 3254,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 1235,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 307,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 567,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 604,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829057000",
+   "@type": "AdministrativeArea",
+   "name": "아라1동",
+   "identifier": "2829057000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 47371,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 3404,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 927,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 189,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 728,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 818,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 13,
+     "description": "2025-12-31"
+    }
+   ]
+  },
+  {
+   "@id": "https://anbu-chulseokbu.web.app/data/anbu-dongs-2026.jsonld#2829058000",
+   "@type": "AdministrativeArea",
+   "name": "아라2동",
+   "identifier": "2829058000",
+   "containedInPlace": {
+    "@type": "AdministrativeArea",
+    "name": "인천광역시 검단구"
+   },
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "총인구",
+     "value": 34578,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "65세이상인구",
+     "value": 2570,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "75세이상인구",
+     "value": 707,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "85세이상인구",
+     "value": 139,
+     "description": "2026-11"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "독거노인",
+     "value": 468,
+     "description": "2025-12-31"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "추정독거노인",
+     "value": 539,
+     "description": "추정"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "경로당_수",
+     "value": 9,
+     "description": "2025-12-31"
+    }
+   ]
+  }
+ ]
+}

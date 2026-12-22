@@ -20,6 +20,7 @@ const PUBLIC_DATA = Object.freeze({
     date: "2025-12-31", published: "2026-01-16", name: "인천 서구(2025년 행정구역 기준)",
     total: { elderly: 93707, alone: 24523, centenarian: 29 },
     // 공개 미리보기 전체 24개 동, 합계가 공식 서구 행과 일치.
+    labelFix: { checkedWith: "행정안전부 주민등록 인구통계 2025-12-31 행정동별 65세 이상", rows: [["신현원창동", "석남1동"], ["석남1동", "석남2동"], ["석남2동", "석남3동"], ["석남3동", "신현원창동"]], note: "[원자료 표기, 바로잡은 동]. 각 행의 노인수·독거노인·100세 이상 값은 바꾸지 않음" },
     dongs: [
       { name: "검암경서동", elderly: 5674, alone: 1332, centenarian: 0 },
       { name: "연희동", elderly: 7760, alone: 2663, centenarian: 6 },
@@ -29,10 +30,12 @@ const PUBLIC_DATA = Object.freeze({
       { name: "가정1동", elderly: 5507, alone: 1749, centenarian: 0 },
       { name: "가정2동", elderly: 1829, alone: 391, centenarian: 0 },
       { name: "가정3동", elderly: 1792, alone: 517, centenarian: 0 },
-      { name: "신현원창동", elderly: 4750, alone: 1546, centenarian: 0 },
-      { name: "석남1동", elderly: 3101, alone: 857, centenarian: 1 },
-      { name: "석남2동", elderly: 2969, alone: 1013, centenarian: 3 },
-      { name: "석남3동", elderly: 5602, alone: 1295, centenarian: 1 },
+      // 원자료는 아래 4개 행의 동 이름 순서가 같은 날 주민등록 65세 이상(행정안전부)과 어긋난다.
+      // 노인수가 정확히 같은 주민등록 동에 맞춰 이름을 바로잡았다(값은 원자료 그대로). labelFix 참고.
+      { name: "석남1동", elderly: 4750, alone: 1546, centenarian: 0 },
+      { name: "석남2동", elderly: 3101, alone: 857, centenarian: 1 },
+      { name: "석남3동", elderly: 2969, alone: 1013, centenarian: 3 },
+      { name: "신현원창동", elderly: 5602, alone: 1295, centenarian: 1 },
       { name: "가좌1동", elderly: 2690, alone: 959, centenarian: 2 },
       { name: "가좌2동", elderly: 3966, alone: 902, centenarian: 1 },
       { name: "가좌3동", elderly: 4049, alone: 1279, centenarian: 4 },

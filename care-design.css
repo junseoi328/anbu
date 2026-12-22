@@ -1001,3 +1001,18 @@ input,select,textarea{font-size:16px}
 .handover-task:first-of-type{border-top:0!important}
 .geo-access-stats>div{border:0!important;box-shadow:none!important}
 .elder .okbig{background:var(--sys-green)!important;color:#fff!important}
+
+/* 돌봄 공백 지도 */
+.cm-metrics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.cm-map{display:block;width:100%;max-width:560px;height:auto;margin:10px auto}
+.cm-map path{fill:var(--sys-orange);stroke:var(--card);stroke-width:1.4;cursor:pointer;transition:fill-opacity .15s}
+.cm-map path:hover{stroke:var(--ink);stroke-width:2}
+.cm-map path.on{stroke:var(--ink);stroke-width:3}
+.cm-map text{font-size:13px;font-weight:650;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.cm-map .cm-fac{fill:var(--sys-indigo);stroke:var(--card);stroke-width:.8;pointer-events:none}
+.cm-legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub)}
+.cm-legend i{flex:1;height:8px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--sys-orange) 12%,transparent),var(--sys-orange))}
+.cm-row{width:100%;text-align:left;background:none;border:0;padding:6px 4px;border-radius:10px;color:inherit;font:inherit}
+.cm-row.on{background:var(--fill)}
+.cm-detail{margin-top:14px;padding-top:12px;border-top:1px solid var(--line, var(--fill))}
+.cm-detail h3{margin:0 0 6px;font-size:18px}.cm-detail h3 small{font-size:12px;color:var(--sub);font-weight:500}
