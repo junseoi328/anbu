@@ -10,7 +10,7 @@ function boot(opts = {}) {
     document: { createElement() { const a = node("created"); a.click = () => downloads.push({ name: a.download, href: a.href }); return a; }, getElementById: node, addEventListener(t, f) { if (t === "click") (c.__click = f); }, querySelector() { return null; }, querySelectorAll() { return []; }, body: { appendChild() {} }, documentElement: { dataset: {}, classList: { toggle() {} } } },
     addEventListener() {}, window: {}, navigator: {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, matchMedia() { return { matches: true }; }, confirm: () => true, prompt: () => null,
     Blob: class { constructor(parts) { this.text = parts.join(""); } }, URL: { createObjectURL: b => b, revokeObjectURL() {} } });
-  for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","field-review.js", "summary.js", "app.js"]) {
+  for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","case-sim.js", "trial-kit.js", "field-review.js", "summary.js", "app.js"]) {
     let s = fs.readFileSync(dir + "/" + f, "utf8"); if (f === "app.js") s = s.replace(/\brender\(\);\s*$/, "");
     vm.runInContext(s, c, { filename: f });
   }
@@ -218,6 +218,43 @@ ok("형평 보정 배분: λ=0은 인구 비례, λ=1은 균등, 정원 합계 �
     assert.equal(run(`JSON.stringify(allocateBlend(${n},${rows},0).map(r=>r.slots))===JSON.stringify(allocateSlots(${n},${rows}).map(r=>r.slots))`), true);
     assert.ok(run(`(a=>Math.max(...a)-Math.min(...a))(allocateBlend(${n},${rows},1).map(r=>r.slots))`) <= 1);
   }
+});
+
+console.log("2차 2단계: 사업비·기관 모드·60초 체험·시험 도구·입력 차단");
+ok("사업비: 기본 1,500만 원 유지, 결원 여유 15%면 인력 부족과 대안(대가 포함) 제시", () => {
+  const { run } = boot(); const c = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT}))`));
+  assert.equal(c.total, 15000000); assert.equal(c.reserveStaff, 8); assert.ok(c.staffShort && c.staffAlt.length >= 3 && c.staffAlt.every(a => a.cost));
+  const ok0 = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT,reservePct:0}))`)); assert.equal(ok0.staffShort, false);
+  const over = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT,participants:150}))`)); assert.equal(over.over, 4900000);
+  const nAlt = over.budgetAlt[0].t.match(/(\d+)명/)[1]; assert.ok(run(`calculatePlan({...PLAN_DEFAULT,participants:${nAlt}}).total`) <= 15000000);
+  assert.equal(run(`calculatePlan({...PLAN_DEFAULT,contingencyPct:10}).total`), 16500000);
+});
+ok("기관 모드: 미완료 업무 재이관은 처리 중일 때만, 2회부터 관리자 확인 표시", () => {
+  const { run } = boot(); run(`handoverType="nursing"`);
+  assert.equal(run(`handoverCarryOver("nursing",0,"x")`), false, "인수 전에는 재이관 불가");
+  run(`handoverAction("nursing",0);handoverCarryOver("nursing",0,"시간 부족");handoverAction("nursing",0);handoverCarryOver("nursing",0,"시간 부족")`);
+  assert.equal(run(`handoverCarry.nursing[0]`), 2); assert.ok(run(`handoverHTML()`).includes("관리자 확인 필요")); assert.ok(run(`handoverHTML()`).includes("EMR"));
+});
+ok("60초 체험: 선택에 따라 결과가 달라지고, 거절·미해결은 완료로 보이지 않음", () => {
+  const { run } = boot(); const path = (ch) => { run(`caseState={node:"start",r:{},log:[]}`); ch.forEach(i => run(`caseChoose(${i})`)); return run(`caseResultHTML()`); };
+  const good = path([0, 0, 0, 0, 0, 0]); assert.ok(good.includes("남은 업무 없음") && good.includes("본인 수령 확인"));
+  const refused = path([1, 1, 1, 0, 1, 1]); assert.ok(refused.includes("수령 거절") && refused.includes("미충족 수요") && refused.includes("시간 지연"));
+  const consent = path([0, 0, 0, 1, 2, 1]); assert.ok(consent.includes("정보공유 철회") && consent.includes("다음 배분"));
+  assert.equal(run(`caseChoose(9)`), false);
+});
+ok("시험 도구: 결과는 입력한 것만, 이탈·미측정 분리, 잘못된 코드 거부", () => {
+  const { run } = boot(); assert.ok(run(`trialHTML()`).includes("측정 전"));
+  run(`document.getElementById("tr-code").value="<x>";handleTrial({trialstart:""})`); assert.equal(run(`TRIAL.length`), 0);
+  run(`document.getElementById("tr-code").value="p01";document.getElementById("tr-arm").value="안부 출석부";document.getElementById("tr-role").value="생활지원사";handleTrial({trialstart:""})`);
+  run(`handleTrial({trialgo:""});handleTrial({trialdone:""});handleTrial({trialskip:""});for(let i=2;i<TRIAL_CASES.length;i++){handleTrial({trialgo:""});handleTrial({trialdone:""});}handleTrial({trialfinish:""})`);
+  const st = JSON.parse(run(`JSON.stringify(trialStats("안부 출석부"))`)); assert.equal(st.finished, 1); assert.equal(st.missing, 1); assert.equal(st.cases, 5); assert.equal(st.usN, 1);
+  run(`document.getElementById("tr-code").value="P02";document.getElementById("tr-arm").value="기존 방식";handleTrial({trialstart:""});handleTrial({trialquit:""})`);
+  assert.equal(JSON.parse(run(`JSON.stringify(trialStats("기존 방식"))`)).dropout, 1);
+});
+ok("공개 시연 입력 차단: 전화번호·주민번호·이메일·주소는 기록 거부, 일반 메모는 허용", () => {
+  const { run } = boot(); fresh(run); const before = run("D.R.length");
+  run(`record(tp.id,"call","연락처 010-1234-5678",null,[],[])`); assert.equal(run("D.R.length"), before);
+  run(`record(tp.id,"call","오늘 통화 잘 됨, 병원으로 2번 다녀오심",null,[],[])`); assert.equal(run("D.R.length"), before + 1);
 });
 
 console.log(`PASS: regression ${n}건`);
