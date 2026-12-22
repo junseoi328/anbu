@@ -15,7 +15,10 @@ node test/e2e.cjs http://localhost:8099/
 firebase hosting:sites:list --project stroke-web-1fa90
 ```
 
-## 배포(안부 호스팅만)
+## 배포 방법 1: GitHub Actions (PR 반영 후)
+GitHub → 이 저장소 → Actions → **안부 출석부 배포** → Run workflow (브랜치 main). 테스트가 통과해야 배포하고, 끝나면 배포 주소의 버전을 확인합니다. 시크릿 이름은 `FIREBASE_SERVICE_ACCOUNT`여야 합니다.
+
+## 배포 방법 2: 내 PC(안부 호스팅만)
 ```
 firebase deploy --only hosting:anbu --project stroke-web-1fa90
 ```
