@@ -21,6 +21,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions: { contents: read }
+    # bash로 명시해야 pipefail이 켜진다: 없으면 '... | tee'에서 firebase가 실패해도 단계가 성공으로 표시됨
+    defaults: { run: { shell: bash } }
     env:
       T: ${{ inputs.target || 'preview' }}
     steps:
