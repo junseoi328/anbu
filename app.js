@@ -358,7 +358,11 @@ function checkSheet(pid, sub) {
   document.querySelectorAll("[data-flag],[data-need]").forEach(b => b.onclick = () => b.classList.toggle("on"));
   document.querySelectorAll(".three [data-kind]").forEach(b => b.onclick = () => record(pid, b.dataset.kind, [sub ? "대신 방문" : "", document.getElementById("ck-note").value].filter(Boolean).join(" · "), shot, [...document.querySelectorAll("[data-flag].on")].map(x => x.dataset.flag), [...document.querySelectorAll("[data-need].on")].map(x => x.dataset.need)));
 }
+/* 공개 시연에는 실제 개인정보를 저장하지 않는다: 전화번호·주민등록번호·이메일·상세 주소처럼 보이는 입력을 막는다. */
+const PERSONAL_RE = [/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/, /\b\d{6}[-\s]?[1-8]\d{6}\b/, /[\w.+-]+@[\w-]+\.[\w.]+/, /[가-힣](로|길)\s?\d{1,4}(-\d{1,4})?(?!\d|\s*(번|회|개|명|시|분|일|주|층|살|세|원))/, /\d{1,4}동\s?\d{1,4}호/];
+function looksPersonal(t) { return typeof t === "string" && PERSONAL_RE.some(r => r.test(t)); }
 function record(pid, kind, note, photo, flags, needs) {
+  if (looksPersonal(note)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; }
   if(!canAccessPerson(person(pid)) || !["meet","call","miss"].includes(kind)){toast("담당자만 기록할 수 있어요");return;}
   if (!qActive(staff(D.me))) { toast(`${QNOW} 권한이 없어 조회만 가능해요`); return; }
   const p = person(pid), before = judge(p).st;
@@ -456,6 +460,7 @@ function addPersonSheet() {
     const code = document.getElementById("np-code").value.trim(), name = document.getElementById("np-name").value.trim();
     if (!name) { toast("이름을 적어 주세요"); return; }
     if (!code) { toast("관리 코드를 적어 주세요"); return; }
+    if (looksPersonal(name) || looksPersonal(code)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; }
     if (D.P.some(p => p.code === code)) { toast("이미 있는 코드예요"); return; }
     const age=+document.getElementById("np-age").value;if(!Number.isInteger(age)||age<65||age>120){toast("65~120세 가상 나이를 입력하세요");return;}
     const p = { id: "p" + Date.now(), name, code, dong: document.getElementById("np-dong").value, age, vid: document.getElementById("np-v").value, perWeek: +document.getElementById("np-w").value, live: "혼자 거주", since: Date.now(), hist: [] };
@@ -655,7 +660,8 @@ function moreHTML() {
       ${it("evidence","report","c-indigo","공식 통계와 사업 근거","고령자 통계·노인실태조사·행정구역 개편")}
       ${it("region","report","c-blue","지역 독거노인 현황","2025년 24개 동 원자료")}
       ${it("field","check","c-teal","현장 검증·도입 계획","실무자 검토, 가상 사례 시험, 시범 운영 기준")}
-      ${it("tour","book","c-coral","60초 사업 체험","발견부터 복지 지원까지")}
+      ${it("tour","book","c-coral","60초 사업 체험","가상 사례를 선택에 따라 끝까지 처리")}
+      ${it("trial","check","c-blue","가상 사례 시험 도구","실무자 시험: 시간·오류·누락·사용성 기록")}
     </div>
     <div class="sec"><h2>현장 업무</h2></div><div class="menu">
       ${it("handover","check","c-blue","돌봄 인수인계","기관별 가상 업무 인수·결과 확인")}
@@ -881,7 +887,7 @@ function askSheet(q) {
 
 /* ── 그리기 ───────────────────────── */
 const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", "대상자", "people"], ["alerts", "확인 필요", "alert"], ["more", "더보기", "more"]];
-const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more" };
+const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more" };
 function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
@@ -895,7 +901,7 @@ function render() {
   const js = judgeAll(); syncAlerts(js); save();
   const open = openAlerts(js).length, me = staff(D.me);
   const myFeed = D.feed.filter(f => isAdmin() || f.to === D.me), seen = (D.seen || {})[D.me] || 0, unread = myFeed.filter(f => f.t > seen).length;
-  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,caremap:careMapHTML }[view](js);
+  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,trial:trialHTML,caremap:careMapHTML }[view](js);
   const back = SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ 더보기</button>` : "";
   const active = SUBVIEWS[view] || view;
   app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary","caremap"].includes(view) ? " wide" : ""} view-${view}">
@@ -926,6 +932,7 @@ document.addEventListener("click", e => {
   if(handleFieldReview(d))return;
   if(handleCareMap(d))return;
   if(handleEvidencePlus(d))return;
+  if(typeof handleTrial==="function"&&handleTrial(d))return;
   if(handleEnhancement(d))return;
   if (d.quick) { login(d.quick); return; }
   if (d.key !== undefined) { if (d.key === "⌫") pin = pin.slice(0, -1); else if (pin.length < 6) pin += d.key; if (pin.length === 6) { const id = loginPick, ok = pin === (staff(id).pin || "123456"); setTimeout(() => ok ? login(id) : (pin = "", render(), toast("PIN이 맞지 않아요")), 160); } render(); return; }

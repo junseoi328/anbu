@@ -6,7 +6,7 @@
 const { chromium } = require("playwright"), assert = require("assert"), fs = require("fs");
 const BASE = process.argv[2] || "http://localhost:8099/", SHOTS = process.env.SHOTS;
 const WIDTHS = [320, 360, 375, 390, 393, 414, 430, 768, 1024, 1280, 1440];
-const VIEWS = ["landing", "home", "alerts", "people", "lab", "plan", "evaluation", "summary", "tour", "field", "handover", "geo"];
+const VIEWS = ["landing", "home", "alerts", "people", "lab", "plan", "evaluation", "summary", "tour", "field", "handover", "geo", "trial", "more"];
 
 async function fresh(ctx) {
   const pg = await ctx.newPage(); const errors = [];
@@ -108,5 +108,11 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     if (btn) { await btn.click(); await pg.waitForSelector(".staff-pick"); assert.ok((await pg.textContent(".staff-load")).includes("가동률")); await pg.selectOption("#own-reason", "담당자 업무 과다"); await pg.click(".staff-pick:not([disabled])");
       assert.ok(await pg.evaluate(() => Object.values(D.alerts).some(a => (a.events || []).some(e => e.type === "reassigned" && e.reason === "담당자 업무 과다")))); }
     ok("대체 담당 지정 화면에서 가동률 확인 후 사유와 함께 변경"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "tour"); for (const i of [1, 1, 0, 0, 0, 1]) await pg.click(`[data-casechoose="${i}"]`);
+    const t = await pg.textContent(".case-end"); assert.ok(t.includes("시간 지연") && t.includes("미충족 수요")); ok("60초 체험: 담당자 부재·미응답·자원 부족·미해결 경로를 끝까지 처리하고 결과에 반영"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "trial"); await pg.fill("#tr-code", "P01"); await pg.click("[data-trialstart]");
+    for (let i = 0; i < 6; i++) { await pg.click("[data-trialgo]"); await pg.click("[data-trialdone]"); } await pg.click("[data-trialfinish]");
+    assert.equal(await pg.evaluate(() => trialStats("기존 방식").finished), 1); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
+    ok("가상 사례 시험 도구: 6건 처리·사용성 기록·새로고침 후 유지"); }
   await b.close(); console.log(`PASS: e2e ${checks}건 (Chromium)`);
 })().catch(e => { console.error(e); process.exit(1); });
