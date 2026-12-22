@@ -36,4 +36,6 @@ jobs:
       - name: 배포 주소 확인
         run: |
           sleep 10
-          curl -fsS https://anbu-chulseokbu.web.app/ | grep -q "지원이 전달될 때까지" && echo "새 버전 확인" || { echo "배포 주소에서 새 문구를 찾지 못했어요"; exit 1; }
+          v=$(grep -o 'app.js?v=[^"]*' index.html)
+          curl -fsS "https://anbu-chulseokbu.web.app/" | grep -q "$v" || { echo "배포 주소의 index.html이 새 버전($v)이 아니에요"; exit 1; }
+          curl -fsS "https://anbu-chulseokbu.web.app/$v" | grep -q "지원이 전달될 때까지" && echo "새 버전 확인: $v" || { echo "배포된 app.js에서 새 문구를 찾지 못했어요"; exit 1; }
