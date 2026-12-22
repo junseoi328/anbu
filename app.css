@@ -509,7 +509,7 @@ html.offline #netbar{display:block}
 
 /* 위험 신호 카드: 상태 색 띠·진행도·색 버튼 */
 .alert{position:relative;overflow:hidden;padding-left:20px}
-.alert::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sc,var(--fill))}
+
 .alert.st-bad{--sc:var(--sys-red)}.alert.st-warn{--sc:var(--sys-orange)}.alert.st-hold{--sc:var(--sys-indigo)}.alert.is-done{--sc:var(--sys-green);opacity:.75}
 .alert.st-bad .why{background:color-mix(in srgb,var(--sys-red) 10%,var(--card2));color:var(--ink)}
 .alert.st-warn .why{background:color-mix(in srgb,var(--sys-orange) 10%,var(--card2));color:var(--ink)}

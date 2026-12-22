@@ -1,0 +1,19 @@
+{
+  "dataset": "인천광역시 동별 독거노인 현황",
+  "agency": "인천광역시(공공데이터포털)",
+  "id": "15090750",
+  "url": "https://www.data.go.kr/data/15090750/fileData.do",
+  "referenceDate": "2025-12-31",
+  "published": "2026-01-16",
+  "transcribed": "2026-12-20",
+  "population": "2025년 당시 인천 서구 24개 행정동 65세 이상",
+  "totals": {
+    "dongs": 24,
+    "elderly": 93707,
+    "alone": 24523,
+    "centenarian": 29
+  },
+  "definition": "원자료의 독거노인 집계(행정 집계). 개인 위험도·수급 자격 판단에 사용하지 않음",
+  "limits": "2026-07-01 서해구·검단구 개편 이전 집계. 개편 후 값이 아니라 2025년 값을 새 관할로 재분류한 것",
+  "method": "원자료 파일 값을 public-data.js에 옮겨 적고 이 스크립트로 합계 검산(자동 수집 아님)"
+}

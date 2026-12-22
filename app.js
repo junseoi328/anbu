@@ -174,7 +174,7 @@ function loginHTML() {
     ${landingHeader()}
     <div class="landing-top">
       <section class="landing-hero" aria-labelledby="landingTitle">
-        <h1 id="landingTitle">안부 확인에서 끝나지 않고,<br><em>필요한 지원이 전달될 때까지.</em></h1>
+        <h1 id="landingTitle">안부에서 끝나지 않고,<br><em>지원이 전달될 때까지.</em></h1>
         <p>기존 돌봄사업을 대체하지 않습니다. 그 사이에서 빠지기 쉬운 확인 공백, 담당 인수인계, 지원 수령 확인을 끝까지 기록합니다.</p>
         <button class="landing-primary" data-tourstart><span>60초 사업 체험 시작</span><span aria-hidden="true">→</span></button>
         <div class="landing-secondary"><span>가입 없이 가상 사례로 체험합니다.</span><button data-quick="s0">관리자 화면 보기 <span aria-hidden="true">›</span></button><button data-entry="summary">사업 요약 보기 <span aria-hidden="true">›</span></button></div>
@@ -186,7 +186,7 @@ function loginHTML() {
       <div class="landing-section-intro"><h2 id="landingFactsTitle">돌봄이 필요한 현실</h2><p>실제 공개 통계로 지역의 사업 수요를 검토합니다.</p></div>
       <div class="landing-facts"><div class="land-stats"><div><strong>24,523<span>명</span></strong><small>2025년 인천 당시 서구 독거노인</small></div><div><strong>73.9<span>%</span></strong><small>2023년 독거노인 생활상 어려움 응답</small></div></div><p class="landing-source">공식 공개 집계 · 개인 위험도 판정에 사용하지 않습니다.</p><button class="plain-action" data-entry="geo">24개 동 실제 배분 비교 <span aria-hidden="true">→</span></button></div>
     </section>
-    <section class="landing-flow" aria-labelledby="landingFlowTitle"><div class="landing-section-intro"><h2 id="landingFlowTitle">안부 발견에서 지원 수령까지</h2><p>한 사람의 돌봄 공백이 다음 배분 결정으로 이어지는 흐름입니다.</p></div>
+    <section class="landing-journey" aria-labelledby="landingFlowTitle"><div class="landing-section-intro"><h2 id="landingFlowTitle">안부 발견에서 지원 수령까지</h2><p>한 사람의 돌봄 공백이 다음 배분 결정으로 이어지는 흐름입니다.</p></div>
       <ol class="flow-steps">${[["돌봄 공백 발견","방문·통화 기록, 본인 도움 요청, 이웃 참고 신호를 따로 기록"],["확인 업무 배정","확인 기한, 담당·대체 담당, 인력과 이동시간을 반영"],["복지 자원 연결","확인된 생활 수요와 남은 사업비를 함께 검토"],["지원 전달 검증","제공, 본인 수령, 미지원 사유, 사후 확인을 각각 기록"],["다음 배분 결정","미충족 수요와 지역별 공백을 집계해 보고"]].map(([t,dd],i)=>`<li><span class="flow-n">${i+1}</span><div><b>${t}</b><p>${dd}</p></div></li>`).join("")}</ol></section>
     <section class="landing-gap" aria-labelledby="landingGapTitle"><div class="landing-section-intro"><h2 id="landingGapTitle">기존 사업과 무엇이 다른가</h2><p>노인맞춤돌봄·응급안전안심·통합돌봄을 대신하지 않고 그 사이를 잇습니다.</p></div>
       <dl class="gap-list"><div><dt>기존 사업에서 자주 끊기는 곳</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않음</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>기부금 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
