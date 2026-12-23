@@ -1,13 +1,13 @@
 /* 전국 시군구 고령인구(주민등록 2026-11 실측). 데이터: data/national/sgg-2026-11.csv (데이터 쪽 도구가 만듦, 여기서는 읽기만)
    화면을 열 때만 불러온다. 인천 밖 지역은 경로당·복지 자료가 없으므로 값 대신 "미확보"로 표시한다. */
-const NAT={rows:null,wsgg:null,wsido:null,status:"idle",sido:"28",sort:"share65",wtab:"care",ind:"perGy",rscope:"all",picks:[],pn:100};
+const NAT={rows:null,wsgg:null,wsido:null,status:"idle",sido:"28",sort:"share65",wtab:"care",ind:"perGy",rscope:"all",picks:[],pn:PLAN_DEFAULT.participants};
 /* 2025 시도 이름 → 2026 시도 코드(광주·전남은 2026 통합특별시 12) */
 const NAT_SIDO25={서울:"11",부산:"26",대구:"27",인천:"28",광주:"12",대전:"30",울산:"31",세종:"36",경기:"41",강원:"51",충북:"43",충남:"44",전북:"52",전남:"12",경북:"47",경남:"48",제주:"50"};
 const NAT_INCHEON="28";
 function natParse(t){const [h,...ls]=t.trim().split(/\r?\n/);const k=h.split(",");return ls.map(l=>{const v=l.split(",");const o={};k.forEach((n,i)=>o[n]=v[i]);return o;});}
 function natLoad(){if(NAT.status!=="idle")return;NAT.status="loading";
  if(typeof fetch!=="function"){NAT.status="fail";return;}
- const get=f=>fetch("data/national/"+f+"?v=20261223-28").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
+ const get=f=>fetch("data/national/"+f+"?v=20261223-29").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
  Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv"),get("sido-trend-2016-2026.csv"),get("dong-incheon-2026-11.csv"),get("blsa-sido-2025.csv")]).then(([a,b,c,t,d,bl])=>{NAT.blsa=bl;NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.trend=t;NAT.dongInc=d;NAT.status="ok";if(view==="nation"||view==="natsum")render();})
  .catch(()=>{NAT.status="fail";if(view==="nation"||view==="natsum")render();});}
 const natN=v=>v===""||v==null?null:Number(v);

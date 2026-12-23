@@ -488,4 +488,10 @@ ok("이전 버전 기록(금액 없음): 0원이 아니라 '미기록'으로 표
   const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("미기록") && h.includes("0원으로 세지 않음") && h.includes("요청 금액 기록 없음"));
   assert.ok(!/<td class="n">0원<\/td>/.test(h), "금액 칸에 0원 없음"); assert.equal(run(`D.cases.length`), run(`seedData().cases.length`), "기록 수 그대로");
 });
+ok("대표안 수치가 현장 검증·전국 사업비·A4 요약까지 같음", () => {
+  const { run } = boot(); run(`D.me="s0"`);
+  assert.ok(run(`fieldHTML()`).includes(`대표안 90명 목표`) && !run(`fieldHTML()`).includes("100명 목표"));
+  assert.equal(run(`NAT.pn`), 90);
+  const a4 = run(`summaryHTML()`); assert.ok(a4.includes("투입 8명") && a4.includes("가동률은 86%") && a4.includes("실무자 가상 사례 시험: 0명(미측정)"));
+});
 console.log(`PASS: regression ${n}건`);
