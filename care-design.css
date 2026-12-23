@@ -988,7 +988,8 @@ input,select,textarea{font-size:16px}
  .wrap{max-width:none!important;padding:0!important}
  .summary-doc{font-family:"Malgun Gothic","맑은 고딕",var(--font);font-size:10.5pt;line-height:1.45;max-width:none}
  .summary-doc h1{font-size:18pt}.summary-doc h2{font-size:12pt;margin:10pt 0 4pt;padding-top:6pt;break-after:avoid}
- .summary-table{font-size:9.5pt}.summary-doc section{break-inside:avoid-page}
+ .summary-table{font-size:9pt}.summary-table th,.summary-table td{padding:2.5pt 4pt}.summary-doc section{break-inside:auto}.summary-doc h2{break-after:avoid}.summary-table tr{break-inside:avoid}
+ .zero-line{display:none}.summary-doc header.summary-head{display:block!important}.summary-doc .summary-one{font-size:10.5pt}.summary-doc ul,.summary-doc li{margin:1.5pt 0}.summary-doc p{margin:3pt 0}
 }
 .badge{font-size:.75rem!important;min-width:20px;height:20px;line-height:20px}
 .summary-table small{font-size:.75rem}
@@ -1096,3 +1097,22 @@ label.field select{min-height:44px;font-size:16px;padding:8px;border-radius:10px
 .best-tag{display:block;font-size:.75rem;color:var(--brand,#9E2637);font-weight:700}
 [data-theme=dark] .scn-bar{background:transparent}
 .field-ck{gap:8px;align-items:flex-start;margin:8px 0;font-size:.875rem;min-height:44px}.field-ck input{width:22px;height:22px;flex:none;margin-top:2px}
+.ibx-filters .chip{min-height:44px}
+.ibx-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.875rem;color:var(--ink-2,#4A4D52)}
+.ibx-more[open]{display:grid;gap:10px}
+.ibx-now{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;font-size:.9375rem}
+.ibx-flow>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.875rem;color:var(--ink-2,#4A4D52)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.jump .chip{min-height:44px}
+.exp-chart{width:100%;max-width:520px;height:auto;display:block;margin:8px 0}.exp-chart .ts{font-size:14px;fill:var(--ink-2,#4A4D52)}
+.exp-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+/* 3차 디자인 루프 1: 첫 화면 제목이 구절 중간에서 끊기지 않게(데스크톱 4줄 → 2줄) */
+.landing-hero h1 span,.landing-hero h1 em{display:inline-block}
+@media (min-width:900px){.landing-hero h1{font-size:clamp(2.25rem,3.2vw,2.875rem)}}
+/* 3차 디자인 루프 2: Impeccable 지적(배분 결과 안쪽 여백) */
+.geo-result.applied{outline:none;box-shadow:inset 3px 0 0 var(--brand,#9E2637);padding-left:12px}
+/* 3차 디자인 루프 3: 카드 안의 카드 제거(Impeccable nested-cards). 결과 칸은 구분선만 둔다 */
+.geo-results .geo-result,.geo-results .geo-result:first-child{border:0;border-radius:0;border-top:1px solid var(--line);padding:12px 4px}
+.geo-results .geo-result.applied{padding-left:12px}
+.summary-doc{max-width:46rem}
+@media screen{.summary-doc p.note,.summary-doc li{max-width:40em}}
+.ibx-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.ibx-more>summary::before{content:"▸";margin-right:6px}.ibx-more[open]>summary::before{content:"▾"}

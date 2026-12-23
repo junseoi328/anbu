@@ -38,7 +38,8 @@ const TOUR=[
  ["평가","기관은 직접 연락 성공률, 대응 소요 시간, 수령 확인율, 미충족 수요를 확인합니다. 배분금은 미충족 분야를 판단하는 근거로 사용합니다.","가상 시연 결과는 실제 성과가 아닙니다. 시범 실증으로 검증합니다."]
 ];
 function tourHTML(){
- const a=TOUR[tourStep];return `<div class="title"><h1>60초 사업 체험</h1><p>모의 시나리오 · 실제 전송이나 서비스 제공이 아닙니다.</p></div><p class="pre-field" role="note"><b>현장 검증 전</b> · 합성 사례로 사업 구조를 보여주는 시연입니다. 실제 기관 운영 결과가 아닙니다.</p><div class="tour-progress">${TOUR.map((x,i)=>`<button class="btn sm ${i===tourStep?"pri":""}" data-tourstep="${i}" aria-current="${i===tourStep}">${i+1}. ${x[0]}</button>`).join("")}</div><div class="card evidence-hero"><span class="evidence-label">가상 사례 A-01 · ${tourStep+1}/4</span><h2>${a[0]}</h2><p style="font-size:19px;line-height:1.65">${a[1]}</p><p class="note">${a[2]}</p></div>${caseSimHTML()}<details class="tour-basic"><summary>기본 흐름만 빠르게 따라 하기(7단계)</summary>${tourInteractive()}</details><div class="row"><button class="btn" data-tourstep="${Math.max(0,tourStep-1)}" ${tourStep===0?"disabled":""}>이전</button>${tourStep<3?`<button class="btn pri" style="flex:1" data-tourstep="${tourStep+1}">다음 단계</button>`:`<button class="btn pri" style="flex:1" data-go="home">직접 조작해 보기</button>`}</div><div class="card"><b>배분사업 시범운영안</b><p>현재 시나리오: ${esc(plan.scope)} ${plan.participants}명 · ${plan.months}개월 · 총 ${fmtWon(calculatePlan(plan).total)}${plan.participants===100&&plan.months===6&&calculatePlan(plan).total===15000000?' (기본 예시와 같음)':' (기본 예시는 100명·6개월·1,500만 원)'}. 초기 동의, 기존 돌봄체계 확인, 실무자 교육 후 운영합니다. 목표는 장기 미확인 발생률 30% 감소, 최초 대응시간 30% 단축, 지원 수령 확인율 80% 이상, 기록 누락률 5% 이하(제안 목표이며 관측값 아님).</p><p class="note">협력기관, 재원, 인력, 실제 인증·전송, 개인정보 보호 체계와 실증 계획은 시행 전 확정해야 합니다.</p><div class="judge-entry"><button class="btn sm" data-go="evidence">공식 데이터</button><button class="btn sm" data-go="plan">배분 예산</button><button class="btn sm" data-go="evaluation">검증 계획</button></div></div>`;
+ return `<div class="title"><h1>60초 사업 체험</h1><p>가상 사례 A-01을 선택에 따라 끝까지 처리합니다 · 실제 전송·지급 없음</p></div><p class="pre-field" role="note"><b>현장 검증 전</b> · 합성 사례로 사업 구조를 보여주는 시연입니다. 실제 기관 운영 결과가 아닙니다.</p>${scnBar()}${caseSimHTML()}
+ <div class="card"><p class="note">현재 시나리오: ${esc(plan.scope)} ${plan.participants}명 · ${plan.months}개월 · 총 ${fmtWon(calculatePlan(plan).total)}${plan.participants===100&&plan.months===6&&calculatePlan(plan).total===15000000?' (기본 예시와 같음)':' (기본 예시는 100명·6개월·1,500만 원)'}. 목표(장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 확인 80% 이상, 기록 누락 5% 이하)는 제안 목표이며 관측값이 아닙니다.</p><div class="row"><button class="btn" data-go="evaluation">성과 지표</button><button class="btn" data-go="summary">사업 요약</button></div></div>`;
 }
 function intakeHTML(){
  if(!isAdmin())return '<div class="empty">관리자만 이용할 수 있습니다.</div>';
@@ -87,19 +88,25 @@ function allocateScenario(cases,capacity,mode){
  const selected=ordered.slice(0,n),target=eligible.filter(simPriority),covered=selected.filter(simPriority).length;
  return {selected: selected.map(x=>x.id),covered,target:target.length,wait:eligible.length-n,exclusion:cases.length-eligible.length,missed:target.length-covered};
 }
-/* 돌봄 배분 엔진: 합성 업무 시나리오 10개 seed로 5가지 배정 방식을 같은 조건에서 비교 */
+/* 돌봄 배분 엔진: 합성 업무 시나리오 10개 seed로 6가지 배정 방식을 같은 조건에서 비교 */
 let engineOpt={n:100,workers:3,hours:6,callShare:0.5},engineRows=null,engineAuto=true;
 /* 시나리오 → 3일 업무 계획: 참여 인원 × 주당 확인 횟수 × 3/7, 인력 = 투입 인력, 1일 근무 = 주 근무시간 ÷ 5 */
 /* 동률 처리: 화면에 보이는 정밀도(정수 %)로 같으면 공동 최고. 보조 기준으로 본인 요청 기한 내, 7일+ 공백 미배정을 알려 준다. */
 function tieBest(rows){const r=x=>Math.round(x*100),top=Math.max(...rows.map(x=>r(x.onTime.mean))),best=rows.filter(x=>r(x.onTime.mean)===top),keys=new Set(best.map(x=>x.key));
  let read;if(best.length===1)read=`이 조건에서 기한 내 배정률은 ${best[0].label}이(가) ${top}%로 가장 높습니다(접수순 ${r(rows[0].onTime.mean)}%).`;
- else{const s2=Math.max(...best.map(x=>r(x.selfHelpOnTime.mean))),b2=best.filter(x=>r(x.selfHelpOnTime.mean)===s2);read=`${best.length===rows.length?"다섯 방식 모두":best.map(x=>x.label).join("·")+"이(가)"} 기한 내 배정률 ${top}%로 동률입니다. 보조 기준인 본인 요청 기한 내 배정률은 ${b2.length===best.length?"모두 "+s2+"%로 같습니다":b2.map(x=>x.label).join("·")+" "+s2+"%가 가장 높습니다"}.`;}
+ else{const s2=Math.max(...best.map(x=>r(x.selfHelpOnTime.mean))),b2=best.filter(x=>r(x.selfHelpOnTime.mean)===s2);read=`${best.length===rows.length?"모든 방식이":best.map(x=>x.label).join("·")+"이(가)"} 기한 내 배정률 ${top}%로 동률입니다. 보조 기준인 본인 요청 기한 내 배정률은 ${b2.length===best.length?"모두 "+s2+"%로 같습니다":b2.map(x=>x.label).join("·")+" "+s2+"%가 가장 높습니다"}.`;}
  return {keys,top,read,tie:best.length>1};}
 function engineFromPlan(){return {n:Math.max(1,Math.round(plan.participants*plan.visitsPerWeek*3/7)),workers:plan.staff,hours:Math.max(1,Math.round(plan.staffHoursPerWeek/5)),callShare:Math.round(plan.callShare/10)/10};}
+/* 핵심 그래프 먼저: 부하 구간별 전체(막대)와 본인 요청(점) — 접수순·공정성 제약·적응형 */
+function expChart(E){const ks=[["fifo","접수순","#8A8F98"],["fair","공정성 제약","#2C5F8E"],["adaptive","적응형","#9E2637"]],bs=Object.entries(E.bands),W=330,rowH=74,H=bs.length*rowH+36,x0=96,xw=W-x0-12;
+ let g=`<svg class="exp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="인력 부하 구간별 전체 기한 내 배정률(막대)과 본인 요청 기한 내 배정률(점). ${bs.map(([b,v])=>b+": "+ks.map(([k,l])=>l+" 전체 "+Math.round(v[k].mean*100)+"%, 본인 요청 "+Math.round(v[k].self*100)+"%").join(", ")).join(". ")}">`;
+ bs.forEach(([b,v],i)=>{const y=i*rowH+8;g+=`<text x="0" y="${y+12}" class="ts">${b.replace(/\(.*\)/,"")}</text>`;ks.forEach(([k,l,c],j)=>{const yy=y+18+j*16,w=v[k].mean*xw,sx=x0+v[k].self*xw;g+=`<text x="${x0-6}" y="${yy+9}" text-anchor="end" class="ts">${l}</text><rect x="${x0}" y="${yy}" width="${Math.max(1,w)}" height="10" fill="${c}"/><circle cx="${sx}" cy="${yy+5}" r="4" fill="#fff" stroke="${c}" stroke-width="2"/>`;});});
+ return g+`<text x="${x0}" y="${H-6}" class="ts">막대 = 전체, ○ = 본인 요청 (0~100%)</text></svg>`;}
 function experimentsHTML(){if(typeof EXPERIMENTS==="undefined")return "";const E=EXPERIMENTS,pc=x=>(x*100).toFixed(1)+"%",ks=E.overall.map(o=>o.key),lab=Object.fromEntries(E.overall.map(o=>[o.key,o.label]));
- return `<section class="card exp" aria-labelledby="expT"><h2 id="expT">대규모 합성 실험 ${E.runs.toLocaleString()}회</h2><p class="note">조건 ${E.conditions}개(업무 ${E.grid.n.join("·")}건 × 인력 ${E.grid.workers.join("·")}명 × 1일 ${E.grid.hours.join("·")}시간 × 전화 ${E.grid.callShare.map(x=>x*100).join("·")}%) × seed ${E.seeds}개. <b>합성 실험</b>이며 실제 현장 효과가 아닙니다.</p>
- <div class="tblw" tabindex="0" role="region" aria-label="부하 구간별 결과"><table class="exp-t"><thead><tr><th>인력 부하</th>${ks.map(k=>`<th>${lab[k]}</th>`).join("")}</tr></thead><tbody>${Object.entries(E.bands).map(([b,v])=>`<tr><th scope="row">${b}</th>${ks.map(k=>`<td data-label="${lab[k]}">전체 ${pc(v[k].mean)}<small>본인 요청 ${pc(v[k].self)}</small></td>`).join("")}</tr>`).join("")}</tbody></table></div>
- <p><b>읽는 법:</b> 인력이 여유·빠듯할 때는 인력·이동 반영 방식이 전체와 본인 요청 모두 접수순보다 높습니다. 인력이 부족하면 우선순위 방식은 본인 요청을 지키는 대신 <b>전체</b> 기한 내 배정률이 접수순보다 낮아집니다. 이 상충관계는 숨기지 않고 기관이 고르도록 둡니다.</p>
+ return `<section class="card exp" aria-labelledby="expT"><h2 id="expT">대규모 합성 실험 ${E.runs.toLocaleString()}회 실행</h2><p class="note">조건 ${E.conditions}개(업무 ${E.grid.n.join("·")}건 × 인력 ${E.grid.workers.join("·")}명 × 1일 ${E.grid.hours.join("·")}시간 × 전화 ${E.grid.callShare.map(x=>x*100).join("·")}%) × seed ${E.seeds}개 × 방식 ${E.overall.length}개. 실행 횟수이며 실제 사례 수가 아닙니다. <b>합성 실험</b>이며 실제 현장 효과가 아닙니다.</p>
+ ${expChart(E)}
+ <details class="exp-more"><summary>방식별 전체 표 보기</summary><div class="tblw" tabindex="0" role="region" aria-label="부하 구간별 결과"><table class="exp-t"><thead><tr><th>인력 부하</th>${ks.map(k=>`<th>${lab[k]}</th>`).join("")}</tr></thead><tbody>${Object.entries(E.bands).map(([b,v])=>`<tr><th scope="row">${b}</th>${ks.map(k=>`<td data-label="${lab[k]}">전체 ${pc(v[k].mean)}<small>본인 요청 ${pc(v[k].self)}</small></td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
+ <p><b>읽는 법:</b> 인력이 여유·빠듯할 때는 인력·이동 반영 방식이 전체와 본인 요청 모두 접수순보다 높습니다. 인력이 부족하면 우선순위 방식은 본인 요청을 지키는 대신 <b>전체</b> 기한 내 배정률이 접수순보다 낮아집니다. <b>적응형</b>은 부하를 먼저 계산해, 부족할 때 본인 요청·7일+ 공백을 확보한 뒤 짧은 업무부터 채웁니다. 그래도 부족 구간의 전체 배정률은 접수순보다 낮습니다. 어느 방식도 모든 지표에서 이기지 않습니다.</p>
  <p class="note">재현: <code>node tools/experiments.cjs</code> · 전체 표는 저장소 docs/experiments.md</p></section>`;}
 const ENGINE_SEEDS=[1,2,3,4,5,6,7,8,9,10];
 function engineHTML(){

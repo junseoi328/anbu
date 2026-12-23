@@ -5,7 +5,7 @@
    외부 글꼴 CDN이 막힌 환경에서도 돌도록 jsdelivr 요청은 차단하고 시스템 글꼴로 검사한다. */
 const { chromium } = require("playwright"), assert = require("assert"), fs = require("fs");
 const BASE = process.argv[2] || "http://localhost:8099/", SHOTS = process.env.SHOTS;
-const WIDTHS = [320, 360, 375, 390, 393, 414, 430, 768, 1024, 1280, 1440];
+const WIDTHS = [320, 360, 375, 390, 393, 414, 430, 768, 1024, 1280, 1440, 1920];
 const VIEWS = ["landing", "home", "alerts", "people", "lab", "plan", "evaluation", "summary", "tour", "field", "handover", "geo", "trial", "more"];
 
 async function fresh(ctx) {
@@ -110,10 +110,10 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     ok("대체 담당 지정 화면에서 가동률 확인 후 사유와 함께 변경"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "tour"); for (const i of [1, 1, 0, 0, 0, 1]) await pg.click(`[data-casechoose="${i}"]`);
     const t = await pg.textContent(".case-end"); assert.ok(t.includes("시간 지연") && t.includes("미충족 수요")); ok("60초 체험: 담당자 부재·미응답·자원 부족·미해결 경로를 끝까지 처리하고 결과에 반영"); }
-  { const { pg } = await fresh(ctx); await asAdmin(pg, "trial"); await pg.fill("#tr-code", "P01"); await pg.click("[data-trialstart]");
-    for (let i = 0; i < 6; i++) { await pg.click("[data-trialgo]"); await pg.click("[data-trialdone]"); } await pg.click("[data-trialfinish]");
-    assert.equal(await pg.evaluate(() => trialStats("기존 방식").finished), 1); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
-    ok("가상 사례 시험 도구: 6건 처리·사용성 기록·새로고침 후 유지"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "trial"); await pg.fill("#tr-code", "P01"); await pg.fill("#tr-org", "ORG1"); await pg.click("[data-trialstart]");
+    for (let i = 0; i < 3; i++) { await pg.click("[data-trialgo]"); await pg.check("#tr-r0"); await pg.click("[data-trialdone]"); } await pg.click("[data-trialfinish]");
+    assert.equal(await pg.evaluate(() => TRIAL.filter(s => s.finished).length), 1); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
+    ok("가상 사례 시험 도구: 무작위 배정·판정표·사용성 기록·새로고침 후 유지"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "plan"); await pg.selectOption("#plan-scope", "검단구"); await pg.fill("#plan-n", "37"); await pg.click("[data-plancalc]");
     assert.ok((await pg.textContent("#view")).includes("8,826,000원"));
     for (const [v, txt] of [["geo", "검단구 8개 동"], ["lab", "현재 시나리오 기준"], ["summary", "3일 업무"], ["tour", "검단구 37명"]]) { await pg.evaluate(v => { view = v; render(); }, v); assert.ok((await pg.textContent("#view")).includes(txt), v + " → " + txt); assert.ok((await pg.textContent("#view")).includes("검단구"), v); }

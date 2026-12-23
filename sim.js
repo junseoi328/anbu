@@ -5,7 +5,7 @@ const SIM_ZONES = 6;               // 담당 구역 수(합성)
 const SIM_DAYS = 3;                // 계획 기간(일)
 const SIM_STRATEGIES = [
   ["fifo", "접수순"], ["deadline", "기한 우선"], ["gap", "확인 공백 우선"],
-  ["capacity", "인력·이동 반영"], ["fair", "공정성 제약 포함"],
+  ["capacity", "인력·이동 반영"], ["fair", "공정성 제약 포함"], ["adaptive", "적응형(부하별 전환)"],
 ];
 
 function simRng(seed) { let s = (Math.floor(Math.abs(seed)) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -34,12 +34,19 @@ function runStrategy(key, opts) {
     capacity: (a, b) => a.dueH - b.dueH || b.gap - a.gap || a.arrival - b.arrival,
     // 공정성: 기한이 같으면 이미 오래 기다린 대상을 먼저 — 같은 사람이 계속 밀리지 않게
     fair: (a, b) => b.selfHelp - a.selfHelp || a.dueH - b.dueH || (b.gap + b.waited * 2) - (a.gap + a.waited * 2) || a.arrival - b.arrival,
-  }[key];
-  const zoneAware = key === "capacity" || key === "fair";
+  }[key] || null;
+  /* 적응형: 먼저 부하(예상 업무시간 ÷ 가용시간)를 계산한다. 여유(<1)면 인력·이동 반영과 같은 순서.
+     부족(≥1)이면 ① 본인 요청 ② 7일+ 장기 공백을 먼저 확보하고, 나머지는 짧은 업무(전화)부터 채워 전체 처리 건수를 늘린다. */
+  const svcOf = c => c.call ? o.callMin : o.visitMin + o.travelSame + o.travelPerZone;
+  const loadEst = cap && W ? eligible.reduce((t, c) => t + svcOf(c), 0) / (W * cap * SIM_DAYS) : Infinity;
+  const adaptive = loadEst < 1 ? (a, b) => a.dueH - b.dueH || b.gap - a.gap || a.arrival - b.arrival
+    : (a, b) => b.selfHelp - a.selfHelp || (b.gap >= 7) - (a.gap >= 7) || svcOf(a) - svcOf(b) || a.dueH - b.dueH || b.waited - a.waited || a.arrival - b.arrival;
+  const sorter = order || adaptive;
+  const zoneAware = key === "capacity" || key === "fair" || key === "adaptive";
   // 담당자: 구역 하나씩 맡고, 날마다 cap분 일한다
   const ws = Array.from({ length: W }, (_, i) => ({ id: i, home: i % SIM_ZONES, day: 0, used: 0, at: i % SIM_ZONES, total: 0 }));
   const done = new Map();
-  for (const c of [...eligible].sort(order)) {
+  for (const c of [...eligible].sort(sorter)) {
     const svc = c.call ? o.callMin : o.visitMin;
     const travel = w => c.call ? 0 : w.at === c.zone ? o.travelSame : o.travelSame + o.travelPerZone * Math.abs(w.at - c.zone);
     const finish = w => { let d = w.day, u = w.used; if (u + travel(w) + svc > cap) { d++; u = 0; } return d >= SIM_DAYS || travel(w) + svc > cap ? Infinity : d * 24 * 60 + 9 * 60 + u + travel(w) + svc; };
@@ -69,7 +76,7 @@ function runStrategy(key, opts) {
     noConsent: cases.filter(c => !c.consent).length,
     zoneSpread: zoneRate.length ? Math.max(...zoneRate) - Math.min(...zoneRate) : 0,
     loadMax: loads.length ? Math.max(...loads) / 60 : 0, loadMin: loads.length ? Math.min(...loads) / 60 : 0,
-    totalHours: loads.reduce((a, b) => a + b, 0) / 60,
+    totalHours: loads.reduce((a, b) => a + b, 0) / 60, load: loadEst,
   };
 }
 const compareStrategies = opts => SIM_STRATEGIES.map(([k]) => runStrategy(k, opts));

@@ -137,7 +137,7 @@ ok("모든 방식에 동일 조건, 기한 내 배정률·대기·미배정 산�
   const { run } = boot();
   const a = run(`JSON.stringify(compareStrategies({n:100,seed:7,workers:3,hours:6}))`), b = run(`JSON.stringify(compareStrategies({n:100,seed:7,workers:3,hours:6}))`);
   assert.equal(a, b);
-  const rows = JSON.parse(a); assert.deepEqual(rows.map(r => r.key), ["fifo", "deadline", "gap", "capacity", "fair"]);
+  const rows = JSON.parse(a); assert.deepEqual(rows.map(r => r.key), ["fifo", "deadline", "gap", "capacity", "fair", "adaptive"]);
   for (const r of rows) { assert.ok(r.onTime >= 0 && r.onTime <= 1); assert.equal(r.assigned + r.unassigned, 100); assert.ok(r.maxWait >= r.avgWait); }
   const self = rows.map(r => r.selfHelpOnTime); assert.ok(self[4] >= self[0], "본인 요청 기한 내 처리율이 접수순보다 낮지 않음");
 });
@@ -149,7 +149,7 @@ ok("인력 0명·대상 0명에서도 오류 없이 0건", () => {
 ok("여러 seed 요약: 평균과 범위를 함께 제공", () => {
   const { run } = boot();
   const s = JSON.parse(run(`JSON.stringify(sweepStrategies({n:100,workers:3,hours:6},[1,2,3,4,5]))`));
-  assert.equal(s.length, 5); for (const r of s) { assert.ok(r.onTime.min <= r.onTime.mean && r.onTime.mean <= r.onTime.max); assert.equal(r.seeds, 5); }
+  assert.equal(s.length, 6); for (const r of s) { assert.ok(r.onTime.min <= r.onTime.mean && r.onTime.mean <= r.onTime.max); assert.equal(r.seeds, 5); }
 });
 
 console.log("예산·업무량");
@@ -242,14 +242,20 @@ ok("60초 체험: 선택에 따라 결과가 달라지고, 거절·미해결은 
   const consent = path([0, 0, 0, 1, 2, 1]); assert.ok(consent.includes("정보공유 철회") && consent.includes("다음 배분"));
   assert.equal(run(`caseChoose(9)`), false);
 });
-ok("시험 도구: 결과는 입력한 것만, 이탈·미측정 분리, 잘못된 코드 거부", () => {
+ok("시험 도구(교차 설계): 무작위 배정 후 반대 방식·세트, 판정표로 누락, 대응 비교, 동의 없는 피드백 거부", () => {
   const { run } = boot(); assert.ok(run(`trialHTML()`).includes("측정 전"));
-  run(`document.getElementById("tr-code").value="<x>";handleTrial({trialstart:""})`); assert.equal(run(`TRIAL.length`), 0);
-  run(`document.getElementById("tr-code").value="p01";document.getElementById("tr-arm").value="안부 출석부";document.getElementById("tr-role").value="생활지원사";handleTrial({trialstart:""})`);
-  run(`handleTrial({trialgo:""});handleTrial({trialdone:""});handleTrial({trialskip:""});for(let i=2;i<TRIAL_CASES.length;i++){handleTrial({trialgo:""});handleTrial({trialdone:""});}handleTrial({trialfinish:""})`);
-  const st = JSON.parse(run(`JSON.stringify(trialStats("안부 출석부"))`)); assert.equal(st.finished, 1); assert.equal(st.missing, 1); assert.equal(st.cases, 5); assert.equal(st.usN, 1);
-  run(`document.getElementById("tr-code").value="P02";document.getElementById("tr-arm").value="기존 방식";handleTrial({trialstart:""});handleTrial({trialquit:""})`);
-  assert.equal(JSON.parse(run(`JSON.stringify(trialStats("기존 방식"))`)).dropout, 1);
+  run(`document.getElementById("tr-code").value="<x>";document.getElementById("tr-org").value="O1";handleTrial({trialstart:""})`); assert.equal(run(`TRIAL.length`), 0);
+  const doSession = (checks) => { run(`document.getElementById("tr-code").value="p01";document.getElementById("tr-org").value="org1";document.getElementById("tr-role").value="생활지원사";handleTrial({trialstart:""})`);
+    for (let i = 0; i < 3; i++) { run(`handleTrial({trialgo:""});${[0, 1, 2].map(r => `document.getElementById("tr-r${r}").checked=${r < checks}`).join(";")};handleTrial({trialdone:""})`); }
+    run(`document.getElementById("tr-fb").value="";handleTrial({trialfinish:""})`); };
+  doSession(3); const first = JSON.parse(run(`JSON.stringify(TRIAL[0])`)); doSession(1); const second = JSON.parse(run(`JSON.stringify(TRIAL[1])`));
+  assert.notEqual(first.arm, second.arm); assert.notEqual(first.set, second.set); assert.equal(second.order, 2);
+  assert.equal(first.cases[0].omit, 0); assert.equal(second.cases[0].omit, 2);
+  const P = JSON.parse(run(`JSON.stringify(trialPairs())`)); assert.equal(P.length, 1); assert.equal(P[0].dOmit, first.arm === "기존 방식" ? 6 : -6);
+  run(`document.getElementById("tr-code").value="p01";handleTrial({trialstart:""})`); assert.equal(run(`TRIAL.length`), 2, "세 번째 시험은 배정 안 됨");
+  run(`document.getElementById("tr-code").value="P02";document.getElementById("tr-org").value="ORG2";handleTrial({trialstart:""});for(let i=0;i<3;i++){handleTrial({trialskip:""})};document.getElementById("tr-fb").value="좋아요";document.getElementById("tr-fbok").checked=false;handleTrial({trialfinish:""})`);
+  assert.equal(run(`TRIAL[2].finished`), false, "동의 없는 피드백은 저장 안 됨");
+  const a = JSON.parse(run(`JSON.stringify(trialStats(TRIAL[2].arm))`)); assert.ok(a.started >= 1);
 });
 ok("공개 시연 입력 차단: 전화번호·주민번호·이메일·주소는 기록 거부, 일반 메모는 허용", () => {
   const { run } = boot(); fresh(run); const before = run("D.R.length");
@@ -305,6 +311,17 @@ ok("상태 전환 전수: 60초 사례의 모든 경로가 끝까지 가고, 수
     if (r.received === "수령 거절") assert.notEqual(ind["최종 생활 문제 해결"], "해결");
     if (r.resolved === false) assert.equal(ind["최종 생활 문제 해결"], "미해결");
     if (!r.contact) assert.equal(ind["직접 확인"], "미완료"); }
+});
+
+console.log("3차 P1: 적응형 배정");
+ok("적응형: 여유면 인력·이동 반영과 같고, 부족하면 본인 요청을 지키면서 다른 우선순위 방식보다 전체 배정률이 높음(합성)", () => {
+  const { run } = boot(); const sw = o => JSON.parse(run(`JSON.stringify(sweepStrategies(${JSON.stringify(o)},[1,2,3,4,5,6,7,8,9,10]).map(r=>({k:r.key,on:r.onTime.mean,self:r.selfHelpOnTime.mean})))`));
+  const easy = sw({ n: 50, workers: 5, hours: 8, callShare: .5 }), e = Object.fromEntries(easy.map(r => [r.k, r]));
+  assert.equal(e.adaptive.on, e.capacity.on);
+  const hard = sw({ n: 200, workers: 3, hours: 6, callShare: .5 }), h = Object.fromEntries(hard.map(r => [r.k, r]));
+  assert.ok(h.adaptive.on > h.fair.on && h.adaptive.on > h.capacity.on, "부족 시 전체 배정률은 다른 우선순위 방식보다 높음");
+  assert.ok(h.adaptive.self >= h.fair.self - 0.02 && h.adaptive.self > h.fifo.self, "본인 요청은 접수순보다 훨씬 높게 유지");
+  assert.ok(h.fifo.on > h.adaptive.on, "그래도 접수순의 전체 배정률이 더 높은 조건이 남아 있음(숨기지 않음)");
 });
 
 console.log(`PASS: regression ${n}건`);
