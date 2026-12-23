@@ -120,11 +120,11 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     for (const [v, txt] of [["geo", "검단구 8개 동"], ["lab", "현재 시나리오 기준"], ["summary", "3일 업무"], ["tour", "검단구 37명"]]) { await pg.evaluate(v => { view = v; render(); }, v); assert.ok((await pg.textContent("#view")).includes(txt), v + " → " + txt); assert.ok((await pg.textContent("#view")).includes("검단구"), v); }
     ok("검단구 37명 시나리오가 정원 배분·업무 배정·사업 요약·60초 체험까지 같은 값으로 표시"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "nation"); await pg.waitForSelector(".nat-t");
-    let t = await pg.textContent("#view"); assert.ok(t.includes("서해구") && t.includes("433명") && t.includes("전국 65세 이상"));
+    let t = await pg.textContent("#view"); assert.ok(t.includes("서해구") && t.includes("2개 구 합계") && t.includes("전국 65세 이상"));
     await pg.selectOption("[data-natsido]", "11"); t = await pg.textContent("#view");
-    assert.ok(t.includes("종로구") && t.includes("미확보") && t.includes("인천만"));
-    assert.equal(await pg.$$eval(".nat-t tbody tr", r => r.length), 25);
+    assert.ok(t.includes("종로구") && t.includes("479명") && t.includes("인천만"));
+    assert.equal(await pg.$$eval(".nat-t:not(.nat-w) tbody tr", r => r.length), 25); assert.equal(await pg.$$eval(".nat-w tbody tr", r => r.length), 25);
     await pg.click('[data-natsort="name"]'); assert.equal(await pg.textContent(".nat-t tbody tr th"), "강남구");
-    ok("전국 시군구: 시도 선택·정렬, 인천 밖 경로당은 미확보, 인천만 되는 기능 표시"); }
+    ok("전국 시군구: 시도 선택·정렬, 시설 2025-12 표(시 합계 표시), 인천만 되는 기능 표시"); }
   await b.close(); console.log(`PASS: e2e ${checks}건 (Chromium)`);
 })().catch(e => { console.error(e); process.exit(1); });

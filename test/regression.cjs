@@ -326,18 +326,23 @@ ok("적응형: 여유면 인력·이동 반영과 같고, 부족하면 본인 �
 
 
 console.log("전국 시군구 화면");
-ok("전국 256곳: 인천은 경로당 1곳당 값, 다른 시도는 0이 아닌 '미확보', 합계는 coverage와 같음", () => {
+ok("전국 256곳 + 시설 229곳: 기준일 분리, 시 전체·개편 전 구는 합계로 표시, 없는 값은 미확보", () => {
   const { run } = boot();
-  const csv = fs.readFileSync(dir + "/data/national/sgg-2026-11.csv", "utf8");
+  const rd = f => JSON.stringify(fs.readFileSync(dir + "/data/national/" + f, "utf8"));
   const cov = JSON.parse(fs.readFileSync(dir + "/data/national/coverage.json", "utf8"));
-  run(`NAT.rows=natParse(${JSON.stringify(csv)});NAT.status="ok";D.me="s0";`);
+  run(`NAT.rows=natParse(${rd("sgg-2026-11.csv")});NAT.wsgg=natParse(${rd("welfare-sgg-2025.csv")});NAT.wsido=natParse(${rd("welfare-sido-2025.csv")});NAT.status="ok";D.me="s0";`);
   assert.equal(run("NAT.rows.length"), cov.denominator_sgg);
   assert.equal(run("natSum(NAT.rows).p65"), cov.checks.national_age65p);
+  assert.equal(run("NAT.wsgg.reduce((a,r)=>a+ +r.gyeongrodang,0)"), 69687, "경로당 전국 합 = 보건복지부 합계");
+  assert.equal(run("NAT.wsgg.filter(r=>!NAT_SIDO25[r.sido_2025]).length"), 0, "모든 2025 시도가 2026 시도에 연결");
   run(`NAT.sido="28"`); const inc = run("nationHTML()");
-  assert.ok(inc.includes("서해구") && inc.includes("433명") && !inc.includes("nat-miss"), "인천 11개 구는 경로당 1곳당 값");
+  assert.ok(inc.includes("서해구") && inc.includes("2026 기준 2개 구 합계") && inc.includes("337명") && inc.includes("2026-07 개편 전 구"), "인천 서구는 2개 구 합계, 중구·동구는 개편 전 구로 표시");
+  assert.ok(inc.includes("2025-12-31") && inc.includes("2026-11") && inc.includes("기준일이 다릅니다"), "기준일 분리 표시");
+  assert.ok(!inc.includes("433명"), "기준일이 섞인 경로당 비율은 쓰지 않음");
   run(`NAT.sido="11"`); const seoul = run("nationHTML()");
-  assert.ok(seoul.includes("종로구") && seoul.includes("미확보") && !/<td>0명<\/td>/.test(seoul), "서울은 미확보, 0명 표시 없음");
-  assert.ok(seoul.includes("인천만"), "인천만 되는 기능을 표시");
+  assert.ok(seoul.includes("종로구") && seoul.includes("479명") && seoul.includes("인천만"));
+  run(`NAT.sido="12"`); const gj = run("nationHTML()");
+  assert.ok(gj.includes("광주") && gj.includes("전남"), "2026 통합특별시는 2025 광주·전남 시설을 함께 표시");
   run(`NAT.sort="name";NAT.sido="28"`); assert.ok(run("nationHTML()").indexOf("강화군") < run("nationHTML()").indexOf("서해구"), "이름순 정렬");
 });
 
