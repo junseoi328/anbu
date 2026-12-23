@@ -2,7 +2,7 @@
    실측하지 않은 값은 '목표' 또는 '미측정'으로만 표시한다. */
 function summaryHTML(){
  const P0=plan,v=calculatePlan(P0),w=workloadPlan({...P0,callShare:P0.callShare/100}),d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey;
- const sw=sweepStrategies({n:100,workers:3,hours:6,callShare:.5},ENGINE_SEEDS),fifo=sw[0],fair=sw[4],pc=x=>Math.round(x*100)+"%";
+ const eo=engineFromPlan(),sw=sweepStrategies(eo,ENGINE_SEEDS),bm=sweepStrategies({n:100,workers:3,hours:6,callShare:.5},ENGINE_SEEDS),pc=x=>Math.round(x*100)+"%",tb=tieBest(sw);
  const alone=districtTotals(d0.dongs).alone,elderly=districtTotals(d0.dongs).elderly;
  return `<article class="summary-doc">
  <header class="summary-head"><p class="summary-kicker">사랑의열매 배분사업 아이디어 제안 · 시연 기반 사업 요약</p><h1>안부 출석부</h1><p class="summary-one">안부를 확인하는 데서 끝나지 않고, 필요한 복지 지원이 실제로 전달되고 사후 확인될 때까지 지역 돌봄 업무를 잇는 배분 플랫폼</p><button class="btn pri summary-print" data-print>인쇄 또는 PDF 저장</button></header>
@@ -19,9 +19,9 @@ function summaryHTML(){
  <section><h2>3. 사업 구조(현재 시나리오: ${esc(scnName(P0))})</h2><p>${fmtNum(P0.participants)}명 · ${P0.months}개월 · 총 <b>${fmtWon(v.total)}</b> · 1인당 ${fmtWon(v.per)} · 직접 생활지원 비중 ${pctEvidence(v.direct,v.total)}</p>
   <table class="summary-table"><tbody>${v.lines.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.calc)}</td><td class="num">${fmtWon(x.cost)}</td></tr>`).join("")}</tbody></table>
   <p>확인 업무량: 주당 ${fmtNum(w.weeklyContacts)}회, 약 ${fmtNum(Math.round(w.weeklyHours))}시간 → 1인 주 ${P0.staffHoursPerWeek}시간 기준 <b>${w.requiredStaff}명</b> 필요(가정). 결원·휴가 여유 ${P0.reservePct}%를 넣으면 ${planChecks(P0).reserveStaff}명이 필요합니다. 이 인력은 기존 기관 생활지원사 배치를 전제로 하며, 사업비의 조정 인력비는 일부만 보충합니다. 실제 단가·근무 형태는 기관 협의로 확정합니다.</p></section>
- <section><h2>4. 핵심 혁신: 설명 가능한 배정</h2><p>같은 인력·업무·이동 조건에서 5가지 배정 방식을 비교합니다(합성 업무 100건, 담당 3명, 1일 6시간, seed 10개 평균).</p>
+ <section><h2>4. 핵심 혁신: 설명 가능한 배정</h2><p><b>현재 시나리오 기준</b>: 3일 업무 ${eo.n}건, 담당 ${eo.workers}명, 1일 ${eo.hours}시간, 전화 ${Math.round(eo.callShare*100)}%, seed 10개 평균(합성 업무).</p>
   <table class="summary-table"><thead><tr><th>방식</th><th>기한 내 배정</th><th>본인 요청 기한 내</th><th>7일+ 공백 미배정</th></tr></thead><tbody>${sw.map(r=>`<tr><td>${r.label}</td><td class="num">${pc(r.onTime.mean)} <small>(${pc(r.onTime.min)}~${pc(r.onTime.max)})</small></td><td class="num">${pc(r.selfHelpOnTime.mean)}</td><td class="num">${r.longGapLeft.mean.toFixed(1)}건</td></tr>`).join("")}</tbody></table>
-  <p>이 조건에서 공정성 제약 방식은 기한 내 배정 ${pc(fair.onTime.mean)}(접수순 ${pc(fifo.onTime.mean)})입니다. 인력이 크게 부족한 조건(300건·4명)에서는 접수순의 전체 비율이 더 높게 나오는 경우도 있어 웹에서 조건을 바꿔 그대로 확인할 수 있게 했습니다. 배정 비교이며 실제 연락 성공·건강 개선·구조를 뜻하지 않습니다.</p></section>
+  <p>${tb.read}</p><p class="note">기본 벤치마크(합성 업무 100건·담당 3명): 접수순 ${pc(bm[0].onTime.mean)}, 공정성 제약 ${pc(bm[4].onTime.mean)}. 대규모 합성 실험(조건 ${typeof EXPERIMENTS!=="undefined"?EXPERIMENTS.conditions:180}개×seed 100×방식 5, 실제 사례 수가 아니라 실행 횟수)에서는 인력이 부족할 때 접수순의 전체 비율이 더 높고, 우선순위 방식은 본인 요청을 더 잘 지켰습니다. 배정 비교이며 실제 연락 성공·건강 개선을 뜻하지 않습니다.</p></section>
  <section><h2>5. 성과 측정(제안 목표 · 미측정)</h2><ul>${KPI_PROPOSAL.map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.target)} — ${esc(x.definition)}</li>`).join("")}</ul><p>시범 시작 4주 기초선과 마지막 4주를 같은 참여군으로 비교합니다. 실제 기관 데이터가 없으면 효과는 '미측정'으로 둡니다.</p></section>
  <section><h2>6. 현재 상태와 도입 조건</h2><ul><li>구현: 공개 시연(브라우저 저장, 합성 데이터), 판정·사건 이력·동의 분리·배분 엔진·예산/업무량 계산, 자동 테스트.</li><li>미실시: 기관 협약, 실무자 면담, 이용자 실증, 서버 인증·접근통제·보안 검증. 실제 개인정보는 저장하지 않습니다.</li><li>실제 운영 전: 기관별 인증·권한·감사 기록·보존/파기·동의 철회 절차를 별도 환경에서 구축하고 기관 승인을 받습니다.</li></ul></section>
  <p class="note summary-foot">이 요약의 모든 사례·금액·정원은 제안 가정 또는 합성 시연입니다. 공식 통계만 실제 값이며 출처를 함께 적었습니다.</p>

@@ -11,27 +11,37 @@ const CASE_NODES = {
     ["당일 방문", "need", { contact: "직접 방문", log: "당일 방문으로 직접 확인" }],
     ["다음 날 다시 전화", "need", { contact: "다음 날 통화", late: 24, log: "다음 날 통화로 확인(목표 시간 초과로 기록)" }]] },
   need: { stage: "생활 수요", text: "대화에서 생필품이 떨어졌고 난방비가 부담된다는 이야기를 들었습니다.", opts: [
-    ["생필품 지원 요청 등록", "resource", { need: "생필품", log: "지원 요청: 생필품" }],
+    ["생필품 지원 요청 등록(8만 원)", "resource", { need: "생필품", req: 80000, log: "지원 요청: 생필품 8만 원" }],
     ["지원 필요 없음으로 기록", "follow", { need: "없음(본인 판단 존중)", log: "지원 필요 없음 — 1주 후 안부만 확인" }]] },
   resource: { stage: "자원 연결", text: "남은 생활지원 사업비는 6만 원, 요청 물품은 8만 원입니다. 협력 푸드뱅크에는 재고가 있습니다(합성 가정).", opts: [
-    ["푸드뱅크 현물 연계", "give", { resource: "협력기관 현물(사업비 0원)", log: "협력 푸드뱅크 현물 연계" }],
-    ["사업비 6만 원 지급 + 부족분 대기", "give", { resource: "사업비 6만 원, 2만 원 부족", unmet: "생필품 2만 원 부족", log: "사업비 6만 원 지급 결정, 부족분 미충족 수요로 기록" }]] },
+    ["푸드뱅크 현물 연계", "give", { resource: "협력기관 현물(사업비 0원)", given: 80000, log: "협력 푸드뱅크 현물 연계" }],
+    ["사업비 6만 원 지급 + 부족분 대기", "give", { resource: "사업비 6만 원, 2만 원 부족", given: 60000, unmet: "생필품 2만 원 부족", log: "사업비 6만 원 지급 결정, 부족분 미충족 수요로 기록" }]] },
   give: { stage: "제공·수령", text: "물품을 전달하러 갑니다. 어떤 상황으로 진행할까요?", opts: [
-    ["본인 수령 확인", "follow", { received: "본인 수령 확인", log: "본인 수령 확인 기록" }],
+    ["본인 수령 확인", "follow", { received: "본인 수령 확인", got: true, log: "본인 수령 확인 기록" }],
     ["수령 거절(본인이 원치 않음)", "end", { received: "수령 거절", unmet: "생필품(거절 사유 확인 필요)", log: "수령 거절 — 미지원 사유 기록, 강요하지 않음" }],
-    ["정보공유 동의 철회", "follow", { received: "담당자 직접 전달·수령", consent: "정보공유 철회: 협력기관 공유 중단, 돌봄은 계속", log: "정보공유 동의 철회 기록 → 협력기관에 추가 정보 전달 안 함, 담당자가 직접 전달" }]] },
+    ["정보공유 동의 철회", "follow", { received: "담당자 직접 전달·수령", got: true, consent: "정보공유 철회: 협력기관 공유 중단, 돌봄은 계속", log: "정보공유 동의 철회 기록 → 협력기관에 추가 정보 전달 안 함, 담당자가 직접 전달" }]] },
   follow: { stage: "후속 확인", text: "1주 뒤 후속 확인 전화를 합니다.", opts: [
-    ["해결됨", "end", { follow: "해결 확인", log: "후속 확인: 해결" }],
-    ["여전히 부족", "end", { follow: "미해결", unmet: "생필품 지속 부족", log: "후속 확인: 미해결 → 다음 배분 검토로 넘김" }]] },
+    ["해결됨", "end", { follow: "해결 확인", resolved: true, log: "후속 확인: 해결" }],
+    ["여전히 부족", "end", { follow: "미해결", resolved: false, unmet: "생필품 지속 부족", log: "후속 확인: 미해결 → 다음 배분 검토로 넘김" }]] },
 };
 let caseState = { node: "start", r: {}, log: [] };
 function caseChoose(i) {
   const n = CASE_NODES[caseState.node]; if (!n || !n.opts[i]) return false;
   const [label, next, eff] = n.opts[i], r = caseState.r;
-  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow"]) if (eff[k]) r[k] = eff[k];
+  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow", "req", "given"]) if (eff[k]) r[k] = eff[k];
+  if (eff.got) r.got = true; if (eff.resolved !== undefined) r.resolved = eff.resolved;
   if (eff.late) r.late = (r.late || 0) + eff.late; if (eff.unmet) (r.unmet = r.unmet || []).push(eff.unmet);
   caseState.log.push({ stage: n.stage, label, note: eff.log }); caseState.node = next; return true;
 }
+/* 체험 사례 하나가 평가 지표에서 어떻게 보이는지: 수령과 해결, 지원 금액과 충족률을 따로 센다 */
+function caseIndicators() {
+  const r = caseState.r, req = r.req || 0, given = r.given || 0, fill = req ? given / req : null;
+  const recv = r.received === "수령 거절" ? "거절(미지원)" : r.got ? (fill != null && fill < 1 ? "부분 수령" : "수령") : req ? "확인 전" : "해당 없음";
+  return [["직접 확인", r.contact ? "완료(" + r.contact + ")" : "미완료"], ["요청 금액", req ? fmtWon(req) : "해당 없음"], ["지원 금액(현물 환산 포함)", req ? fmtWon(r.received === "수령 거절" ? 0 : given) : "해당 없음"],
+    ["금액 충족률", fill == null ? "해당 없음" : r.received === "수령 거절" ? "0%" : Math.round(fill * 100) + "%"], ["미충족 금액", req ? fmtWon(r.received === "수령 거절" ? req : Math.max(0, req - given)) : "해당 없음"],
+    ["수령 확인", recv], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : r.received === "수령 거절" ? "미해결(거절)" : "확인 전"]];
+}
+function caseIndicatorsHTML(title = "평가 지표에 반영되는 방식") { return `<h3>${title}</h3><table class="scn-cmp"><tbody>${caseIndicators().map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="note">수령을 해결로 세지 않습니다. 부분 수령은 '지원 건수'에는 1건이지만 금액 충족률·해결 여부에서는 따로 보입니다.</p>`; }
 function caseResultHTML() {
   const r = caseState.r, open = [];
   if (!r.contact) open.push("직접 확인");
@@ -44,6 +54,7 @@ function caseResultHTML() {
   return `<div class="case-end" role="status"><h2>A-01 처리 결과 <small>합성 시연</small></h2>
    <table class="scn-cmp"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
    <h3>남은 업무</h3>${open.length ? `<ul>${open.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>남은 업무 없음</p>`}
+   ${caseIndicatorsHTML()}
    <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${(r.unmet || []).map(u => `<li>미충족 수요: ${esc(u)} → 다음 배분 계획 검토</li>`).join("")}</ul>
    <p class="note">합성 사례의 선택 결과입니다. 실제 현장 검증 전이며 실제 성과가 아닙니다.</p>
    <div class="row"><button class="btn pri" data-casereset>다른 선택으로 다시</button><button class="btn" data-go="evaluation">성과 지표 보기</button></div></div>`;

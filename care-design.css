@@ -1087,3 +1087,12 @@ label.field select{min-height:44px;font-size:16px;padding:8px;border-radius:10px
 .case-end h3{margin:14px 0 6px;font-size:1rem}.case-end ul{margin:0;padding-left:20px}.case-end th{width:8em;font-weight:700}
 .tour-basic{margin:12px 0}.tour-basic>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 [data-theme=dark] .pre-field{background:transparent}
+.scn-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line,#E3E1DA);border-radius:10px;background:#fff;font-size:.875rem;word-break:keep-all}
+.scn-bar .link{min-height:44px}
+.geo-result.applied{outline:2px solid var(--brand,#9E2637);outline-offset:-2px}
+.applied-tag{display:inline-block;font-size:.75rem;font-weight:700;color:var(--brand,#9E2637)}
+.geo-t{width:100%;border-collapse:collapse;font-size:.875rem}.geo-t th,.geo-t td{padding:8px 6px;border-bottom:1px solid var(--line,#E3E1DA)}
+.geo-t th[scope=row] small{display:block;font-weight:400;color:var(--ink-2,#4A4D52);font-size:.75rem}.geo-t td.geo-em{font-weight:700;color:var(--brand,#9E2637)}.geo-t td.zero{color:var(--bad,#B3261E)}
+.best-tag{display:block;font-size:.75rem;color:var(--brand,#9E2637);font-weight:700}
+[data-theme=dark] .scn-bar{background:transparent}
+.field-ck{gap:8px;align-items:flex-start;margin:8px 0;font-size:.875rem;min-height:44px}.field-ck input{width:22px;height:22px;flex:none;margin-top:2px}

@@ -60,12 +60,13 @@ function seedData() {
   // 담당 변경 이력 1건 (인수인계 예시)
   P[4].hist.push({ t: ago(12), from: "s3", to: P[4].vid, by: "s0" });
   // 복지 지원 사례: 대기·검토·연계 중·제공·사후 확인 완료·미지원 종결을 고루 담음 (stage -1 = 미지원 종결)
-  const C = [], mk = (pi, dd, cat, reason, stage, x = {}) => { const t = ago(dd) + 14 * 36e5; C.push({ id: "c" + C.length, pid: "p" + pi, t, by: P[pi].vid, cat, reason, stage, org: x.org || "", plan: x.plan || 0, given: x.given || 0, follow: x.follow || "", fail: x.fail || "", log: [{ t, s: 0, by: P[pi].vid }] }); };
+  const C = [], mk = (pi, dd, cat, reason, stage, x = {}) => { const t = ago(dd) + 14 * 36e5; C.push({ id: "c" + C.length, pid: "p" + pi, t, by: P[pi].vid, cat, reason, stage, org: x.org || "", plan: x.plan || 0, given: x.given || 0, follow: x.follow || "", resolved: x.resolved, fail: x.fail || "", log: [{ t, s: 0, by: P[pi].vid }] }); };
   mk(1, 3, "생필품", "생활 물품이 거의 떨어졌다고 하심", 0);
   mk(9, 1, "식사·식료품", "끼니를 거르는 날이 잦음", 1);
   mk(6, 2, "생필품", "세제·화장지 부족", 2, { org: "r1", plan: ago(-2) });
   mk(13, 6, "난방·냉방", "보일러 고장, 전기장판에만 의존", 4, { org: "r2", plan: ago(3), given: ago(3) });
-  mk(4, 20, "식사·식료품", "반찬 지원 요청", 5, { org: "r0", plan: ago(15), given: ago(14), follow: "주 2회 반찬을 받고 계심. 끼니 거름 없어짐" });
+  mk(4, 20, "식사·식료품", "반찬 지원 요청", 5, { org: "r0", plan: ago(15), given: ago(14), follow: "주 2회 반찬을 받고 계심. 끼니 거름 없어짐", resolved: true });
+  mk(17, 9, "난방·냉방", "난방비 부담", 5, { org: "r2", plan: ago(6), given: ago(5), follow: "전기장판은 받았으나 보일러 고장은 그대로", resolved: false });
   mk(10, 12, "이동 지원", "병원 정기 진료 동행 필요", -1, { fail: "지역 동행 서비스 대기 인원 초과, 가족 동행으로 대체" });
   // 동네 안부 지킴이: 어르신이 자주 들르는 가게·경비실·이웃이 오가다 본 것을 한 번 눌러 알림 (방문 사이 빈틈 메우기)
   const NB = [["새벽반찬", "단골 반찬가게"], ["관리실 김 반장", "아파트 경비실"], ["옆집 이웃", "이웃"], ["동네 약국", "단골 약국"]];
@@ -132,7 +133,8 @@ function shiftDemoTime(x, dt) {
   }
 }
 function refreshDemoDates(data) {
-  if (!data.seedDay) data.seedDay = today0();
+  /* 날짜 이동 기능 이전 버전의 저장 데이터: 마지막 기록일을 기준일로 추정해 한 번 옮긴다(기록은 지우지 않음) */
+  if (!data.seedDay) { const ts = (data.R || []).map(r => r.t).filter(t => typeof t === "number" && t <= Date.now() + DAY); data.seedDay = ts.length ? new Date(Math.max(...ts)).setHours(0, 0, 0, 0) : today0(); }
   const days = Math.round((today0() - data.seedDay) / DAY);
   if (days <= 0) return 0;
   shiftDemoTime(data, days * DAY);
