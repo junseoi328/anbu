@@ -343,7 +343,7 @@ ok("전국 256곳 + 시설 229곳: 기준일 분리, 시 전체·개편 전 구�
   assert.ok(inc.includes("2025-12-31") && inc.includes("2026-11") && inc.includes("기준일이 다릅니다"), "기준일 분리 표시");
   assert.ok(!inc.includes("433명"), "기준일이 섞인 경로당 비율은 쓰지 않음");
   run(`NAT.sido="11"`); const seoul = run("nationHTML()");
-  assert.ok(seoul.includes("종로구") && seoul.includes("479명") && seoul.includes("인천만"));
+  assert.ok(seoul.includes("종로구") && seoul.includes("479명") && seoul.includes("읍면동 고령인구 자료가 필요합니다"));
   run(`NAT.wtab="care"`); assert.ok(run("nationHTML()").includes("12.8명"), "종로구 1천명당 의료복지 정원");
   run(`NAT.sido="12"`); const gj = run("nationHTML()");
   assert.ok(gj.includes("광주") && gj.includes("전남"), "2026 통합특별시는 2025 광주·전남 시설을 함께 표시");
@@ -353,7 +353,7 @@ ok("전국 256곳 + 시설 229곳: 기준일 분리, 시 전체·개편 전 구�
 ok("전국 비교·지역 계산·지역 요약: 같은 기준일 지표, 3곳 제한, 동별 미확보 표시, 요약 수치 일치", () => {
   const { run } = boot();
   const rd = f => JSON.stringify(fs.readFileSync(dir + "/data/national/" + f, "utf8"));
-  run(`NAT.rows=natParse(${rd("sgg-2026-11.csv")});NAT.wsgg=natParse(${rd("welfare-sgg-2025.csv")});NAT.wsido=natParse(${rd("welfare-sido-2025.csv")});NAT.status="ok";D.me="s0";NAT.sido="28";`);
+  run(`NAT.rows=natParse(${rd("sgg-2026-11.csv")});NAT.wsgg=natParse(${rd("welfare-sgg-2025.csv")});NAT.wsido=natParse(${rd("welfare-sido-2025.csv")});NAT.trend=natParse(${rd("sido-trend-2016-2026.csv")});NAT.dongInc=natParse(${rd("dong-incheon-2026-11.csv")});NAT.status="ok";D.me="s0";NAT.sido="28";`);
   const r = run(`natRanked().map(x=>x.v)`); assert.ok(r.length > 200 && r.every((v,i)=>i===0||r[i-1]>=v), "경로당 1곳당 인원 내림차순");
   run(`NAT.ind="uiryo"`); const u = run(`natRanked().map(x=>x.v)`); assert.ok(u.every((v,i)=>i===0||u[i-1]<=v), "요양 정원은 적은 곳이 위");
   const nat = run(`NAT_IND.perGy.f(natTotals(NAT.wsgg))`); assert.ok(Math.abs(nat - run(`natTotals(NAT.wsgg).age65p_20251231`)/69687) < 1e-9, "전국 값 = 전국 65세 이상 ÷ 69,687");
@@ -371,8 +371,29 @@ ok("전국 비교·지역 계산·지역 요약: 같은 기준일 지표, 3곳 �
   assert.ok(doc.includes("서울 종로구") && doc.includes("2025-12-31") && doc.includes("2026-11-30") && doc.includes("보건복지부") && doc.includes(run(`fmtWon(${total})`)), "요약: 수치·기준일·출처·같은 사업비");
   assert.ok(!/<span/.test(doc.split("summary-table")[1].split("</table>")[0].replace(/<span class="nat-miss">미확보<\/span>/g,"")), "요약 표에 남는 태그 없음");
   run(`NAT.picks=[NAT.wsgg.find(r=>r.sido_2025==="인천"&&/서구/.test(r.sgg_2025))].map(natKey)`);
-  assert.ok(run("nationHTML()").includes("동별 정원 배분까지"), "인천 서구는 동별로 이어짐");
+  assert.ok(run("nationHTML()").includes("읍면동 24곳 정원 배분") && run("nationHTML()").includes("독거노인 기준으로 사업비 설계실"), "인천 서구는 읍면동·독거 기준으로 이어짐");
   run(`NAT.picks=[]`); assert.ok(run("natSummaryHTML()").includes("요약할 지역이 없습니다"), "빈 상태 안내");
+});
+
+ok("새 자료: 65세 이상 1인 세대(같은 날 비율·독거노인과 다름), 시도 10년 추이(2026은 11월, 전남광주 합산), 인천 읍면동 배분", () => {
+  const { run } = boot();
+  const rd = f => JSON.stringify(fs.readFileSync(dir + "/data/national/" + f, "utf8"));
+  run(`NAT.rows=natParse(${rd("sgg-2026-11.csv")});NAT.wsgg=natParse(${rd("welfare-sgg-2025.csv")});NAT.wsido=natParse(${rd("welfare-sido-2025.csv")});NAT.trend=natParse(${rd("sido-trend-2016-2026.csv")});NAT.dongInc=natParse(${rd("dong-incheon-2026-11.csv")});NAT.status="ok";D.me="s0";NAT.sido="11";`);
+  const h = run("nationHTML()");
+  assert.ok(h.includes("9,850") && h.includes("고령 100명당 31.2") && h.includes("실제로 혼자 사는 노인 수와 다릅니다"), "종로구 1인 세대 9,850 · 100명당 31.2");
+  assert.equal(run("NAT.rows.reduce((a,r)=>a+ +r.hh1_65p,0)"), run(`natParse(${rd("sido-2026-11.csv")}).reduce((a,r)=>a+ +r.hh1_65p,0)`), "시군구 합 = 시도 합");
+  assert.ok(h.includes("1,295,899명") && h.includes("2026년 11월 말") && !h.includes("옛 광주광역시"), "서울 2016년 말 값, 합산 설명은 없음");
+  run(`NAT.sido="12"`); assert.ok(run("nationHTML()").includes("옛 광주광역시와 전라남도를 더해"), "전남광주 합산 표시");
+  run(`NAT.sido="28"`); assert.ok(run("nationHTML()").includes("613,709명"), "인천 2026-11 65세 이상 = 시군구 합");
+  assert.equal(run("NAT.dongInc.length"), 162);
+  const key = k => JSON.stringify(run(`natKey(NAT.wsgg.find(r=>r.sido_2025==="인천"&&r.sgg_2025===${JSON.stringify(k)}))`));
+  run(`NAT.picks=[${key("부평구")}];NAT.pn=100;plan.mode="proportional"`);
+  const a = run(`natDongAlloc(NAT.wsgg.find(r=>natKey(r)===NAT.picks[0]),100)`);
+  assert.equal(a.rows.length, 22); assert.equal(a.rows.reduce((x,r)=>x+r.slots,0), 100, "정원 합 보존");
+  assert.ok(run("nationHTML()").includes("읍면동 22곳 정원 배분"));
+  run(`NAT.picks=[${key("중구")}]`); assert.ok(run("nationHTML()").includes("개편 전 경계라 2026 읍면동과 1:1로 잇지 못해"), "개편 전 구는 동별 배분 안 함");
+  run(`NAT.picks=[${key("서구")}]`); assert.equal(run(`natDongAlloc(NAT.wsgg.find(r=>natKey(r)===NAT.picks[0]),37).rows.length`), 24, "서구 = 서해구16+검단구8");
+  assert.ok(run("natSummaryHTML()").includes("1인 세대 26,969세대"), "요약: 서구 1인 세대 합 18,271+8,698");
 });
 
 console.log(`PASS: regression ${n}건`);

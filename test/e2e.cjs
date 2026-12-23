@@ -122,10 +122,17 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
   { const { pg } = await fresh(ctx); await asAdmin(pg, "nation"); await pg.waitForSelector(".nat-t");
     let t = await pg.textContent("#view"); assert.ok(t.includes("서해구") && t.includes("2개 구 합계") && t.includes("전국 65세 이상"));
     await pg.selectOption("[data-natsido]", "11"); t = await pg.textContent("#view");
-    assert.ok(t.includes("종로구") && t.includes("12.8명") && t.includes("인천만")); await pg.click('[data-natwtab="leisure"]'); assert.ok((await pg.textContent("#view")).includes("479명"));
+    assert.ok(t.includes("종로구") && t.includes("12.8명") && t.includes("읍면동 고령인구 자료가 필요합니다")); await pg.click('[data-natwtab="leisure"]'); assert.ok((await pg.textContent("#view")).includes("479명"));
     assert.equal(await pg.$$eval(".nat-t:not(.nat-w) tbody tr", r => r.length), 25); assert.equal(await pg.$$eval(".nat-leisure tbody tr", r => r.length), 25);
     await pg.click('[data-natsort="name"]'); assert.equal(await pg.textContent(".nat-t tbody tr th"), "강남구");
-    ok("전국 시군구: 시도 선택·정렬, 돌봄·여가시설 2025-12 표(시 합계 표시), 인천만 되는 기능 표시"); }
+    assert.ok((await pg.textContent("#nat-trend")).includes("1,295,899명"), "서울 10년 추이");
+    await pg.click('[data-natjump="nat-compare"]'); await pg.waitForTimeout(400); assert.equal(await pg.evaluate(() => document.activeElement?.closest("#nat-compare") != null), true, "순서 버튼이 해당 구역으로 초점 이동");
+    ok("전국 시군구: 시도 선택·정렬, 1인 세대·10년 추이, 돌봄·여가시설 표(시 합계 표시), 순서 버튼"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "nation"); await pg.waitForSelector(".nat-rank");
+    await pg.click('.nat-care [data-natpick="인천|부평구"]'); let t = await pg.textContent("#nat-plan");
+    assert.ok(t.includes("읍면동 22곳 정원 배분") && t.includes("65세 이상 인구로 나눴습니다"), "인천 부평구 읍면동 배분");
+    const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("[data-natdongcsv]")]); const c = fs.readFileSync(await dl.path(), "utf8"); assert.ok(c.includes("부평") && c.includes("독거노인 수 아님"));
+    ok("인천 구별 읍면동 정원 배분과 CSV"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "nation"); await pg.waitForSelector(".nat-rank");
     assert.equal(await pg.$$eval(".nat-rank tbody tr", r => r.length), 10);
     await pg.selectOption("[data-natsido]", "11"); await pg.click('.nat-care [data-natpick="서울|종로구"]');
