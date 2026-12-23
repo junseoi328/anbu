@@ -652,7 +652,7 @@ function moreHTML() {
       <button data-act="import"><span class="ic c-gray">${icon("reset")}</span><div><b>백업에서 되살리기</b><small>받아 둔 파일로 기록 복구</small></div><span class="go">›</span></button>
     </div>` : ""}
     <div class="sec"><h2>사업 설계 순서</h2><small>같은 시나리오로 이어집니다</small></div><div class="menu menu-steps">
-      ${it("nation","report","c-gray","0. 전국 시군구 고령인구·시설","고령인구 256곳(2026-11) · 경로당·재가시설(2025-12)")}
+      ${it("nation","report","c-gray","0. 전국 시군구 비교","고령인구·돌봄시설 비교, 지역 사업비, 지역 요약 인쇄")}
       ${it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설")}
       ${it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동")}
       ${it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교")}
@@ -891,7 +891,7 @@ function askSheet(q) {
 
 /* ── 그리기 ───────────────────────── */
 const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", "대상자", "people"], ["alerts", "확인 필요", "alert"], ["more", "더보기", "more"]];
-const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", nation:"more" };
+const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", nation:"more", natsum:"nation" };
 function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
@@ -905,10 +905,10 @@ function render() {
   const js = judgeAll(); syncAlerts(js); save();
   const open = openAlerts(js).length, me = staff(D.me);
   const myFeed = D.feed.filter(f => isAdmin() || f.to === D.me), seen = (D.seen || {})[D.me] || 0, unread = myFeed.filter(f => f.t > seen).length;
-  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,trial:trialHTML,caremap:careMapHTML,nation:nationHTML }[view](js);
-  const back = SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ 더보기</button>` : "";
-  const active = SUBVIEWS[view] || view;
-  app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary","caremap","nation"].includes(view) ? " wide" : ""} view-${view}">
+  const body = { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:fieldHTML,lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,trial:trialHTML,caremap:careMapHTML,nation:nationHTML,natsum:natsumHTML }[view](js);
+  const back = SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ ${SUBVIEWS[view] === "more" ? "더보기" : "이전 화면"}</button>` : "";
+  const active = SUBVIEWS[SUBVIEWS[view]] || SUBVIEWS[view] || view;
+  app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary","caremap","nation","natsum"].includes(view) ? " wide" : ""} view-${view}">
     <div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div>
     <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" data-act="bell" aria-label="읽지 않은 알림 ${unread}건 (처리할 업무 수와 별개)" title="읽지 않은 알림">${icon("bell")}${unread ? `<span class="dot-new" aria-hidden="true"></span>` : ""}</button>
     <button class="who" data-go="more"><i>${esc(me.name[0])}</i>${esc(me.name)}</button></div></div>
