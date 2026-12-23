@@ -39,7 +39,7 @@ const TOUR=[
 ];
 function tourHTML(){
  return `<div class="title"><h1>60초 사업 체험</h1><p>가상 사례 A-01을 선택에 따라 끝까지 처리합니다 · 실제 전송·지급 없음</p></div><p class="pre-field" role="note"><b>현장 검증 전</b> · 합성 사례로 사업 구조를 보여주는 시연입니다. 실제 기관 운영 결과가 아닙니다.</p>${scnBar()}${caseSimHTML()}
- <div class="card"><p class="note">현재 시나리오: ${esc(plan.scope)} ${plan.participants}명 · ${plan.months}개월 · 총 ${fmtWon(calculatePlan(plan).total)}${plan.participants===100&&plan.months===6&&calculatePlan(plan).total===15000000?' (기본 예시와 같음)':' (기본 예시는 100명·6개월·1,500만 원)'}. 목표(장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 확인 80% 이상, 기록 누락 5% 이하)는 제안 목표이며 관측값이 아닙니다.</p><div class="row"><button class="btn" data-go="evaluation">성과 지표</button><button class="btn" data-go="summary">사업 요약</button></div></div>`;
+ <div class="card"><p class="note">현재 시나리오: ${esc(plan.scope)} ${plan.participants}명 · ${plan.months}개월 · 총 ${fmtWon(calculatePlan(plan).total)}${calculatePlan(plan).total===calculatePlan(PLAN_DEFAULT).total&&plan.participants===PLAN_DEFAULT.participants?' (대표안과 같음)':` (대표안은 ${PLAN_DEFAULT.participants}명·${PLAN_DEFAULT.months}개월·${fmtWon(calculatePlan(PLAN_DEFAULT).total)})`}. 목표(장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 확인 80% 이상, 기록 누락 5% 이하)는 제안 목표이며 관측값이 아닙니다.</p><div class="row"><button class="btn" data-go="evaluation">성과 지표</button><button class="btn" data-go="summary">사업 요약</button></div></div>`;
 }
 function intakeHTML(){
  if(!isAdmin())return '<div class="empty">관리자만 이용할 수 있습니다.</div>';

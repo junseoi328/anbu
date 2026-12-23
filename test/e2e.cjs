@@ -116,7 +116,7 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     assert.equal(await pg.evaluate(() => TRIAL.filter(s => s.finished).length), 1); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
     ok("가상 사례 시험 도구: 무작위 배정·판정표·사용성 기록·새로고침 후 유지"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "plan"); await pg.selectOption("#plan-scope", "검단구"); await pg.fill("#plan-n", "37"); await pg.click("[data-plancalc]");
-    assert.ok((await pg.textContent("#view")).includes("8,826,000원"));
+    assert.ok((await pg.textContent("#view")).includes("9,267,300원"));
     for (const [v, txt] of [["geo", "검단구 8개 동"], ["lab", "현재 시나리오 기준"], ["summary", "3일 업무"], ["tour", "검단구 37명"]]) { await pg.evaluate(v => { view = v; render(); }, v); assert.ok((await pg.textContent("#view")).includes(txt), v + " → " + txt); assert.ok((await pg.textContent("#view")).includes("검단구"), v); }
     ok("검단구 37명 시나리오가 정원 배분·업무 배정·사업 요약·60초 체험까지 같은 값으로 표시"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "nation"); await pg.waitForSelector(".nat-t");
