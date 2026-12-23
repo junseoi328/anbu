@@ -955,7 +955,7 @@ input,select,textarea{font-size:16px}
 .engine-row{display:grid;grid-template-columns:1.3fr repeat(5,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .engine-row.head{font-size:.8125rem;color:var(--sub);font-weight:600}
 .engine-row span small{display:block;font-size:.75rem;color:var(--sub);font-weight:500}
-.engine-row.best b::after{content:" · 이 조건 최고";font-size:.75rem;color:var(--ball-ink);font-weight:600}
+
 .engine-read{margin:12px 0;font-weight:600}
 .engine-notes summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 @media (max-width:640px){.engine-row.head{display:none}.engine-row{grid-template-columns:1fr 1fr;gap:6px 12px}.engine-row span:first-child{grid-column:1/-1}.engine-row span[data-label]::before{content:attr(data-label);display:block;font-size:.75rem;color:var(--sub)}}
