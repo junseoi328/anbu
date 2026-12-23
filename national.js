@@ -7,8 +7,8 @@ const NAT_INCHEON="28";
 function natParse(t){const [h,...ls]=t.trim().split(/\r?\n/);const k=h.split(",");return ls.map(l=>{const v=l.split(",");const o={};k.forEach((n,i)=>o[n]=v[i]);return o;});}
 function natLoad(){if(NAT.status!=="idle")return;NAT.status="loading";
  if(typeof fetch!=="function"){NAT.status="fail";return;}
- const get=f=>fetch("data/national/"+f+"?v=20261223-25").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
- Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv"),get("sido-trend-2016-2026.csv"),get("dong-incheon-2026-11.csv")]).then(([a,b,c,t,d])=>{NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.trend=t;NAT.dongInc=d;NAT.status="ok";if(view==="nation"||view==="natsum")render();})
+ const get=f=>fetch("data/national/"+f+"?v=20261223-26").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
+ Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv"),get("sido-trend-2016-2026.csv"),get("dong-incheon-2026-11.csv"),get("blsa-sido-2025.csv")]).then(([a,b,c,t,d,bl])=>{NAT.blsa=bl;NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.trend=t;NAT.dongInc=d;NAT.status="ok";if(view==="nation"||view==="natsum")render();})
  .catch(()=>{NAT.status="fail";if(view==="nation"||view==="natsum")render();});}
 const natN=v=>v===""||v==null?null:Number(v);
 const natMiss='<span class="nat-miss">미확보</span>';
@@ -102,6 +102,7 @@ function natSummaryHTML(){
   <section><h2>1. 고령인구</h2><ul>
    <li>65세 이상 ${fmtNum(+r.age65p_20251231)}명(2025-12-31, 보건복지부 현황표 기준).</li>
    <li>${p26?`2026-11-30 주민등록 65세 이상 ${fmtNum(p26.p65)}명, 고령비율 ${p26.share.toFixed(2)}%${/여러 시군구의 합/.test(r.note)?"(2026 구 합계)":""}.`:"2026-11 주민등록 값: 2026-07 개편 전 구라 대응하는 값을 미확보."}</li>
+   ${(b=>b?`<li>관련 지표(저소득 독거노인 아님): ${esc(b.sido_2025)} 65세 이상 기초생활보장 일반수급자 ${fmtNum(+b.recipients_65p)}명, 65세 이상의 ${(+b.rate_65p_pct).toFixed(1)}%(2025-12 말, 시도 단위).</li>`:"")(natBlsa(r.sido_2025))}
    ${p26&&p26.hh1!=null?`<li>65세 이상 1인 세대 ${fmtNum(p26.hh1)}세대(2026-11-30, 고령 100명당 ${(p26.hh1/p26.p65*100).toFixed(1)}). 주민등록상 세대 수라 실제 독거노인 수와 다릅니다.</li>`:""}</ul></section>
   <section><h2>2. 노인복지시설(2025-12-31)</h2>
    <table class="summary-table"><thead><tr><th>지표</th>${picked.map(x=>`<th>${esc(natName(x))}</th>`).join("")}<th>전국</th></tr></thead><tbody>
@@ -114,8 +115,8 @@ function natSummaryHTML(){
    <li>참여 ${fmtNum(n)}명 · ${plan.months}개월 · 총 ${fmtWon(v.total)}(1인당 ${fmtWon(v.per)}) · 필요 인력 ${Number.isFinite(c.reserveStaff)?c.reserveStaff+"명":"—"}(결원 여유 ${plan.reservePct}% 포함).</li>
    <li>단가·확인 횟수는 제안 가정이며 실제 견적·기관 협약은 없습니다. 동별 정원 배분은 ${r.sido_2025==="인천"?(natDongAlloc(r,n)?"읍면동 65세 이상 인구 비례로 화면에서 볼 수 있습니다":"개편 전 경계라 하지 않았습니다"):"동별 자료가 없어 하지 않았습니다"}.</li></ul></section>
   <section><h2>4. 출처와 한계</h2><ul>
-   <li>행정안전부 주민등록 인구통계(2026-11-30), 보건복지부 「2026 노인복지시설 현황」(2025-12-31). 시군구는 2025년 경계이며 시 전체 값은 구별로 나누지 않았습니다.</li>
-   <li>장기요양 인정자·치매·노인맞춤돌봄의 시군구 값은 미확보입니다. 지역 집계는 개인 위험도·지원 자격 판단에 쓰지 않습니다.</li></ul></section>
+   <li>행정안전부 주민등록 인구통계(2026-11-30), 보건복지부 「2026 노인복지시설 현황」(2025-12-31), 「2025년 국민기초생활보장 수급자 현황」(2025-12 말, 시도). 시군구는 2025년 경계이며 시 전체 값은 구별로 나누지 않았습니다.</li>
+   <li>장기요양 인정자·치매·노인맞춤돌봄의 시군구 값, 저소득 독거노인·미충족 수요·참여 희망자는 미확보입니다. 지역 집계는 개인 위험도·지원 자격 판단에 쓰지 않습니다.</li></ul></section>
  </article>`;
 }
 function natPick(k){const i=NAT.picks.indexOf(k);if(i>=0)NAT.picks.splice(i,1);else{if(NAT.picks.length>=3){toast("비교는 3곳까지입니다");return;}NAT.picks.push(k);}render();}
@@ -124,6 +125,22 @@ function natExport(){const picked=NAT.picks.map(k=>NAT.wsgg.find(r=>natKey(r)===
  inds.forEach(([k,x])=>rows.push([x.l+" ("+x.eq+")",...picked.map(r=>{const v=x.f(r);return v==null?"미확보":Math.round(v*10)/10;}),Math.round(x.f(nat)*10)/10]));
  rows.push(["출처","보건복지부 「2026 노인복지시설 현황」, 행정안전부 주민등록 인구통계"]);
  exportRows("안부출석부_지역비교.csv",rows);}
+
+/* ── 돌봄 수요 변수 6가지: 한 변수를 다른 변수 대신 쓰지 않는다(docs/demand-variables.md) ── */
+function natBlsa(sido25){const b=NAT.blsa||[];return b.find(x=>x.sido_2025===sido25)||null;}
+function natBlsaFor(code){return natBlsa(code==="12"?"광주+전남":Object.keys(NAT_SIDO25).find(k=>NAT_SIDO25[k]===code));}
+function natDemandRows(code,nm){const b=natBlsaFor(code),inc=code===NAT_INCHEON;
+ return [
+  ["전체 독거노인",inc?"일부 확보":"미확보",inc?"인천 옛 서구 24개 동 24,523명(2025-12-31, 인천시 집계). 다른 구·군은 미확보":"지역 값 미확보. 전국 독거노인비율 24.1%(2025)만 참고","65세 이상 1인 세대(주민등록)를 독거노인으로 쓰지 않습니다"],
+  ["저소득 독거노인","미확보","공식 지역 통계 없음",b?`관련 지표일 뿐: 65세 이상 기초생활보장 일반수급자 ${fmtNum(+b.recipients_65p)}명(${esc(b.sido_2025)}, 2025-12 말, 65세 이상의 ${(+b.rate_65p_pct).toFixed(1)}%). 혼자 사는지 알 수 없고 신청하지 않은 저소득 노인은 빠집니다`:"수급자 수를 저소득 독거노인으로 쓰지 않습니다"],
+  ["기존 돌봄서비스 이용","일부 확보","노인맞춤돌봄 지역 값 미확보. 전국 약 55만 명(2025-12 실적), 57.6만 명(2026 계획). 재가시설 이용 현원은 아래 시설 표","재가시설 현원은 노인맞춤돌봄 이용자가 아닙니다"],
+  ["미충족 수요","미확보","공식 통계 없음","독거노인 − 이용자 같은 뺄셈으로 만들지 않습니다(대상·기준일·중복이 다름)"],
+  ["참여 희망자","미확보","공식 통계 없음. 사업 모집 때 기관이 직접 셉니다","고령인구·독거노인 수를 희망자로 보지 않습니다"],
+  ["기관 여력","일부 확보","재가시설 수·정원·현원·종사자(2025-12-31, 아래 시설 표)","정원 − 현원은 빈자리일 뿐 추가로 맡을 인력이 아닙니다. 기관 확인 필요"]];}
+function natDemandHTML(code,nm){const rows=natDemandRows(code,nm);
+ return `<section class="card" id="nat-demand"><div class="lab-heading"><h2>돌봄 수요 변수 6가지</h2><p>${esc(nm)} 기준 · 확보 ${rows.filter(r=>r[1]!=="미확보").length}개, 미확보 ${rows.filter(r=>r[1]==="미확보").length}개</p></div>
+  <ol class="nat-demand">${rows.map(([k,st,v,no],i)=>`<li><div class="nd-head"><b>${i+1}. ${k}</b><span class="nd-st ${st==="미확보"?"miss":"part"}">${st}</span></div><p>${v}</p><small>${no}</small></li>`).join("")}</ol>
+  <p class="note">독거노인이 많다고 미충족 수요도 그만큼 많다고 보지 않습니다. 미확보 변수는 값을 만들어 넣지 않고, 시범사업 모집·기관 확인으로 채울 항목입니다. 수급자 자료는 2025년 행정구역이라 전남광주는 옛 광주+전남 합계입니다.</p></section>`;}
 
 /* ── 시도 고령인구 추이(2016~2025 연말, 2026은 11월 말) ───────── */
 function natTrendHTML(nm){
@@ -175,7 +192,7 @@ function nationHTML(){
   <label class="nat-pick">시도<select data-natsido aria-label="시도 선택">${sidos.map(([c,n])=>`<option value="${c}"${c===NAT.sido?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
   <p class="note">전국 참고값(지역별 값 미확보): 독거노인비율 24.1%(2025, 전국) · 장기요양 인정자 1,235,045명(2025, 전국). 지역 값처럼 쓰지 않습니다.</p>
  </section>
- <nav class="chips nat-jump" aria-label="이 화면의 순서">${[["nat-pop","고령인구"],["nat-trend","10년 추이"],["nat-fac","시설"],["nat-compare","지역 비교"],["nat-plan","사업비"]].map(([k,l],i)=>`<button class="chip" data-natjump="${k}">${i+1}. ${l}</button>`).join("")}</nav>
+ <nav class="chips nat-jump" aria-label="이 화면의 순서">${[["nat-pop","고령인구"],["nat-trend","10년 추이"],["nat-demand","수요 변수"],["nat-fac","시설"],["nat-compare","지역 비교"],["nat-plan","사업비"]].map(([k,l],i)=>`<button class="chip" data-natjump="${k}">${i+1}. ${l}</button>`).join("")}</nav>
  <section class="card" id="nat-pop">
   <div class="lab-heading"><h2>${esc(nm)} ${rows.length}개 시군구</h2><p>65세 이상 ${fmtNum(s.p65)}명 · 고령비율 ${s.share.toFixed(2)}% · 85세 이상 ${fmtNum(s.p85)}명</p></div>
   <div class="chips nat-sort" role="group" aria-label="정렬">${sorts.map(([k,l])=>`<button class="chip${NAT.sort===k?" on":""}" data-natsort="${k}" aria-pressed="${NAT.sort===k}">${l}</button>`).join("")}</div>
@@ -185,6 +202,7 @@ function nationHTML(){
   <p class="note">65세 이상 1인 세대: 주민등록상 세대원이 1명인 세대 중 세대주가 65세 이상인 수(2026-11-30). 주소만 따로 둔 경우가 섞여 <b>실제로 혼자 사는 노인 수와 다릅니다</b>. 비율은 같은 날 65세 이상 인구 100명당입니다.</p>
  </section>
  ${natTrendHTML(nm)}
+ ${natDemandHTML(NAT.sido,nm)}
  ${natWelfareHTML(nm)}
  ${natCompareHTML()}
  ${natPlanHTML()}
@@ -194,7 +212,7 @@ function nationHTML(){
   <li><b>인천</b> 읍면동 162곳 65세 이상(2026-11)으로 구별 동 정원 배분(아래 사업비 계산). 독거노인 기준 배분과 돌봄 공백 지도는 서구 24개 동만 됩니다.</li></ul>
   ${isInc?`<div class="row-actions"><button class="btn" data-go="geo">서구 독거노인 정원 배분</button><button class="btn" data-go="caremap">돌봄 공백 지도</button></div>`:`<p class="note">${esc(nm)}의 동별 배분에는 읍면동 고령인구 자료가 필요합니다(미확보).</p>`}
  </section>
- <p class="note">출처: 행정안전부 주민등록 인구통계(연령별 인구, 2026-11), 보건복지부 「2026 노인복지시설 현황」(2025-12-31). 등록 기준이라 실제 거주와 다를 수 있습니다. 개인 위험도나 지원 자격 판단에 쓰지 않습니다.</p>`;
+ <p class="note">출처: 행정안전부 주민등록 인구통계(연령별 인구, 2026-11), 보건복지부 「2026 노인복지시설 현황」(2025-12-31), 보건복지부 「2025년 국민기초생활보장 수급자 현황」(2025-12 말, 시도). 등록 기준이라 실제 거주와 다를 수 있습니다. 개인 위험도나 지원 자격 판단에 쓰지 않습니다.</p>`;
 }
 document.addEventListener("change",e=>{if(!e.target.closest)return;const s=e.target.closest("[data-natsido]");if(s){NAT.sido=s.value;render();return;}const i=e.target.closest("[data-natind]");if(i&&NAT_IND[i.value]){NAT.ind=i.value;render();}});
 function handleNation(d){if(d.natsort){NAT.sort=d.natsort;render();return true;}if(d.natwtab){NAT.wtab=d.natwtab;render();return true;}

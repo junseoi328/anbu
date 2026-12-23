@@ -1177,3 +1177,10 @@ table.nat-t th[scope=row]{word-break:keep-all}
 /* 4차: 데스크톱 콘텐츠 폭 넓힘(사이드바 옆 빈 여백 축소), 읽기 폭은 문단에서 제한 */
 @media(min-width:1200px){#app>.wrap{max-width:1180px}#app>.wrap:not(.wide){max-width:960px}#view .note,#view p{max-width:75ch}}
 @media(min-width:561px){.scn-cmp td,.scn-cmp th{padding-left:10px;padding-right:10px}}
+ol.nat-demand{list-style:none;margin:8px 0 0;padding:0}
+ol.nat-demand li{padding:12px 0;border-top:1px solid var(--line,#e4e1da)}
+ol.nat-demand .nd-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+ol.nat-demand p{margin:4px 0 2px;line-height:1.55;word-break:keep-all}
+ol.nat-demand small{display:block;font-size:13px;line-height:1.5;color:var(--sub);word-break:keep-all}
+.nd-st{font-size:13px;font-weight:700;white-space:nowrap;padding:2px 8px;border-radius:6px;border:1px solid currentColor}
+.nd-st.miss{color:var(--sub)}.nd-st.part{color:var(--ink)}

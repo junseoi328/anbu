@@ -471,4 +471,14 @@ ok("첫 화면·더보기: 심사위원 요약과 두 행동, 더보기 4갈래,
   assert.ok(m.includes('data-go="intro"'));
   run(`D.me="s3"`); assert.ok(!run(`moreHTML()`).includes("<h2>기관 관리</h2>"), "기관 관리는 관리자만");
 });
+ok("수요 변수 6가지: 수급자는 관련 지표로만, 미확보는 값 없이, 전남광주는 합계 행", () => {
+  const { run } = boot(); const rd = f => JSON.stringify(fs.readFileSync(dir + "/data/national/" + f, "utf8"));
+  run(`NAT.rows=natParse(${rd("sgg-2026-11.csv")});NAT.wsgg=natParse(${rd("welfare-sgg-2025.csv")});NAT.wsido=natParse(${rd("welfare-sido-2025.csv")});NAT.blsa=natParse(${rd("blsa-sido-2025.csv")});NAT.trend=natParse(${rd("sido-trend-2016-2026.csv")});NAT.dongInc=natParse(${rd("dong-incheon-2026-11.csv")});NAT.status="ok";D.me="s0";`);
+  const inc = JSON.parse(run(`JSON.stringify(natDemandRows("28","인천"))`));
+  assert.equal(inc.length, 6); assert.deepEqual(inc.map(r => r[1]), ["일부 확보", "미확보", "일부 확보", "미확보", "미확보", "일부 확보"]);
+  assert.ok(inc[1][3].includes("77,859명") && inc[1][3].includes("관련 지표일 뿐"), "수급자는 저소득 독거노인이 아님");
+  assert.ok(run(`natBlsaFor("12").sido_2025`) === "광주+전남" && run(`natDemandRows("12","전남광주")[1][3]`).includes("88,166명"));
+  assert.equal(JSON.parse(run(`JSON.stringify(natDemandRows("11","서울"))`))[0][1], "미확보", "인천 밖 독거노인 미확보");
+  run(`NAT.sido="11"`); const h = run(`nationHTML()`); assert.ok(h.includes('id="nat-demand"') && h.includes('data-natjump="nat-demand"'));
+});
 console.log(`PASS: regression ${n}건`);
