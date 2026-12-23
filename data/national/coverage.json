@@ -1,0 +1,34 @@
+{
+  "denominator_sgg": 256,
+  "datasets": {
+    "jumin_age65_2026_11": {
+      "filled_sgg": 256,
+      "missing": [],
+      "kind": "실측",
+      "as_of": "2026-11-30"
+    },
+    "gyeongrodang_incheon_2025_12": {
+      "filled_sgg": 11,
+      "kind": "실측",
+      "as_of": "2025-12-31",
+      "note": "경계 파일 없이 실행해 다시 세지 않음(이전 결과 유지)"
+    }
+  },
+  "checks": {
+    "national_total": 51064455,
+    "national_age65p": 11381447,
+    "incheon_compare": [
+      {
+        "name": "서해구",
+        "before": 67043,
+        "now": 67043
+      },
+      {
+        "name": "검단구",
+        "before": 35211,
+        "now": 35211
+      }
+    ],
+    "issues": []
+  }
+}
