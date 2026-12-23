@@ -1165,3 +1165,15 @@ table.nat-t th[scope=row]{word-break:keep-all}
 .plan-preset tr[aria-current] th,.plan-preset tr[aria-current] td{background:var(--surface-2,#f1efe9)}
 .nat-scroll{position:relative}
 @media (max-width:560px){.plan-preset th:nth-child(3),.plan-preset td:nth-child(3){display:none}.plan-preset th,.plan-preset td{padding:8px 4px}}
+.landing-ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+.landing-ctas .landing-primary{margin:0}
+.landing-second{min-height:52px;padding:0 20px;border:1px solid var(--line,#d9d6cf);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#202124);font:inherit;font-weight:600;cursor:pointer}
+.landing-second:focus-visible{outline:3px solid var(--brand,#9E2637);outline-offset:2px}
+.landing-note{margin-top:10px;font-size:14px;color:var(--sub)}
+.landing-glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--line,#e4e1da)}
+.landing-glance dt{font-size:13px;font-weight:700;color:var(--brand,#9E2637)}
+.landing-glance dd{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--ink,#202124);word-break:keep-all}
+@media (max-width:560px){.landing-glance{grid-template-columns:1fr}.landing-ctas>*{flex:1 1 100%}}
+/* 4차: 데스크톱 콘텐츠 폭 넓힘(사이드바 옆 빈 여백 축소), 읽기 폭은 문단에서 제한 */
+@media(min-width:1200px){#app>.wrap{max-width:1180px}#app>.wrap:not(.wide){max-width:960px}#view .note,#view p{max-width:75ch}}
+@media(min-width:561px){.scn-cmp td,.scn-cmp th{padding-left:10px;padding-right:10px}}
