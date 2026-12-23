@@ -335,12 +335,16 @@ ok("전국 256곳 + 시설 229곳: 기준일 분리, 시 전체·개편 전 구�
   assert.equal(run("natSum(NAT.rows).p65"), cov.checks.national_age65p);
   assert.equal(run("NAT.wsgg.reduce((a,r)=>a+ +r.gyeongrodang,0)"), 69687, "경로당 전국 합 = 보건복지부 합계");
   assert.equal(run("NAT.wsgg.filter(r=>!NAT_SIDO25[r.sido_2025]).length"), 0, "모든 2025 시도가 2026 시도에 연결");
-  run(`NAT.sido="28"`); const inc = run("nationHTML()");
+  assert.equal(run("NAT.wsgg.reduce((a,r)=>a+ +r.uiryo_fac,0)"), 6211, "의료복지시설 전국 합 = 보건복지부 합계");
+  run(`NAT.sido="28";NAT.wtab="care"`); const care = run("nationHTML()");
+  assert.ok(care.includes("2026 기준 2개 구 합계") && care.includes("3,573") && care.includes("49.3명"), "돌봄시설: 서구 재가 종사자·1천명당 의료복지 정원(2개 구 합계)");
+  run(`NAT.wtab="leisure"`); const inc = run("nationHTML()");
   assert.ok(inc.includes("서해구") && inc.includes("2026 기준 2개 구 합계") && inc.includes("337명") && inc.includes("2026-07 개편 전 구"), "인천 서구는 2개 구 합계, 중구·동구는 개편 전 구로 표시");
   assert.ok(inc.includes("2025-12-31") && inc.includes("2026-11") && inc.includes("기준일이 다릅니다"), "기준일 분리 표시");
   assert.ok(!inc.includes("433명"), "기준일이 섞인 경로당 비율은 쓰지 않음");
   run(`NAT.sido="11"`); const seoul = run("nationHTML()");
   assert.ok(seoul.includes("종로구") && seoul.includes("479명") && seoul.includes("인천만"));
+  run(`NAT.wtab="care"`); assert.ok(run("nationHTML()").includes("12.8명"), "종로구 1천명당 의료복지 정원");
   run(`NAT.sido="12"`); const gj = run("nationHTML()");
   assert.ok(gj.includes("광주") && gj.includes("전남"), "2026 통합특별시는 2025 광주·전남 시설을 함께 표시");
   run(`NAT.sort="name";NAT.sido="28"`); assert.ok(run("nationHTML()").indexOf("강화군") < run("nationHTML()").indexOf("서해구"), "이름순 정렬");
