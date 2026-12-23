@@ -107,4 +107,4 @@ firebase deploy --only hosting:anbu
 - 첫 화면 문구·흐름·차별점, 어르신 화면, 인쇄용 사업 요약, 단일 디자인 토큰(배경 #F8F8F5 · 본문 #202124 · 브랜드 #9E2637).
 - 테스트: `node test/smoke.cjs .`, `node test/regression.cjs .`, `node test/e2e.cjs http://localhost:8099/`(Playwright), `node tools/verify-data.cjs`.
 - 자세한 내용: `docs/audit-v10.md`, 제안서 초안 `docs/proposal-a4.md`, 현장 검증 양식 `docs/field-validation.md`, 배포·복구 `docs/deploy.md`.
-- 로컬 저장 키 `anbu_demo_v13`(v12 데이터는 자동 이전). 서비스워커 캐시 `anbu-v13-20261223-15`.
+- 로컬 저장 키 `anbu_demo_v13`(v12 데이터는 자동 이전). 서비스워커 캐시 `anbu-v13-20261223-16`.
