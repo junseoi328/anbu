@@ -10,6 +10,9 @@ const TRIAL_SETS = {
       ["B2", "대상자가 정보공유 동의를 철회했지만 계속 안부 연락은 원한다.", ["정보공유 철회 기록", "협력기관 공유 중단", "돌봄 연락은 계속"]],
       ["B3", "오전 근무자가 끝내지 못한 확인 업무 2건을 오후 근무자에게 넘겨야 한다.", ["인수 확인", "미완료 재이관 사유 기록", "관리자 확인 요청"]]],
 };
+/* 판정표 항목의 종류(사전 고정): 우선확인·직접확인·지원전달·미충족·동의·인계. 누락을 종류별로 센다. */
+const TRIAL_TAGS = { A1: ["우선확인", "직접확인", "직접확인"], A2: ["지원전달", "지원전달", "미충족"], A3: ["지원전달", "지원전달", "미충족"], B1: ["인계", "직접확인", "인계"], B2: ["동의", "동의", "직접확인"], B3: ["인계", "인계", "인계"] };
+const TRIAL_RUBRIC_FIXED = "2026-12-23";
 const TRIAL_ARMS = ["기존 방식", "안부 출석부"];
 const TRIAL_ITEMS = ["다음에 할 일을 바로 알 수 있었다", "기록하는 데 시간이 적게 들었다", "빠뜨린 업무를 알아차리기 쉬웠다", "다른 담당자에게 넘기기 쉬웠다", "실제 업무에 쓰고 싶다"];
 function trialLoad() { try { const x = JSON.parse(localStorage.getItem(TRIAL_KEY) || "null"); return Array.isArray(x) ? x.filter(s => s && typeof s === "object" && TRIAL_ARMS.includes(s.arm) && TRIAL_SETS[s.set]).slice(0, 400) : []; } catch (e) { return []; } }
@@ -53,7 +56,7 @@ function trialHTML() {
     <button class="btn pri block" data-trialstart>시험 배정 받고 시작</button></section>`
   : c ? `<section class="card trial-run" aria-live="polite"><div class="lab-heading"><div><h2>${c[0]} · ${cur.i + 1}/${set.length}</h2><p>${esc(cur.code)} · ${esc(cur.arm)} · 세트 ${cur.set} · ${cur.order}번째 시험</p></div><button class="btn sm" data-trialquit>중단(이탈로 기록)</button></div>
     <p class="case-text">${c[1]}</p>
-    ${cur.t0 ? `<fieldset class="ck"><legend>판정표(진행자가 체크: 수행한 것)</legend>${c[2].map((r, i) => `<label><input type="checkbox" id="tr-r${i}"> ${r}</label>`).join("")}</fieldset>
+    ${cur.t0 ? `<fieldset class="ck"><legend>판정표(${TRIAL_RUBRIC_FIXED} 고정 · 진행자가 체크: 수행한 것)</legend>${c[2].map((r, i) => `<label><input type="checkbox" id="tr-r${i}"> ${r}</label>`).join("")}</fieldset>
       <div class="plan-inputs"><label>잘못된 조치 수<input type="number" id="tr-err" min="0" max="20" value="0"></label><label class="row"><input type="checkbox" id="tr-chg" style="width:auto"> 처리 중 판단을 바꿨다</label></div>
       <div class="row"><button class="btn pri" data-trialdone>처리 완료</button><button class="btn" data-trialskip>측정 못 함(미측정)</button></div>` : `<button class="btn pri block" data-trialgo>시간 재기 시작</button>`}</section>`
   : `<section class="card"><h2>사용성 평가(자체 5문항)</h2><p class="note">1 전혀 아니다 ~ 5 매우 그렇다</p>${TRIAL_ITEMS.map((q, i) => `<label class="f">${i + 1}. ${q}<select id="tr-u${i}">${[1, 2, 3, 4, 5].map(n => `<option ${n === 3 ? "selected" : ""}>${n}</option>`).join("")}</select></label>`).join("")}
@@ -73,12 +76,12 @@ function handleTrial(d) {
     if (!["사회복지사", "생활지원사", "기타 실무자"].includes(role)) return true;
     const asg = trialAssign(code); if (!asg) { toast("이 참가자는 두 방식을 모두 시험했어요"); return true; }
     trialCur = { id: "T" + Date.now(), code, org, role, ...asg, at: Date.now(), i: 0, t0: 0, cases: [], finished: false }; TRIAL.push(trialCur); trialSave(); render(); toast(`${asg.arm} · 세트 ${asg.set}로 배정됐어요`); return true; }
-  if (!trialCur) { if (d.trialcsv !== undefined) { exportRows("안부출석부_가상사례시험.csv", [["시험ID", "참가자 코드", "기관 코드", "역할", "순서", "방식", "세트", "사례", "처리 시간(초)", "잘못된 조치", "누락", "판단 변경", "끝냄", "사용성 평균", "피드백(동의)"], ...TRIAL.flatMap(s => (s.cases.length ? s.cases : [{}]).map(c => [s.id, s.code, s.org, s.role, s.order, s.arm, s.set, c.id || "", c.sec ?? "미측정", c.err ?? "", c.omit ?? "", c.changed ? "예" : "", s.finished ? "예" : "이탈", Array.isArray(s.usability) ? mean(s.usability).toFixed(2) : "", s.feedback || ""]))]); return true; }
+  if (!trialCur) { if (d.trialcsv !== undefined) { exportRows("안부출석부_가상사례시험.csv", [["시험ID", "참가자 코드", "기관 코드", "역할", "순서", "방식", "세트", "사례", "처리 시간(초)", "잘못된 조치", "누락", "지원 전달 누락", "인계 누락", "미충족 수요 누락", "빠진 판정 항목", "판단 변경", "끝냄", "사용성 평균", "피드백(동의)"], ...TRIAL.flatMap(s => (s.cases.length ? s.cases : [{}]).map(c => [s.id, s.code, s.org, s.role, s.order, s.arm, s.set, c.id || "", c.sec ?? "미측정", c.err ?? "", c.omit ?? "", ...["지원전달", "인계", "미충족"].map(t => Array.isArray(c.miss) ? c.miss.filter(i => (TRIAL_TAGS[c.id] || [])[i] === t).length : ""), Array.isArray(c.miss) ? c.miss.map(i => ((TRIAL_SETS[c.id[0]] || []).find(x => x[0] === c.id) || [, , []])[2][i]).filter(Boolean).join(" / ") : "", c.changed ? "예" : "", s.finished ? "예" : "이탈", Array.isArray(s.usability) ? mean(s.usability).toFixed(2) : "", s.feedback || ""]))]); return true; }
     if (d.trialclear !== undefined) { if (confirm("이 기기에 저장된 시험 기록을 모두 지울까요?")) { TRIAL = []; trialSave(); render(); } return true; } return false; }
   const cur = trialCur, set = TRIAL_SETS[cur.set], c = set[cur.i];
   if (d.trialgo !== undefined && c && !cur.t0) { cur.t0 = Date.now(); render(); return true; }
-  if (d.trialdone !== undefined && c && cur.t0) { const done = c[2].filter((_, i) => document.getElementById("tr-r" + i)?.checked).length;
-    cur.cases.push({ id: c[0], sec: Math.round((Date.now() - cur.t0) / 1000), err: clampInt(document.getElementById("tr-err")?.value, 0, 20) ?? 0, omit: c[2].length - done, changed: !!document.getElementById("tr-chg")?.checked }); cur.i++; cur.t0 = 0; trialSave(); render(); return true; }
+  if (d.trialdone !== undefined && c && cur.t0) { const hit = c[2].map((_, i) => !!document.getElementById("tr-r" + i)?.checked), done = hit.filter(Boolean).length, miss = hit.map((h, i) => h ? null : i).filter(i => i != null);
+    cur.cases.push({ id: c[0], sec: Math.round((Date.now() - cur.t0) / 1000), err: clampInt(document.getElementById("tr-err")?.value, 0, 20) ?? 0, omit: c[2].length - done, miss, changed: !!document.getElementById("tr-chg")?.checked }); cur.i++; cur.t0 = 0; trialSave(); render(); return true; }
   if (d.trialskip !== undefined && c) { cur.cases.push({ id: c[0], sec: null }); cur.i++; cur.t0 = 0; trialSave(); render(); return true; }
   if (d.trialfinish !== undefined && !c) { const fb = (document.getElementById("tr-fb")?.value || "").trim().slice(0, 200);
     if (fb && !document.getElementById("tr-fbok")?.checked) { toast("피드백은 참가자 동의를 체크해야 저장돼요"); return true; }

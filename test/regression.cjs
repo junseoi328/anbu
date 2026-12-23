@@ -445,4 +445,30 @@ ok("60초 체험: 8만 원 중 6만 원 지원 뒤 '해결'은 남은 금액 처
   assert.ok(run(`caseOpts("follow").map(o=>o[0])`).includes("해결됨"), "전액 지원이면 기본 선택지");
 });
 
+ok("사업 참여 철회 뒤: 정기 확인 업무·담당 부담에서 빠지고, 본인 도움 요청은 계속 받음", () => {
+  const { run } = boot(); fresh(run); run(`D.me="s0"`);
+  const vid = run("tp.vid"), before = run(`staffLoad(D.staff.find(s=>s.id===tp.vid)).people`);
+  run(`setConsent(tp,"program",false);syncAlerts([judge(tp)])`);
+  assert.equal(run("judge(tp).st"), "off");
+  assert.equal(run(`Object.values(D.alerts).filter(a=>a.pid===tp.id&&!a.done&&!a.superseded).length`), 0, "새 정기 확인 업무 없음");
+  assert.equal(run(`staffLoad(D.staff.find(s=>s.id===${JSON.stringify(vid)})).people`), before - 1, "담당 부담에서 제외");
+  run(`D.R.push({id:"rs1",pid:tp.id,vid:tp.vid,t:Date.now(),kind:"self",alarm:true,by:"s0"})`);
+  assert.equal(run("judge(tp).st"), "bad", "본인 요청은 철회 뒤에도 확인");
+});
+ok("새로고침: 저장된 시나리오·지원 기록이 다시 불러와짐", () => {
+  const a = boot(); a.run(`D.me="s0";D.cases.find(x=>x.id==="c1").reqAmt=99000;save()`);
+  const b = boot({ stored: Object.fromEntries(a.mem) }); assert.equal(b.run(`D.cases.find(x=>x.id==="c1").reqAmt`), 99000);
+});
+ok("A4 요약: 대표안 수치(90명·14,721,000원)와 인쇄 2쪽 구분", () => {
+  const { run } = boot(); run(`D.me="s0"`); const h = run(`summaryHTML()`);
+  assert.ok(h.includes("14,721,000원") && h.includes("90명"), "대표안 반영");
+});
+ok("첫 화면·더보기: 심사위원 요약과 두 행동, 더보기 4갈래, 로그인 뒤에도 소개 화면", () => {
+  const { run } = boot(); const h = run(`loginHTML()`);
+  assert.ok(h.includes("필요한 지원이 실제로 전달되고 생활 문제가 해결되는지까지") && h.includes("data-tourstart") && h.includes('data-quick="s0"') && h.includes("30초 요약"));
+  run(`D.me="s0"`); const m = run(`moreHTML()`);
+  ["현장 업무", "사업 설계", "평가와 보고", "기관 관리"].forEach(t => assert.ok(m.includes(`<h2>${t}</h2>`), t));
+  assert.ok(m.includes('data-go="intro"'));
+  run(`D.me="s3"`); assert.ok(!run(`moreHTML()`).includes("<h2>기관 관리</h2>"), "기관 관리는 관리자만");
+});
 console.log(`PASS: regression ${n}건`);

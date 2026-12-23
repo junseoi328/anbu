@@ -168,16 +168,18 @@ function loginHTML() {
     ["evidence","report","공공데이터 근거","공식 노인 통계"],
     ["plan","log","예산·배분 설계","인원·사업비 계산"],
     ["evaluation","check","성과 검증","평가 지표와 산식"],
-    ["field","people","현장 검증 계획","기관·이용자 검증 절차"]
+    ["field","people","현장 검증 계획","기관·이용자 검증 절차"],
+    ["summary","book","사업 요약(A4 2쪽)","대표안 기준 제안서 요약"]
   ];
   return `<main class="landing"><div class="landing-inner">
     ${landingHeader()}
     <div class="landing-top">
       <section class="landing-hero" aria-labelledby="landingTitle">
-        <h1 id="landingTitle"><span>안부에서 끝나지 않고,</span> <em>지원이 전달될 때까지.</em></h1>
-        <p>기존 돌봄사업을 대체하지 않습니다. 그 사이에서 빠지기 쉬운 확인 공백, 담당 인수인계, 지원 수령 확인을 끝까지 기록합니다.</p>
-        <button class="landing-primary" data-tourstart><span>60초 사업 체험 시작</span><span aria-hidden="true">→</span></button>
-        <div class="landing-secondary"><span>가입 없이 가상 사례로 체험합니다.</span><button data-quick="s0">관리자 화면 보기 <span aria-hidden="true">›</span></button><button data-entry="summary">사업 요약 보기 <span aria-hidden="true">›</span></button></div>
+        <h1 id="landingTitle"><span>안부에서 끝나지 않고,</span> <em>생활 문제가 풀릴 때까지.</em></h1>
+        <p>안부를 확인하는 데서 끝나지 않고, 필요한 지원이 실제로 전달되고 생활 문제가 해결되는지까지 확인합니다. 기존 노인맞춤돌봄·응급안전안심서비스를 대신하지 않고 그 사이를 잇습니다.</p>
+        <div class="landing-ctas"><button class="landing-primary" data-tourstart><span>60초 사업 체험</span><span aria-hidden="true">→</span></button><button class="landing-second" data-quick="s0">현장 업무 둘러보기</button></div>
+        <p class="landing-note">가입 없이 가상 사례로 체험합니다. 실제 개인정보는 받지 않습니다.</p>
+        ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="30초 요약"><div><dt>문제</dt><dd>확인 공백·담당 인계·지원 수령이 기록 사이에서 끊깁니다</dd></div><div><dt>해결</dt><dd>발견→배정→지원→수령→해결 확인→다음 배분을 한 흐름으로 기록</dd></div><div><dt>배분금 사용처</dt><dd>직접 생활지원 ${pctEvidence(v.direct,v.total)} · 연락·조정·교육·평가·예비비</dd></div><div><dt>대표안</dt><dd>${PLAN_DEFAULT.participants}명 · ${PLAN_DEFAULT.months}개월 · ${fmtWon(v.total)}</dd></div></dl>`;})()}
 
       </section>
       <section class="landing-demo" id="landingPreview" aria-label="돌봄 일정 배정 미리보기">${landingPreviewHTML()}</section>
@@ -641,46 +643,45 @@ function moreHTML() {
   const th = { dark: "어둡게", light: "밝게" }[document.documentElement.dataset.theme] || "밝게";
   return `<div class="title"><h1>더보기</h1></div>
     <div class="card row" style="justify-content:space-between;gap:12px"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="who" style="box-shadow:none;background:none;padding:0"><i style="width:44px;height:44px;font-size:17px">${esc(me.name[0])}</i></span><div><b style="font-size:17px">${esc(me.name)}</b><p class="muted" style="font-size:13px">${esc(me.title)} · ${isAdmin() ? `대상자 ${D.P.length}명 · 방문자 ${D.staff.length - 1}명` : `담당 ${D.P.filter(p => p.vid === D.me).length}명`}</p></div></div><button class="btn sm" data-act="logout">계정 바꾸기</button></div>
-    ${isAdmin() ? `<div class="sec"><h2>관리</h2></div><div class="menu">
-      ${it("report", "report", "c-indigo", "월간 보고", "기간별 방문·위험 신호 통계, 엑셀 받기")}
-      ${it("rules", "rules", "c-orange", "판정 기준", "주의·위험·보류 기준 바꾸기")}
+    <div class="sec"><h2>현장 업무</h2></div><div class="menu">
       ${it("support", "check", "c-green", "지원 연계", "생활 물품 지원 요청 → 배분 기관 전달까지")}
+      ${it("handover","check","c-blue","돌봄 인수인계","기관별 가상 업무 인수·결과 확인")}
+      ${isAdmin() ? it("intake","people","c-green","신규 돌봄 접수","동의 및 담당자 검토 (모의)") : ""}
+      ${it("tips", "check", "c-green", "방문 체크리스트", "만나면 꼭 살필 것 8가지, 계절별 주의")}
+      ${it("calls", "alert", "c-red", "긴급 연락처", "119·129·노인보호전문기관 바로 걸기")}
+      ${it("facts", "report", "c-blue", "숫자로 보는 우리 동네", "평균 나이·동별 인원·담당자별 연락 시도 (가상 기록)")}
+    </div>
+    <div class="sec"><h2>사업 설계</h2><small>같은 시나리오로 이어집니다</small></div><div class="menu menu-steps">
+      ${it("nation","report","c-gray","0. 전국 시군구 비교","고령인구·돌봄시설 비교, 지역 사업비, 지역 요약 인쇄")}
+      ${it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설")}
+      ${it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동")}
+      ${it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교")}
+      ${it("lab","report","c-indigo","4. 업무 배정 비교","배분 엔진과 대규모 합성 실험 결과")}
+      ${it("evidence","report","c-indigo","공식 통계와 사업 근거","고령자 통계·노인실태조사·행정구역 개편")}
+      ${it("region","report","c-blue","지역 독거노인 현황","2025년 24개 동 원자료")}
+    </div>
+    <div class="sec"><h2>평가와 보고</h2></div><div class="menu">
+      ${isAdmin() ? it("evaluation","check","c-blue","5. 성과 검증","분모·산식이 있는 평가 지표(합성)") : ""}
+      ${it("summary","book","c-gray","6. 사업 요약 인쇄","A4 2쪽 제안서용 요약")}
+      ${it("field","check","c-teal","현장 검증·도입 계획","실무자 검토, 가상 사례 시험, 시범 운영 기준")}
+      ${it("trial","check","c-blue","가상 사례 시험 도구","실무자 시험: 시간·오류·누락·사용성 기록")}
+      ${it("tour","book","c-coral","60초 사업 체험","가상 사례를 선택에 따라 끝까지 처리")}
+      ${isAdmin() ? `${it("report", "report", "c-indigo", "월간 보고", "기간별 방문·위험 신호 통계, 엑셀 받기")}` : ""}
+    </div>
+    ${isAdmin() ? `<div class="sec"><h2>기관 관리</h2></div><div class="menu">
+      ${it("rules", "rules", "c-orange", "판정 기준", "주의·위험·보류 기준 바꾸기")}
       <button data-act="wx"><span class="ic c-orange">${icon("alert")}</span><div><b>기상 특보 모드</b><small>${D.rules.weather ? WX[D.rules.weather] + " 대응 중 · 눌러서 바꾸기" : "꺼짐 · 한파·폭염 때 기준을 하루 앞당김"}</small></div><span class="go">›</span></button>
       ${it("accounts", "people", "c-blue", "계정 관리", `${D.staff.length}명 · 역할·분기별 권한·PIN 재설정`)}
       ${it("log", "log", "c-teal", "활동 기록", "누가 언제 무엇을 바꿨는지")}
       <button data-act="export"><span class="ic c-gray">${icon("report")}</span><div><b>데이터 백업 받기</b><small>지금 기록 전체를 파일로 저장</small></div><span class="go">›</span></button>
       <button data-act="import"><span class="ic c-gray">${icon("reset")}</span><div><b>백업에서 되살리기</b><small>받아 둔 파일로 기록 복구</small></div><span class="go">›</span></button>
     </div>` : ""}
-    <div class="sec"><h2>사업 설계 순서</h2><small>같은 시나리오로 이어집니다</small></div><div class="menu menu-steps">
-      ${it("nation","report","c-gray","0. 전국 시군구 비교","고령인구·돌봄시설 비교, 지역 사업비, 지역 요약 인쇄")}
-      ${it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설")}
-      ${it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동")}
-      ${it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교")}
-      ${it("lab","report","c-indigo","4. 업무 배정 비교","배분 엔진과 대규모 합성 실험 결과")}
-      ${isAdmin() ? it("evaluation","check","c-blue","5. 성과 검증","분모·산식이 있는 평가 지표(합성)") : ""}
-      ${it("summary","book","c-gray","6. 사업 요약 인쇄","A4 2쪽 제안서용 요약")}
-    </div>
-    <div class="sec"><h2>근거와 현장 검증</h2></div><div class="menu">
-      ${it("evidence","report","c-indigo","공식 통계와 사업 근거","고령자 통계·노인실태조사·행정구역 개편")}
-      ${it("region","report","c-blue","지역 독거노인 현황","2025년 24개 동 원자료")}
-      ${it("field","check","c-teal","현장 검증·도입 계획","실무자 검토, 가상 사례 시험, 시범 운영 기준")}
-      ${it("tour","book","c-coral","60초 사업 체험","가상 사례를 선택에 따라 끝까지 처리")}
-      ${it("trial","check","c-blue","가상 사례 시험 도구","실무자 시험: 시간·오류·누락·사용성 기록")}
-    </div>
-    <div class="sec"><h2>현장 업무</h2></div><div class="menu">
-      ${it("handover","check","c-blue","돌봄 인수인계","기관별 가상 업무 인수·결과 확인")}
-      ${isAdmin() ? it("intake","people","c-green","신규 돌봄 접수","동의 및 담당자 검토 (모의)") : ""}
-    </div>
-    <div class="sec"><h2>알아두면 좋은 것</h2></div><div class="menu">
-      ${it("facts", "report", "c-blue", "숫자로 보는 우리 동네", "평균 나이·동별 인원·담당자별 연락 시도 (가상 기록)")}
-      ${it("tips", "check", "c-green", "방문 체크리스트", "만나면 꼭 살필 것 8가지, 계절별 주의")}
-      ${it("calls", "alert", "c-red", "긴급 연락처", "119·129·노인보호전문기관 바로 걸기")}
-    </div>
     <div class="sec"><h2>도움말 · 설정</h2></div>
     <div class="menu">
       <button data-act="ics"><span class="ic c-blue">${icon("visit")}</span><div><b>오늘 방문 일정 캘린더로</b><small>남은 방문을 폰 캘린더에 넣기</small></div><span class="go">›</span></button>
       <button data-act="noti"><span class="ic c-red">${icon("alert")}</span><div><b>휴대폰 알림</b><small>${"Notification" in window && Notification.permission === "granted" ? "켜짐 · 위험·주의가 생기면 바로 알림" : "꺼짐 · 눌러서 켜기"}</small></div><span class="go">›</span></button>
       <button data-act="ask"><span class="ic c-coral">${icon("search")}</span><div><b>도우미에게 물어보기</b><small>"오늘 누구 만나야 해?"처럼 물으면 바로 답</small></div><span class="go">›</span></button>
+      ${it("intro", "book", "c-gray", "사업 소개 화면", "심사위원이 처음 보는 30초 요약과 60초 체험")}
       ${it("guide", "book", "c-green", "사용법", "자주 묻는 질문")}
       <button data-act="theme"><span class="ic c-gray">${icon("moon")}</span><div><b>화면 모드</b><small>${th}</small></div><span class="go">›</span></button>
       <button data-act="reset"><span class="ic c-red">${icon("reset")}</span><div><b>체험 데이터 처음으로</b><small>눌러 본 기록을 지우고 예시 데이터로</small></div><span class="go">›</span></button>
@@ -891,11 +892,12 @@ function askSheet(q) {
 
 /* ── 그리기 ───────────────────────── */
 const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", "대상자", "people"], ["alerts", "확인 필요", "alert"], ["more", "더보기", "more"]];
-const SUBVIEWS = { report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", nation:"more", natsum:"nation" };
+const SUBVIEWS = { intro: "more", report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", nation:"more", natsum:"nation" };
 function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
-  if (!D.me || !D.staff.some(s => s.id === D.me)) {
+  if (!D.me || !D.staff.some(s => s.id === D.me) || view === "intro") {
+    if (view === "intro") loginPick = null;
     app.innerHTML = loginHTML(); document.getElementById("layer").innerHTML = "";
     const q = document.getElementById("loginQ");
     if (q) { q.addEventListener("input", () => { loginQ = q.value; }); liveFilter(q, ".ucard", "loginEmpty"); }
