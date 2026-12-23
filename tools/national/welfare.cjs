@@ -32,7 +32,8 @@ for (const [name, f, keys, rowCheck] of [
 const sgg = {};
 for (const [name, f, keys, rowCheck] of [
   ["yeoga", "mohw-2025-sgg-yeoga.tsv", ["age65p", "total", "gwan", "staff", "gyeongrodang", "gyosil"], r => r.gwan + r.gyeongrodang + r.gyosil === r.total],
-  ["jaega", "mohw-2025-sgg-jaega.tsv", ["fac", "cap", "cur"], () => true],
+  ["jaega", "mohw-2025-sgg-jaega.tsv", ["fac", "cap", "cur", "staff"], () => true],
+  ["uiryo", "mohw-2025-sgg-uiryo.tsv", ["fac", "cap", "cur", "staff", "y_fac"], r => ["fac", "cap", "cur", "staff"].every(k => r["y_" + k] + r["g_" + k] === r[k])],
 ]) {
   const rows = tsv(f), subs = rows.filter(r => r.sgg === "합계"), body = rows.filter(r => r.sgg !== "합계");
   for (const s of subs) same(sumBy(body.filter(r => r.sido === s.sido), keys), s, keys, `${f} ${s.sido} 시군구 합`);
@@ -41,13 +42,14 @@ for (const [name, f, keys, rowCheck] of [
   for (const s of subs) {
     const t = ref.get(s.sido);
     if (name === "yeoga") same({ ...s, age65p: s.age65p }, { ...t, age65p: t.age65p_20251231 }, ["age65p", "total", "gwan", "staff", "gyeongrodang", "gyosil"], `${f} ${s.sido} 소계와 시도 표`);
-    else same(s, t, keys, `${f} ${s.sido} 소계와 시도 표`);
+    else same(s, { ...t, y_fac: t.yoyang_fac }, keys, `${f} ${s.sido} 소계와 시도 표`);
   }
   if (subs.length !== 17) fail(`${f}: 시도 소계 ${subs.length}개`);
   sgg[name] = body;
 }
-const yeoga = sgg.yeoga, jaega = new Map(sgg.jaega.map(r => [r.sido + "|" + r.sgg, r]));
-if (yeoga.length !== jaega.size || yeoga.some(r => !jaega.has(r.sido + "|" + r.sgg))) fail("여가·재가 시군구 목록이 다름");
+const yeoga = sgg.yeoga, byKey = rows => new Map(rows.map(r => [r.sido + "|" + r.sgg, r]));
+const jaega = byKey(sgg.jaega), uiryo = byKey(sgg.uiryo);
+for (const [n, m] of [["재가", jaega], ["의료", uiryo]]) if (yeoga.length !== m.size || yeoga.some(r => !m.has(r.sido + "|" + r.sgg))) fail(`여가·${n} 시군구 목록이 다름`);
 
 // 3) 전국 추이·장기요양 공시값
 const trend = tsv("mohw-facility-trend-2021-2025.tsv");
@@ -82,13 +84,13 @@ const codesFor = r => {
   return pre.length ? pre.map(x => x.code) : (fail(`2026 코드 못 찾음: ${key}`), []);
 };
 const rate = (a, b, per) => b ? Math.round(a / b * per * 10) / 10 : "";
-const head = ["sido_2025", "sgg_2025", "sgg_codes_2026", "age65p_20251231", "gwan", "gyeongrodang", "gyosil", "jaega_fac", "jaega_cap", "jaega_cur", "elders_per_gyeongrodang", "jaega_cur_per1000_65", "note"];
+const head = ["sido_2025", "sgg_2025", "sgg_codes_2026", "age65p_20251231", "gwan", "gyeongrodang", "gyosil", "jaega_fac", "jaega_cap", "jaega_cur", "elders_per_gyeongrodang", "jaega_cur_per1000_65", "note", "jaega_staff", "uiryo_fac", "uiryo_cap", "uiryo_cur", "uiryo_staff", "yoyang_fac", "yoyang_cap", "uiryo_cap_per1000_65"];
 const lines = [head.join(",")];
 for (const r of yeoga) {
-  const j = jaega.get(r.sido + "|" + r.sgg) || {}, codes = codesFor(r);
+  const j = jaega.get(r.sido + "|" + r.sgg) || {}, u = uiryo.get(r.sido + "|" + r.sgg) || {}, codes = codesFor(r);
   (codes || []).forEach(c => used.set(c, (used.get(c) || 0) + 1));
   const note = codes === null ? "2026-07-01 개편: 중구·동구 합이 제물포구·영종구 합과 같음" : codes.length > 1 ? "2026 기준 여러 시군구의 합" : "";
-  lines.push([r.sido, r.sgg, (codes || []).join(";"), r.age65p, r.gwan, r.gyeongrodang, r.gyosil, j.fac, j.cap, j.cur, r.gyeongrodang ? Math.round(r.age65p / r.gyeongrodang) : "", rate(j.cur, r.age65p, 1000), note].map(csvCell).join(","));
+  lines.push([r.sido, r.sgg, (codes || []).join(";"), r.age65p, r.gwan, r.gyeongrodang, r.gyosil, j.fac, j.cap, j.cur, r.gyeongrodang ? Math.round(r.age65p / r.gyeongrodang) : "", rate(j.cur, r.age65p, 1000), note, j.staff, u.fac, u.cap, u.cur, u.staff, u.y_fac, u.y_cap, rate(u.cap, r.age65p, 1000)].map(csvCell).join(","));
 }
 [...used].forEach(([c, n]) => n > 1 && fail(`2026 코드 ${c}가 ${n}번 쓰임`));
 const unmapped = R.filter(x => !used.has(x.code)).map(x => x.code);
