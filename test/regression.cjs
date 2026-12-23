@@ -469,6 +469,8 @@ ok("첫 화면·더보기: 심사위원 요약과 두 행동, 더보기 4갈래,
   run(`D.me="s0"`); const m = run(`moreHTML()`);
   ["현장 업무", "사업 설계", "평가와 보고", "기관 관리"].forEach(t => assert.ok(m.includes(`<h2>${t}</h2>`), t));
   assert.ok(m.includes('data-go="intro"'));
+  const home = run(`homeHTML(D.P.map(judge))`); assert.ok(home.includes('class="home-main"') && home.includes('class="home-side"') && home.includes('data-go="intro"'), "홈 2단·소개 화면 링크");
+  const fresh0 = boot(); fresh0.run(`D.me=null;view="home";render()`); assert.ok(fresh0.run(`document.getElementById("app").innerHTML`).includes("30초 요약"), "기록 없는 첫 방문은 소개 화면");
   run(`D.me="s3"`); assert.ok(!run(`moreHTML()`).includes("<h2>기관 관리</h2>"), "기관 관리는 관리자만");
 });
 ok("수요 변수 6가지: 수급자는 관련 지표로만, 미확보는 값 없이, 전남광주는 합계 행", () => {

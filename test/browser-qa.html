@@ -64,7 +64,7 @@ run.onclick=async()=>{
    w.go("geo");d.querySelector('[data-geoslots="150"]').click();check(!!d.querySelector('[data-geoslots="150"][aria-pressed="true"]'),"지역 정원 변경 실패");
    w.go("lab");d.querySelector('[data-simcap="6"]').click();check(!!d.querySelector('[data-simcap="6"][aria-pressed="true"]'),"배정 인원 변경 실패");
    w.go("handover");d.querySelector('[data-handovertype="nursing"]').click();d.querySelector('[data-handoveraction="0"]').click();check(d.querySelector("#view").textContent.includes("오후 담당 인수 완료"),"인수 확인 실패");d.querySelector("[data-handoverreset]").click();
-   w.go("plan");check(d.querySelector("#view").textContent.includes("15,000,000원"),"기본 예산 불일치");
+   w.go("plan");check(d.querySelector("#view").textContent.includes("14,721,000원"),"대표안 예산 불일치");
    if(width===320&&document.getElementById("large").checked){
     d.documentElement.style.fontSize="20px";
     for(const name of routes){w.go(name);await sleep(50);warnings+=audit(d,width,name,"125% 글자 확대");scenes++;}

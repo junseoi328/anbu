@@ -248,7 +248,7 @@ function homeHTML(js) {
   const hi = hr < 11 ? "좋은 아침이에요" : hr < 17 ? "좋은 오후예요" : "오늘도 수고 많으셨어요";
   const C = 2 * Math.PI * 28;
   const attention = my.filter(j=>["bad","warn","hold"].includes(j.st)).slice(0,3);
-  return `<div class="tc">
+  return `<div class="home-grid"><div class="home-main"><div class="tc">
       <div class="d"><b>오늘의 돌봄</b><span class="row" style="gap:8px">${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</span></div>
       <h1>오늘의 안부를 확인하세요.</h1><p class="home-greeting">${esc(me.name)}님, ${hi}.</p>
       <div class="rows">
@@ -268,10 +268,11 @@ function homeHTML(js) {
     </section>
     <button class="askbar" data-act="ask">${icon("search")}<span>도우미에게 물어보기 · "오늘 누구 만나야 해?"</span></button>
     ${D.rules.weather ? `<div class="wx ${D.rules.weather}">${icon("alert")}<div><b>${WX[D.rules.weather]} 특보 대응 중</b><small>주의·위험 기준을 하루씩 앞당겨 판정합니다. ${D.rules.weather === "cold" ? "난방·동파를 꼭 살펴 주세요." : "물·냉방을 꼭 살펴 주세요."}</small></div></div>` : ""}
+    </div><div class="home-side">
     <div class="sec"><h2>${isAdmin() ? "오늘 기관 현황" : "내 담당 현황"}</h2><small>${my.length}명</small></div>
     <div class="w">
       <button class="t full" data-go="visit">
-        <svg class="ring" viewBox="0 0 66 66"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ff6f8f"/></linearGradient></defs><circle class="bgc" cx="33" cy="33" r="28"/><circle class="fg" cx="33" cy="33" r="28" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 33 33)"/><text x="33" y="38" text-anchor="middle">${goal?pct+"%":"–"}</text></svg>
+        <svg class="ring" viewBox="0 0 66 66"><circle class="bgc" cx="33" cy="33" r="28"/><circle class="fg" cx="33" cy="33" r="28" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 33 33)"/><text x="33" y="38" text-anchor="middle">${goal?pct+"%":"–"}</text></svg>
         <div style="flex:1;min-width:0"><small>오늘 직접 확인</small><b>${doneToday}<span>/ ${goal}명</span></b><div class="bar"><i style="width:${pct}%"></i></div></div>
       </button>
       <button class="t bad" data-pf="bad"><small>우선 확인 필요</small><b>${c("bad")}<span>명</span></b></button>
@@ -289,7 +290,8 @@ function homeHTML(js) {
     <div class="sec"><h2>공지</h2>${isAdmin() ? `<button class="link" data-act="notice">+ 쓰기</button>` : ""}</div>
     <div class="card notice">${(D.notice || []).slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.t - a.t).slice(0, 3).map(n => `<button data-nid="${n.id}"><span class="pill ${n.pin ? "c-coral" : "gray"}">${n.pin ? "고정" : md(n.t)}</span><b>${esc(n.title)}</b><span class="go">›</span></button>`).join("") || `<p class="muted">공지가 없습니다.</p>`}</div>
     <div class="sec"><h2>최근 알림</h2><button class="link" data-go="alerts">전체 보기</button></div>
-    <div class="list">${recent.length ? recent.map(f => `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(person(f.pid)?.name)} <span class="pill ${f.st}">${LABEL[f.st]}</span></b><small class="muted num">${md(f.t)} ${hm(f.t)}</small></div><p class="muted" style="font-size:13.5px;margin-top:6px">${esc(f.msg)}</p></div>`).join("") : `<div class="empty">아직 알림이 없습니다.</div>`}</div>`;
+    <div class="list">${recent.length ? recent.map(f => `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(person(f.pid)?.name)} <span class="pill ${f.st}">${LABEL[f.st]}</span></b><small class="muted num">${md(f.t)} ${hm(f.t)}</small></div><p class="muted" style="font-size:13.5px;margin-top:6px">${esc(f.msg)}</p></div>`).join("") : `<div class="empty">아직 알림이 없습니다.</div>`}</div>
+    <button class="link home-intro" data-go="intro">사업 소개 화면 보기 (심사위원용 30초 요약)</button></div></div>`;
 }
 
 /* ── 방문 (안부 체크) ───────────────────────── */
