@@ -1184,3 +1184,18 @@ ol.nat-demand p{margin:4px 0 2px;line-height:1.55;word-break:keep-all}
 ol.nat-demand small{display:block;font-size:13px;line-height:1.5;color:var(--sub);word-break:keep-all}
 .nd-st{font-size:13px;font-weight:700;white-space:nowrap;padding:2px 8px;border-radius:6px;border:1px solid currentColor}
 .nd-st.miss{color:var(--sub)}.nd-st.part{color:var(--ink)}
+/* 4차 5단계: 넓은 화면 — 붙박이 왼쪽 메뉴, 넓은 본문, 홈은 주 업무(왼쪽)·보조 정보(오른쪽) 2단 */
+.ring .fg{stroke:var(--ball,#9E2637)}
+.home-intro{display:block;margin:28px 0 8px;min-height:44px;text-align:left}
+@media(min-width:1200px){
+ #app:has(>.wrap){padding-left:232px}
+ .tabs{left:0!important;top:0!important;bottom:0!important;width:232px!important;padding:96px 16px 24px!important;border-radius:0!important;border:0!important;border-right:1px solid var(--line,#e4e1da)!important;box-shadow:none!important;background:var(--surface,#fff)!important}
+ #app>.wrap,#app>.wrap:not(.wide){max-width:1240px;padding:0 48px 56px}
+ .top{max-width:none}
+ .home-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:0 40px;align-items:start}
+ .home-side{border-left:1px solid var(--line,#e4e1da);padding-left:32px}
+ .home-side>.sec:first-child{margin-top:0}
+ .home-side .w{grid-template-columns:1fr 1fr}
+ .home-side .w .full{grid-column:1/-1}
+}
+.focus-status{white-space:nowrap}

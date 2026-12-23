@@ -1,6 +1,6 @@
 /* Offline static assets for the local-only demonstration. */
-const CACHE="anbu-v13-20261223-27";
-const ASSETS=["./","index.html","app.css?v=20261223-27","care-design.css?v=20261223-27","public-data.js?v=20261223-27","data.js?v=20261223-27","sim.js?v=20261223-27","experiments-summary.js?v=20261223-27","enhancements.js?v=20261223-27","evidence-plus.js?v=20261223-27","care-map-data.js?v=20261223-27","care-map.js?v=20261223-27","case-sim.js?v=20261223-27","trial-kit.js?v=20261223-27","field-review.js?v=20261223-27","national.js?v=20261223-27","summary.js?v=20261223-27","app.js?v=20261223-27","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-180.png"];
+const CACHE="anbu-v13-20261223-28";
+const ASSETS=["./","index.html","app.css?v=20261223-28","care-design.css?v=20261223-28","public-data.js?v=20261223-28","data.js?v=20261223-28","sim.js?v=20261223-28","experiments-summary.js?v=20261223-28","enhancements.js?v=20261223-28","evidence-plus.js?v=20261223-28","care-map-data.js?v=20261223-28","care-map.js?v=20261223-28","case-sim.js?v=20261223-28","trial-kit.js?v=20261223-28","field-review.js?v=20261223-28","national.js?v=20261223-28","summary.js?v=20261223-28","app.js?v=20261223-28","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-180.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("anbu-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
