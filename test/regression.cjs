@@ -481,4 +481,9 @@ ok("수요 변수 6가지: 수급자는 관련 지표로만, 미확보는 값 �
   assert.equal(JSON.parse(run(`JSON.stringify(natDemandRows("11","서울"))`))[0][1], "미확보", "인천 밖 독거노인 미확보");
   run(`NAT.sido="11"`); const h = run(`nationHTML()`); assert.ok(h.includes('id="nat-demand"') && h.includes('data-natjump="nat-demand"'));
 });
+ok("이전 버전 기록(금액 없음): 0원이 아니라 '미기록'으로 표시, 기록은 그대로", () => {
+  const { run } = boot(); run(`D.me="s0";D.cases.forEach(c=>{delete c.reqAmt;delete c.givenAmt;delete c.gapReason})`);
+  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("미기록") && h.includes("0원으로 세지 않음") && h.includes("요청 금액 기록 없음"));
+  assert.ok(!/<td class="n">0원<\/td>/.test(h), "금액 칸에 0원 없음"); assert.equal(run(`D.cases.length`), run(`seedData().cases.length`), "기록 수 그대로");
+});
 console.log(`PASS: regression ${n}건`);
