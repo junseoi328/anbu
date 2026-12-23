@@ -223,7 +223,7 @@ function aboutHTML() {
       <div class="sec"><h2>체험판 숫자</h2><small>가명 예시 데이터</small></div>
       <div class="kpi"><div><b>${D.P.length}<span class="u">명</span></b><span>돌봄 대상자</span></div><div><b>${rs30}<span class="u">건</span></b><span>최근 30일 안부 기록</span></div><div><b>${js.filter(j => j.st === "bad").length}<span class="u">명</span></b><span>지금 위험 신호</span></div><div><b>${D.staff.length - 1}<span class="u">명</span></b><span>방문 인력</span></div></div>
       <div class="card" style="margin-top:12px"><p class="muted" style="font-size:14px;line-height:1.65">기존 노인맞춤돌봄·응급안전안심서비스를 대신하지 않습니다. 이미 현장을 다니는 인력의 기록을 모아 확인 공백을 찾고, 방문에서 발견한 복지 수요가 실제 지원과 사후 확인으로 끝날 때까지 잇습니다. 판정은 의료적 진단이 아니라 누구를 먼저 확인할지 정하는 도구입니다.</p></div>
-      <div class="sec"><h2>시범사업 제안 모델</h2><small>제안용 예시 · 확정된 사업 아님</small></div>
+      <div class="sec"><h2>시범사업 제안 모델</h2><small>기본 예시(100명·6개월) · 확정된 사업 아님</small></div>
       <div class="card"><p style="font-size:14px;line-height:1.65">6개월 · 지역 복지관 2곳 · 돌봄 공백이 우려되는 어르신 100명 · 생활지원사·사회복지사 중심 운영</p>
         <div class="tblw" tabindex="0" role="region" aria-label="좌우로 이동하여 전체 표 확인"><table><tbody>${calculatePlan(PLAN_DEFAULT).lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${fmtWon(x.cost)}</td></tr>`).join("")}<tr><td><b>합계</b></td><td class="n"><b>${fmtWon(calculatePlan(PLAN_DEFAULT).total)}</b></td></tr></tbody></table></div>
         <p class="note">검증할 목표: 장기 미확인 발생률 30% 감소, 최초 대응시간 30% 단축, 지원 수령 확인율 80% 이상, 기록 누락률 5% 이하. 사업 뒤에 검증할 목표이며 달성한 성과가 아닙니다.</p></div>
@@ -527,7 +527,7 @@ function alertsHTML(js) {
     </div>
     <div class="list ibx-list">${list.map(row).join("")}<div class="empty" id="ibqEmpty" ${list.length ? "hidden" : ""}>조건에 맞는 업무가 없습니다.</div></div>`;
 }
-const EVT = { detected: "발견", escalated: "단계 상향", changed: "판정 변경", lapsed: "신호 해제(직접 확인 아님)", progress: "진행", accepted: "담당 인수", reassigned: "담당 변경", resolved: "직접 확인으로 종료" };
+const EVT = { detected: "발견", escalated: "단계 상향", changed: "판정 변경", lapsed: "신호 해제(직접 확인 아님)", progress: "진행", accepted: "담당 인수", reassigned: "담당 변경", review: "재검토 요청", resolved: "직접 확인으로 종료" };
 function doneAlert(k,txt){
  const a=D.alerts[k],p=a&&person(a.pid);
  if(!a||a.done||a.superseded||!canAccessPerson(p)||!qActive(staff(D.me)))return;
@@ -971,7 +971,7 @@ document.addEventListener("click", e => {
   if (d.supf) { supF = d.supf; render(); return; }
   if (d.supnext) { if (!isAdmin()) return; const c = (D.cases || []).find(x => x.id === d.supnext); if (!c || c.stage < 0 || c.stage >= 5) return;
     if (c.stage === 1) { orgSheet(c); return; }
-    if (c.stage === 4) { const v = prompt("사후 확인 결과 (예: 지원받은 물품을 잘 쓰고 계심)"); if (!v || !v.trim()) return; c.follow = v.trim(); }
+    if (c.stage === 4) { const v = prompt("사후 확인 결과 (예: 지원받은 물품을 잘 쓰고 계심)"); if (!v || !v.trim()) return; if (looksPersonal(v)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; } c.follow = v.trim(); c.resolved = confirm("생활 문제가 해결됐나요?\n확인 = 해결, 취소 = 아직 미해결(다음 배분 검토 대상)"); }
     if(c.stage===2){if(!c.org||!confirm("모의 제공을 실제로 확인했다는 가상 기록을 남길까요?"))return;c.given=Date.now();} if(c.stage===3){if(!c.given||!confirm("모의 수령 확인을 기록할까요?"))return;c.received=Date.now();}
     supStep(c); return; }
   if (d.supfail) { if (!isAdmin()) return; const c = (D.cases || []).find(x => x.id === d.supfail); const v = c && c.stage>=0 && c.stage<4 && prompt("지원하지 못한 사유 (예: 대기 인원 초과, 본인 거절)"); if (!v || !v.trim()) return; c.stage = -1; c.fail = v.trim(); c.log.push({ t: Date.now(), s: -1, by: D.me }); addLog(`${person(c.pid).name} 지원 미지원 종결: ${c.fail}`); save(); render(); toast("미지원 사유를 남겼어요"); return; }

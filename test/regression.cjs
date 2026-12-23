@@ -257,4 +257,54 @@ ok("공개 시연 입력 차단: 전화번호·주민번호·이메일·주소�
   run(`record(tp.id,"call","오늘 통화 잘 됨, 병원으로 2번 다녀오심",null,[],[])`); assert.equal(run("D.R.length"), before + 1);
 });
 
+console.log("3차 P0: 시나리오 완전 연동·배정 제한·동률·마이그레이션·부분 지원");
+ok("검단구 37명: 정원 배분·사업비·업무 배정·요약·체험이 같은 지역·정원 사용", () => {
+  const { run } = boot(); run(`D.me="s0";plan={...plan,scope:"검단구",participants:37};saveScenario()`);
+  const g = run(`geoHTML()`); assert.ok(g.includes("검단구 8개 동") && !g.includes("24개 동 배정"), "정원 배분은 검단구 8개 동");
+  assert.equal(run(`calculatePlan(plan).total`), 8826000); assert.equal(run(`calculatePlan(plan).rows.length`), 8);
+  assert.ok(run(`summaryHTML()`).includes("3일 업무 " + run("engineFromPlan().n") + "건"), "요약은 현재 시나리오 엔진 결과");
+  assert.ok(run(`summaryHTML()`).includes("기본 벤치마크"), "기본 벤치마크는 따로 표시");
+  run(`view="tour";`); assert.ok(run(`tourHTML()`).includes("검단구 37명"));
+  run(`engineAuto=true;engineHTML()`); assert.equal(run("engineOpt.n"), run("engineFromPlan().n"), "업무 배정 비교는 기본값이 현재 시나리오");
+  run(`handleGeo({geomode:"blend"});handleGeo({geolambda:"50"})`); assert.equal(run("plan.mode"), "blend"); assert.equal(run("plan.lambda"), 50);
+  assert.equal(run(`calculatePlan(plan).rows.reduce((s,r)=>s+r.slots,0)`), 37); assert.ok(run(`geoHTML()`).includes("● 형평"));
+});
+ok("동률: 화면 정밀도에서 같으면 공동 최고, 보조 기준 안내", () => {
+  const { run } = boot();
+  const t = JSON.parse(run(`(()=>{const mk=(k,l,o,s)=>({key:k,label:l,onTime:{mean:o},selfHelpOnTime:{mean:s}});const r=tieBest([mk("fifo","접수순",.941,.5),mk("deadline","기한",.938,.9),mk("gap","공백",.94,.9),mk("capacity","인력",.936,.95),mk("fair","공정",.944,.95)]);return JSON.stringify({k:[...r.keys],read:r.read,tie:r.tie})})()`));
+  assert.equal(t.tie, true); assert.equal(t.k.length, 5); assert.ok(t.read.includes("동률") && t.read.includes("본인 요청"));
+});
+ok("배정 제한: 봉사자는 우선 확인 불가, 100% 초과는 관리자 예외 승인과 사유·전후 가동률 기록", () => {
+  const { run } = boot(); run(`D.me="s0";syncAlerts(D.P.map(judge));var k=Object.keys(D.alerts).find(k=>{const a=D.alerts[k];return !a.done&&!a.superseded&&a.st==="bad"})`);
+  const vol = JSON.parse(run(`JSON.stringify(assignCheck(D.alerts[k],D.staff.find(s=>s.role==="volunteer")))`)); assert.equal(vol.allowed, false);
+  run(`var w=D.staff.find(s=>s.role==="worker"&&s.id!==D.alerts[k].owner);w.hours=1;`); const c = JSON.parse(run(`JSON.stringify(assignCheck(D.alerts[k],w))`)); assert.ok(c.over && c.after > c.before);
+  run(`clickData({owner:k,staff:w.id})`); assert.notEqual(run("D.alerts[k].owner"), run("w.id"), "승인 체크 없으면 배정 안 됨");
+  run(`document.getElementById("own-override").checked=true;document.getElementById("own-reason").value="기한 임박으로 가까운 담당자";clickData({owner:k,staff:w.id})`);
+  const ev = JSON.parse(run(`JSON.stringify(D.alerts[k].events.filter(e=>e.type==="reassigned").pop())`)); assert.equal(ev.override, true); assert.ok(ev.utilAfter > 100 && ev.reason.includes("예외"));
+});
+ok("이전 버전 저장 데이터(기준일 없음, 6일 지남)와 v12 데이터도 시연 분포 유지, 기록 수 보존", () => {
+  const a = boot(); const fresh0 = counts(a.run), n0 = a.run("D.R.length");
+  a.run(`delete D.seedDay;shiftDemoTime(D,-6*DAY);save()`); const b = boot({ stored: Object.fromEntries(a.mem) });
+  assert.deepEqual(counts(b.run), fresh0); assert.equal(b.run("D.R.length"), n0);
+  const v12 = JSON.parse(a.mem.get("anbu_demo_v13")); v12.v = 12; delete v12.seedDay; const c = boot({ stored: { anbu_demo_v12: JSON.stringify(v12) } });
+  assert.deepEqual(counts(c.run), fresh0);
+});
+ok("부분 지원: 8만 원 중 6만 원 수령은 '부분 수령·미충족 2만 원·해결 확인 전/미해결'로 따로 집계", () => {
+  const { run } = boot(); run(`caseState={node:"start",r:{},log:[]};[0,1,0,0,1,0,1].forEach(i=>caseChoose(i))`);
+  const ind = Object.fromEntries(JSON.parse(run(`JSON.stringify(caseIndicators())`)));
+  assert.equal(ind["금액 충족률"], "75%"); assert.equal(ind["미충족 금액"], "20,000원"); assert.equal(ind["수령 확인"], "부분 수령"); assert.equal(ind["최종 생활 문제 해결"], "미해결");
+  const e = JSON.parse(run(`JSON.stringify(evalStats(D.P.map(judge)))`)); assert.ok(e.followed >= 1 && e.resolved < e.followed, "사후 해결은 수령과 다른 지표");
+  run(`view="evaluation";`); assert.ok(run(`D.me="s0";evaluationHTML(D.P.map(judge))`).includes("A-01 사례의 지표별 결과"));
+});
+ok("상태 전환 전수: 60초 사례의 모든 경로가 끝까지 가고, 수령 거절·미해결은 해결로 집계되지 않음", () => {
+  const { run } = boot();
+  const paths = JSON.parse(run(`(()=>{const out=[];const go=(node,ch)=>{const n=CASE_NODES[node];if(!n){out.push(ch);return;}n.opts.forEach((o,i)=>go(o[1],[...ch,i]));};go("start",[]);return JSON.stringify(out)})()`));
+  assert.ok(paths.length >= 30, "경로 " + paths.length);
+  for (const p of paths) { run(`caseState={node:"start",r:{},log:[]};${JSON.stringify(p)}.forEach(i=>caseChoose(i))`);
+    const ind = Object.fromEntries(JSON.parse(run(`JSON.stringify(caseIndicators())`))), r = JSON.parse(run(`JSON.stringify(caseState.r)`));
+    if (r.received === "수령 거절") assert.notEqual(ind["최종 생활 문제 해결"], "해결");
+    if (r.resolved === false) assert.equal(ind["최종 생활 문제 해결"], "미해결");
+    if (!r.contact) assert.equal(ind["직접 확인"], "미완료"); }
+});
+
 console.log(`PASS: regression ${n}건`);

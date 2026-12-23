@@ -102,7 +102,7 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
   ok("종 아이콘은 숫자 없이 점, 확인 필요 20건 이상에서도 320·390px 인박스 높이 4,200px 미만, 펼치기·필터·검색 동작");
   { const { pg } = await fresh(ctx); await asAdmin(pg, "geo"); await pg.click('[data-geoslots="24"]'); await pg.evaluate(() => { view = "plan"; render(); });
     assert.ok((await pg.textContent("#view")).includes("24명")); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => plan.participants), 24);
-    await pg.evaluate(() => { view = "lab"; render(); }); await pg.click("[data-engplan]"); assert.equal(await pg.evaluate(() => engineOpt.n), Math.round(24 * 2 * 3 / 7));
+    await pg.evaluate(() => { view = "lab"; render(); }); assert.equal(await pg.evaluate(() => engineOpt.n), Math.round(24 * 2 * 3 / 7));
     ok("정원 24명 → 사업비 화면·새로고침·배분 엔진까지 24명 유지"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "alerts"); await pg.click(".ibx-row summary"); const btn = await pg.$("[data-assignalert]");
     if (btn) { await btn.click(); await pg.waitForSelector(".staff-pick"); assert.ok((await pg.textContent(".staff-load")).includes("가동률")); await pg.selectOption("#own-reason", "담당자 업무 과다"); await pg.click(".staff-pick:not([disabled])");
@@ -114,5 +114,9 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     for (let i = 0; i < 6; i++) { await pg.click("[data-trialgo]"); await pg.click("[data-trialdone]"); } await pg.click("[data-trialfinish]");
     assert.equal(await pg.evaluate(() => trialStats("기존 방식").finished), 1); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
     ok("가상 사례 시험 도구: 6건 처리·사용성 기록·새로고침 후 유지"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "plan"); await pg.selectOption("#plan-scope", "검단구"); await pg.fill("#plan-n", "37"); await pg.click("[data-plancalc]");
+    assert.ok((await pg.textContent("#view")).includes("8,826,000원"));
+    for (const [v, txt] of [["geo", "검단구 8개 동"], ["lab", "현재 시나리오 기준"], ["summary", "3일 업무"], ["tour", "검단구 37명"]]) { await pg.evaluate(v => { view = v; render(); }, v); assert.ok((await pg.textContent("#view")).includes(txt), v + " → " + txt); assert.ok((await pg.textContent("#view")).includes("검단구"), v); }
+    ok("검단구 37명 시나리오가 정원 배분·업무 배정·사업 요약·60초 체험까지 같은 값으로 표시"); }
   await b.close(); console.log(`PASS: e2e ${checks}건 (Chromium)`);
 })().catch(e => { console.error(e); process.exit(1); });
