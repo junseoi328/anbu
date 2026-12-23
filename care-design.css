@@ -1116,3 +1116,12 @@ label.field select{min-height:44px;font-size:16px;padding:8px;border-radius:10px
 .summary-doc{max-width:46rem}
 @media screen{.summary-doc p.note,.summary-doc li{max-width:40em}}
 .ibx-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.ibx-more>summary::before{content:"▸";margin-right:6px}.ibx-more[open]>summary::before{content:"▾"}
+/* 전국 시군구 화면 */
+.nat-total{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.nat-total small{display:block;color:var(--sub);font-size:.875rem}.nat-total strong{font-size:clamp(1.125rem,5vw,1.5rem);white-space:nowrap;font-variant-numeric:tabular-nums}
+.nat-pick{display:grid;gap:6px;font-weight:600;margin:8px 0}.nat-pick select{min-height:44px;font-size:16px}
+.nat-sort{margin:8px 0 12px;flex-wrap:wrap;overflow:visible}.nat-sort .chip{min-height:44px}
+.nat-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.nat-t th,.nat-t td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.nat-t th[scope=row],.nat-t thead th:first-child{text-align:left}.nat-t thead th{font-size:.875rem;color:var(--sub);font-weight:600}
+.nat-miss{color:var(--sub);font-size:.875rem}
+.nat-feat{display:grid;gap:8px;padding-left:1.1em;margin:8px 0}
+.nat-scroll{overflow-x:auto}
+@media (max-width:560px){.nat-t th,.nat-t td{padding:10px 4px;font-size:.875rem}.nat-t th:nth-child(4),.nat-t td:nth-child(4){display:none}}

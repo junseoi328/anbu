@@ -10,7 +10,7 @@ function boot(opts = {}) {
     document: { createElement() { const a = node("created"); a.click = () => downloads.push({ name: a.download, href: a.href }); return a; }, getElementById: node, addEventListener(t, f) { if (t === "click") (c.__click = f); }, querySelector() { return null; }, querySelectorAll() { return []; }, body: { appendChild() {} }, documentElement: { dataset: {}, classList: { toggle() {} } } },
     addEventListener() {}, window: {}, navigator: {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, matchMedia() { return { matches: true }; }, confirm: () => true, prompt: () => null,
     Blob: class { constructor(parts) { this.text = parts.join(""); } }, URL: { createObjectURL: b => b, revokeObjectURL() {} } });
-  for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","case-sim.js", "trial-kit.js", "field-review.js", "summary.js", "app.js"]) {
+  for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","case-sim.js", "trial-kit.js", "field-review.js", "national.js","summary.js", "app.js"]) {
     let s = fs.readFileSync(dir + "/" + f, "utf8"); if (f === "app.js") s = s.replace(/\brender\(\);\s*$/, "");
     vm.runInContext(s, c, { filename: f });
   }
@@ -322,6 +322,23 @@ ok("적응형: 여유면 인력·이동 반영과 같고, 부족하면 본인 �
   assert.ok(h.adaptive.on > h.fair.on && h.adaptive.on > h.capacity.on, "부족 시 전체 배정률은 다른 우선순위 방식보다 높음");
   assert.ok(h.adaptive.self >= h.fair.self - 0.02 && h.adaptive.self > h.fifo.self, "본인 요청은 접수순보다 훨씬 높게 유지");
   assert.ok(h.fifo.on > h.adaptive.on, "그래도 접수순의 전체 배정률이 더 높은 조건이 남아 있음(숨기지 않음)");
+});
+
+
+console.log("전국 시군구 화면");
+ok("전국 256곳: 인천은 경로당 1곳당 값, 다른 시도는 0이 아닌 '미확보', 합계는 coverage와 같음", () => {
+  const { run } = boot();
+  const csv = fs.readFileSync(dir + "/data/national/sgg-2026-11.csv", "utf8");
+  const cov = JSON.parse(fs.readFileSync(dir + "/data/national/coverage.json", "utf8"));
+  run(`NAT.rows=natParse(${JSON.stringify(csv)});NAT.status="ok";D.me="s0";`);
+  assert.equal(run("NAT.rows.length"), cov.denominator_sgg);
+  assert.equal(run("natSum(NAT.rows).p65"), cov.checks.national_age65p);
+  run(`NAT.sido="28"`); const inc = run("nationHTML()");
+  assert.ok(inc.includes("서해구") && inc.includes("433명") && !inc.includes("nat-miss"), "인천 11개 구는 경로당 1곳당 값");
+  run(`NAT.sido="11"`); const seoul = run("nationHTML()");
+  assert.ok(seoul.includes("종로구") && seoul.includes("미확보") && !/<td>0명<\/td>/.test(seoul), "서울은 미확보, 0명 표시 없음");
+  assert.ok(seoul.includes("인천만"), "인천만 되는 기능을 표시");
+  run(`NAT.sort="name";NAT.sido="28"`); assert.ok(run("nationHTML()").indexOf("강화군") < run("nationHTML()").indexOf("서해구"), "이름순 정렬");
 });
 
 console.log(`PASS: regression ${n}건`);
