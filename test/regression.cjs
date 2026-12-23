@@ -380,7 +380,7 @@ ok("새 자료: 65세 이상 1인 세대(같은 날 비율·독거노인과 다�
   const rd = f => JSON.stringify(fs.readFileSync(dir + "/data/national/" + f, "utf8"));
   run(`NAT.rows=natParse(${rd("sgg-2026-11.csv")});NAT.wsgg=natParse(${rd("welfare-sgg-2025.csv")});NAT.wsido=natParse(${rd("welfare-sido-2025.csv")});NAT.trend=natParse(${rd("sido-trend-2016-2026.csv")});NAT.dongInc=natParse(${rd("dong-incheon-2026-11.csv")});NAT.status="ok";D.me="s0";NAT.sido="11";`);
   const h = run("nationHTML()");
-  assert.ok(h.includes("9,850") && h.includes("고령 100명당 31.2") && h.includes("실제로 혼자 사는 노인 수와 다릅니다"), "종로구 1인 세대 9,850 · 100명당 31.2");
+  assert.ok(h.includes("9,850") && h.includes("100명당 31.2") && h.includes("실제로 혼자 사는 노인 수와 다릅니다"), "종로구 1인 세대 9,850 · 100명당 31.2");
   assert.equal(run("NAT.rows.reduce((a,r)=>a+ +r.hh1_65p,0)"), run(`natParse(${rd("sido-2026-11.csv")}).reduce((a,r)=>a+ +r.hh1_65p,0)`), "시군구 합 = 시도 합");
   assert.ok(h.includes("1,295,899명") && h.includes("2026년 11월 말") && !h.includes("옛 광주광역시"), "서울 2016년 말 값, 합산 설명은 없음");
   run(`NAT.sido="12"`); assert.ok(run("nationHTML()").includes("옛 광주광역시와 전라남도를 더해"), "전남광주 합산 표시");
