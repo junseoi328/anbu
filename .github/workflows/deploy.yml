@@ -37,6 +37,7 @@ jobs:
           node test/regression.cjs .
           node tools/verify-data.cjs
           node tools/national/build.cjs
+          node tools/national/welfare.cjs
           node tools/build-care-map.cjs
           git diff --exit-code -- care-map-data.js data/ || { echo "care-map-data.js가 data/raw와 다릅니다. node tools/build-care-map.cjs 결과를 커밋하세요"; exit 1; }
       - name: 서비스 계정 준비
