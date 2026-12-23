@@ -9,5 +9,7 @@ for (const g of groups) {
   md += `\n## ${g} (${rows.length})\n\n| 자료 | 지역 단위 | 기준일 | 갱신 | 단위 | 행정구역 변경 | 산식 | 결측·한계 | 이용 조건 | 인증키 | 성격 |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
   md += rows.map(d => `| ${d.url ? `[${cell(d.title)}](${d.url})` : cell(d.title)} | ${cell(d.scope)} | ${cell(d.asOf)} | ${cell(d.cycle)} | ${cell(d.unit)} | ${cell(d.areaChange)} | ${cell(d.formula)} | ${cell(d.missing)} | ${cell(d.license)} | ${cell(d.key)} | ${cell(d.kind)}${d.value ? `: ${cell(d.value)}` : ""} |`).join("\n") + "\n";
 }
+const checked = inv.datasets.filter(d => d.checked);
+if (checked.length) md += `\n## 확인 기록 (${checked.length})\n\n어디를 열어 봤고 결과가 어땠는지 자료별로 남긴다.\n\n` + checked.map(d => `- ${cell(d.title)} [${d.status}]: ${cell(d.checked)}`).join("\n") + "\n";
 fs.writeFileSync(path.join(root, "docs", "data-inventory.md"), md);
 console.log(`PASS: ${inv.datasets.length}개 자료 → docs/data-inventory.md`);
