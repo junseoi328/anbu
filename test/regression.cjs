@@ -350,4 +350,29 @@ ok("전국 256곳 + 시설 229곳: 기준일 분리, 시 전체·개편 전 구�
   run(`NAT.sort="name";NAT.sido="28"`); assert.ok(run("nationHTML()").indexOf("강화군") < run("nationHTML()").indexOf("서해구"), "이름순 정렬");
 });
 
+ok("전국 비교·지역 계산·지역 요약: 같은 기준일 지표, 3곳 제한, 동별 미확보 표시, 요약 수치 일치", () => {
+  const { run } = boot();
+  const rd = f => JSON.stringify(fs.readFileSync(dir + "/data/national/" + f, "utf8"));
+  run(`NAT.rows=natParse(${rd("sgg-2026-11.csv")});NAT.wsgg=natParse(${rd("welfare-sgg-2025.csv")});NAT.wsido=natParse(${rd("welfare-sido-2025.csv")});NAT.status="ok";D.me="s0";NAT.sido="28";`);
+  const r = run(`natRanked().map(x=>x.v)`); assert.ok(r.length > 200 && r.every((v,i)=>i===0||r[i-1]>=v), "경로당 1곳당 인원 내림차순");
+  run(`NAT.ind="uiryo"`); const u = run(`natRanked().map(x=>x.v)`); assert.ok(u.every((v,i)=>i===0||u[i-1]<=v), "요양 정원은 적은 곳이 위");
+  const nat = run(`NAT_IND.perGy.f(natTotals(NAT.wsgg))`); assert.ok(Math.abs(nat - run(`natTotals(NAT.wsgg).age65p_20251231`)/69687) < 1e-9, "전국 값 = 전국 65세 이상 ÷ 69,687");
+  run(`NAT.ind="perGy";render=()=>{};toast=m=>{globalThis.__t=m};`);
+  const ks = run(`NAT.wsgg.slice(0,4).map(natKey)`);
+  ks.forEach(k => run(`natPick(${JSON.stringify(k)})`));
+  assert.equal(run("NAT.picks.length"), 3, "비교는 3곳까지"); assert.ok(run("globalThis.__t").includes("3곳"));
+  run(`natPick(${JSON.stringify(ks[0])})`); assert.equal(run("NAT.picks.length"), 2, "다시 누르면 빠짐");
+  run(`NAT.picks=[NAT.wsgg.find(r=>r.sido_2025==="서울"&&r.sgg_2025==="종로구")].map(natKey);NAT.pn=50`);
+  const h = run("nationHTML()");
+  assert.ok(h.includes("종로구로 사업비") && h.includes("동별 정원 배분은 하지 않습니다") && h.includes("미확보"), "인천 밖은 시군구 단위까지만");
+  const total = run(`calculatePlan({...plan,participants:50}).total`);
+  assert.ok(h.includes(run(`fmtWon(${total})`)), "지역 계산은 사업비 설계실과 같은 식");
+  const doc = run("natSummaryHTML()");
+  assert.ok(doc.includes("서울 종로구") && doc.includes("2025-12-31") && doc.includes("2026-11-30") && doc.includes("보건복지부") && doc.includes(run(`fmtWon(${total})`)), "요약: 수치·기준일·출처·같은 사업비");
+  assert.ok(!/<span/.test(doc.split("summary-table")[1].split("</table>")[0].replace(/<span class="nat-miss">미확보<\/span>/g,"")), "요약 표에 남는 태그 없음");
+  run(`NAT.picks=[NAT.wsgg.find(r=>r.sido_2025==="인천"&&/서구/.test(r.sgg_2025))].map(natKey)`);
+  assert.ok(run("nationHTML()").includes("동별 정원 배분까지"), "인천 서구는 동별로 이어짐");
+  run(`NAT.picks=[]`); assert.ok(run("natSummaryHTML()").includes("요약할 지역이 없습니다"), "빈 상태 안내");
+});
+
 console.log(`PASS: regression ${n}건`);

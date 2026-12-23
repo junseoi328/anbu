@@ -1131,3 +1131,17 @@ table.nat-t:not(.grid) th,table.nat-t:not(.grid) td:not(.n){min-width:0}table.na
 @media (max-width:560px){.nat-w td{padding:10px 3px}.nat-w .nat-sub{display:none}.nat-t thead th{font-size:.8125rem;white-space:normal}}
 .nat-t thead th{word-break:keep-all}
 table.nat-t:not(.grid) td:not(.n){white-space:nowrap;overflow-wrap:normal}@media (max-width:360px){table.nat-t th[scope=row]{min-width:3.5em}.nat-care td{padding:10px 2px}.nat-tag{font-size:.75rem}}
+/* 전국 비교·지역 계산 */
+.nat-add{display:block;margin-top:4px;min-height:44px;padding:0 8px;border:1px solid var(--line,#d9d6cf);border-radius:8px;background:transparent;color:var(--brand,#9E2637);font:inherit;font-size:.8125rem;cursor:pointer}
+.nat-add[aria-pressed="true"]{background:var(--brand,#9E2637);color:#fff;border-color:transparent}
+.nat-add:focus-visible,.nat-pickbtn:focus-visible{outline:3px solid var(--brand,#9E2637);outline-offset:2px}
+.nat-pickbtn{min-height:44px}
+.nat-h3{margin:24px 0 8px;font-size:1.0625rem}
+.nat-rank td:first-child{color:var(--muted,#5f5a52)}
+.nat-cmp th[scope=col]{white-space:normal;min-width:6em}
+.nat-pick input{min-height:44px;font-size:16px;margin-left:8px;width:8em}
+@media print{.nat-doc .summary-table td,.nat-doc .summary-table th{font-size:9.5pt}}
+#nat-compare .note,#nat-plan .note{max-width:72ch}
+section.card:has(.nat-t)>.note{max-width:72ch}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.nat-pickbtn{white-space:nowrap;padding:0 12px}.nat-rank td:first-child,.nat-rank th:first-child{width:3em}

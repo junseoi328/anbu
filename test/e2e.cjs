@@ -123,8 +123,25 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     let t = await pg.textContent("#view"); assert.ok(t.includes("서해구") && t.includes("2개 구 합계") && t.includes("전국 65세 이상"));
     await pg.selectOption("[data-natsido]", "11"); t = await pg.textContent("#view");
     assert.ok(t.includes("종로구") && t.includes("12.8명") && t.includes("인천만")); await pg.click('[data-natwtab="leisure"]'); assert.ok((await pg.textContent("#view")).includes("479명"));
-    assert.equal(await pg.$$eval(".nat-t:not(.nat-w) tbody tr", r => r.length), 25); assert.equal(await pg.$$eval(".nat-w tbody tr", r => r.length), 25);
+    assert.equal(await pg.$$eval(".nat-t:not(.nat-w) tbody tr", r => r.length), 25); assert.equal(await pg.$$eval(".nat-leisure tbody tr", r => r.length), 25);
     await pg.click('[data-natsort="name"]'); assert.equal(await pg.textContent(".nat-t tbody tr th"), "강남구");
     ok("전국 시군구: 시도 선택·정렬, 돌봄·여가시설 2025-12 표(시 합계 표시), 인천만 되는 기능 표시"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "nation"); await pg.waitForSelector(".nat-rank");
+    assert.equal(await pg.$$eval(".nat-rank tbody tr", r => r.length), 10);
+    await pg.selectOption("[data-natsido]", "11"); await pg.click('.nat-care [data-natpick="서울|종로구"]');
+    await pg.focus('.nat-rank tbody tr:first-child [data-natpick]'); await pg.keyboard.press("Enter");
+    let t = await pg.textContent("#view"); assert.ok(t.includes("나란히 비교 2/3") && t.includes("종로구로 사업비"), "담기 2곳, 키보드로도 담김");
+    await pg.selectOption("[data-natind]", "uiryo"); assert.ok((await pg.textContent("#view")).includes("노인의료복지시설 정원 ÷ 65세 이상 × 1,000"), "지표 바꾸면 계산식 공개");
+    await pg.fill("#nat-pn", "0"); await pg.click("[data-natpn]"); assert.ok((await pg.textContent("body")).includes("1~100,000명"), "잘못된 인원 안내");
+    await pg.fill("#nat-pn", "40"); await pg.click("[data-natpn]"); assert.ok((await pg.textContent("#view")).includes("동별 정원 배분은 하지 않습니다"));
+    const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("[data-natexport]")]); { const c = fs.readFileSync(await dl.path(), "utf8"); assert.ok(c.includes("종로구") && c.includes("공식 순위 아님") && c.includes("2025-12-31"), "비교 CSV 내용"); }
+    await pg.click("[data-natsummary]"); await pg.waitForSelector(".nat-doc"); t = await pg.textContent("#view");
+    assert.ok(t.includes("서울 종로구") && t.includes("2025-12-31") && t.includes("보건복지부"), "지역 요약");
+    await pg.emulateMedia({ media: "print" }); const pdf = await pg.pdf({ format: "A4", margin: { top: "15mm", bottom: "15mm", left: "20mm", right: "20mm" } });
+    const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length; assert.ok(pages >= 1 && pages <= 2, "지역 요약 A4 " + pages + "쪽"); await pg.emulateMedia({ media: "screen" });
+    ok("전국 비교: 순위·지표 전환·2곳 담기(키보드)·잘못된 입력 안내·CSV 저장·지역 요약 A4 " + pages + "쪽"); }
+  { const pg = await ctx.newPage(); await pg.route(/jsdelivr/, r => r.abort()); await pg.goto(BASE, { waitUntil: "load" }); await pg.route(/data\/national\//, r => r.abort());
+    await asAdmin(pg, "nation"); await pg.waitForSelector("[data-natretry]"); assert.ok((await pg.textContent("#view")).includes("불러오지 못했습니다"));
+    await pg.unroute(/data\/national\//); await pg.click("[data-natretry]"); await pg.waitForSelector(".nat-t"); ok("전국 자료 실패 시 안내와 다시 불러오기"); await pg.close(); }
   await b.close(); console.log(`PASS: e2e ${checks}건 (Chromium)`);
 })().catch(e => { console.error(e); process.exit(1); });
