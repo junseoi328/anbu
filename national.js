@@ -7,7 +7,7 @@ const NAT_INCHEON="28";
 function natParse(t){const [h,...ls]=t.trim().split(/\r?\n/);const k=h.split(",");return ls.map(l=>{const v=l.split(",");const o={};k.forEach((n,i)=>o[n]=v[i]);return o;});}
 function natLoad(){if(NAT.status!=="idle")return;NAT.status="loading";
  if(typeof fetch!=="function"){NAT.status="fail";return;}
- const get=f=>fetch("data/national/"+f+"?v=20261223-21").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
+ const get=f=>fetch("data/national/"+f+"?v=20261223-22").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
  Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv")]).then(([a,b,c])=>{NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.status="ok";if(view==="nation"||view==="natsum")render();})
  .catch(()=>{NAT.status="fail";if(view==="nation"||view==="natsum")render();});}
 const natN=v=>v===""||v==null?null:Number(v);
@@ -29,7 +29,7 @@ function natWelfareHTML(nm){
   <div class="lab-heading"><h2>노인복지시설 ${ws.length}개 시군구</h2><p>보건복지부 「2026 노인복지시설 현황」 · 2025-12-31 기준 · 시군구는 2025년 경계</p></div>
   <div class="chips nat-sort" role="group" aria-label="시설 종류">${tabs.map(([k,l])=>`<button class="chip${NAT.wtab===k?" on":""}" data-natwtab="${k}" aria-pressed="${NAT.wtab===k}">${l}</button>`).join("")}</div>
   <div class="nat-scroll" role="region" aria-label="시군구 노인복지시설 표" tabindex="0"><table class="nat-t nat-w nat-${care?"care":"leisure"}"><thead><tr><th scope="col">시군구(2025)</th>${head}</tr></thead><tbody>
-  ${ws.map(r=>`<tr><th scope="row">${esc(r.sgg_2025)}${tag(r)}<button class="nat-add" data-natpick="${esc(natKey(r))}" aria-pressed="${NAT.picks.includes(natKey(r))}" aria-label="${esc(natName(r))} 비교에 ${NAT.picks.includes(natKey(r))?"빼기":"담기"}">${NAT.picks.includes(natKey(r))?"− 비교에서 빼기":"+ 비교에 담기"}</button></th>${row(r)}</tr>`).join("")||`<tr><td colspan="5">${natMiss}</td></tr>`}
+  ${ws.map(r=>`<tr><th scope="row">${esc(r.sgg_2025)}${tag(r)}<button class="nat-add" data-natpick="${esc(natKey(r))}" aria-pressed="${NAT.picks.includes(natKey(r))}" aria-label="${esc(natName(r))} 비교${NAT.picks.includes(natKey(r))?"에서 빼기":"에 담기"}">${NAT.picks.includes(natKey(r))?"− 비교에서 빼기":"+ 비교에 담기"}</button></th>${row(r)}</tr>`).join("")||`<tr><td colspan="5">${natMiss}</td></tr>`}
   </tbody></table></div>
   <p class="note">${care?"재가시설은 방문요양·주야간보호 등, 의료복지시설은 노인요양시설·공동생활가정입니다. 1천명당 정원 = 의료복지시설 정원 ÷ 2025-12-31 65세 이상 × 1,000.":"경로당 1곳당 65세 이상 = 2025-12-31 65세 이상 ÷ 같은 날 경로당 수."} 모두 같은 기준일(2025-12-31)이며, 위 고령인구 표(2026-11)와 기준일이 다릅니다. 시 전체·개편 전 구 값은 2026 구별 값으로 나누지 않았습니다.</p>
   <p class="note">장기요양 인정자·치매·노인맞춤돌봄의 시군구 값은 미확보입니다.</p>
@@ -63,7 +63,7 @@ function natCompareHTML(){
   <p class="note">계산: ${I.eq}. ${I.dir>0?"값이 클수록":"값이 작을수록"} 고령인구에 비해 자원이 적다는 뜻으로 위에 놓았습니다. 전국 값 ${natFmt(I.f(nat),I.u)}.</p>
   <div class="chips nat-sort" role="group" aria-label="비교 범위">${[["all","전국 229곳"],["sido","선택한 시도"]].map(([k,l])=>`<button class="chip${NAT.rscope===k?" on":""}" data-natrscope="${k}" aria-pressed="${NAT.rscope===k}">${l}</button>`).join("")}</div>
   <div class="nat-scroll" role="region" aria-label="지표 순위" tabindex="0"><table class="nat-t nat-w nat-rank"><thead><tr><th scope="col">순위</th><th scope="col">시군구(2025)</th><th scope="col">${I.l}</th><th scope="col"><span class="sr-only">비교</span></th></tr></thead><tbody>
-  ${top.map(x=>{const k=natKey(x.r),on=NAT.picks.includes(k);return `<tr><td>${rank.get(k)}</td><th scope="row">${esc(natName(x.r))}</th><td>${natFmt(x.v,I.u)}</td><td><button class="chip nat-pickbtn${on?" on":""}" data-natpick="${esc(k)}" aria-pressed="${on}" aria-label="${esc(natName(x.r))} 비교에 ${on?"빼기":"담기"}">${on?"담음":"담기"}</button></td></tr>`;}).join("")||`<tr><td colspan="4">${natMiss}</td></tr>`}
+  ${top.map(x=>{const k=natKey(x.r),on=NAT.picks.includes(k);return `<tr><td>${rank.get(k)}</td><th scope="row">${esc(natName(x.r))}</th><td>${natFmt(x.v,I.u)}</td><td><button class="chip nat-pickbtn${on?" on":""}" data-natpick="${esc(k)}" aria-pressed="${on}" aria-label="${esc(natName(x.r))} 비교${on?"에서 빼기":"에 담기"}">${on?"담음":"담기"}</button></td></tr>`;}).join("")||`<tr><td colspan="4">${natMiss}</td></tr>`}
   </tbody></table></div>
   <p class="note">${list.length}곳 중 위 10곳. 다른 지역은 아래 시설 표나 시도 선택으로 찾아 담을 수 있습니다. 여러 지표를 합친 점수는 만들지 않았습니다(가중치를 정할 근거가 아직 없음).</p>
   <h3 class="nat-h3">나란히 비교 ${picked.length}/3</h3>
