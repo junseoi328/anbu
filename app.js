@@ -174,7 +174,7 @@ function loginHTML() {
     ${landingHeader()}
     <div class="landing-top">
       <section class="landing-hero" aria-labelledby="landingTitle">
-        <h1 id="landingTitle">안부에서 끝나지 않고,<br><em>지원이 전달될 때까지.</em></h1>
+        <h1 id="landingTitle"><span>안부에서 끝나지 않고,</span> <em>지원이 전달될 때까지.</em></h1>
         <p>기존 돌봄사업을 대체하지 않습니다. 그 사이에서 빠지기 쉬운 확인 공백, 담당 인수인계, 지원 수령 확인을 끝까지 기록합니다.</p>
         <button class="landing-primary" data-tourstart><span>60초 사업 체험 시작</span><span aria-hidden="true">→</span></button>
         <div class="landing-secondary"><span>가입 없이 가상 사례로 체험합니다.</span><button data-quick="s0">관리자 화면 보기 <span aria-hidden="true">›</span></button><button data-entry="summary">사업 요약 보기 <span aria-hidden="true">›</span></button></div>
@@ -474,6 +474,7 @@ function openAlerts(js) { return js.filter(j => ACTIVE_ST(j.st) && mine(j) && !(
 /* 업무 인박스: 기본은 한 줄 요약 목록, 누르면 펼쳐서 근거·조치·단계를 본다. 본인 도움 요청은 정렬·필터와 별개로 맨 위 긴급 칸에 둔다. */
 let ibx = { q: "", st: "open", urg: "all", owner: "all", dong: "all" };
 const FLOW = ["발견", "담당 지정", "담당 인수", "확인 시도", "직접 확인", "지원 요청", "기관 연계", "지원 수령", "후속 확인", "종료"];
+const NEXT_ACT = ["담당자 지정", "담당자가 인수 확인", "전화 또는 방문 시도", "직접 만나거나 통화해 확인", "생활 수요 확인·지원 요청", "협력기관 연계", "제공·본인 수령 확인", "1주 뒤 후속 확인", "해결 여부 기록", "없음"];
 function flowStep(a, pid) {
   if (!a) return 0;
   if (!a.done) { const ev = a.events || []; return ev.some(e => e.type === "progress") ? 3 : ev.some(e => e.type === "accepted") ? 2 : a.owner ? 1 : 0; }
@@ -506,7 +507,8 @@ function alertsHTML(js) {
         <span class="ibx-sub">${gap >= 45 ? "45일+" : gap + "일"} 공백 · <span class="${x.overdue ? "ibx-late" : ""}">${when}</span> · ${esc(own.name)} · ${esc(j.p.dong)}</span>
         <span class="ibx-step" aria-label="진행 단계">${FLOW[x.step]}</span></summary>
       <div class="ibx-body"><p class="why">${esc(j.why)}</p>
-        <ol class="flow" aria-label="업무 단계">${FLOW.map((t, i) => `<li class="${i < x.step ? "done" : i === x.step ? "now" : ""}"${i === x.step ? ' aria-current="step"' : ""}>${t}</li>`).join("")}</ol>
+        <p class="ibx-now"><span>현재 <b>${FLOW[x.step]}</b> (${x.step + 1}/${FLOW.length})</span><span>다음 <b>${NEXT_ACT[x.step]}</b></span></p>
+        <details class="ibx-flow"><summary>전체 단계 보기</summary><ol class="flow" aria-label="업무 단계">${FLOW.map((t, i) => `<li class="${i < x.step ? "done" : i === x.step ? "now" : ""}"${i === x.step ? ' aria-current="step"' : ""}>${t}</li>`).join("")}</ol></details>
         ${alertMeta(a, k, j)}
         ${j.st === "bad" && !a.done ? `<fieldset class="ck"><legend>연계 체크(${Object.values(a.checks || {}).filter(Boolean).length}/3)</legend>${["주민센터 맞춤형복지팀에 연락", "가족·긴급연락처에 연락", "당일 방문 배정"].map((t, i) => `<label><input type="checkbox" id="ck-${j.p.id}-${i}" data-ck="${k}|${i}" ${a.checks?.[i] ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>` : ""}
         ${a.done ? `<p class="muted">${esc(a.done)}</p>` : `<div class="row">
@@ -521,9 +523,10 @@ function alertsHTML(js) {
     <div class="ibx-filters" role="group" aria-label="업무 필터">
       <input id="ibq" type="search" placeholder="이름·동·담당자 검색" value="${esc(ibx.q)}" autocomplete="off" aria-label="업무 검색">
       <div class="chips">${chip("st", "open", "미처리", cnt("open"))}${chip("st", "doing", "처리 중", cnt("doing"))}${chip("st", "overdue", "기한 초과", cnt("overdue"))}${chip("st", "closed", "종료", cnt("closed"))}</div>
+      <details class="ibx-more" ${f.urg !== "all" || f.owner !== "all" || f.dong !== "all" ? "open" : ""}><summary>세부 조건${f.urg !== "all" || f.owner !== "all" || f.dong !== "all" ? " (적용 중)" : ""}</summary>
       <div class="chips">${chip("urg", "all", "긴급도 전체")}${chip("urg", "urgent", "우선 확인")}${chip("urg", "normal", "재확인")}</div>
       <div class="ibx-selects"><label>담당자<select data-ibxsel="owner"><option value="all">전체</option>${owners.map(o => `<option value="${o}" ${f.owner === o ? "selected" : ""}>${esc(staff(o).name)}</option>`).join("")}</select></label>
-        <label>지역<select data-ibxsel="dong"><option value="all">전체</option>${dongs.map(o => `<option value="${esc(o)}" ${f.dong === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label></div>
+        <label>지역<select data-ibxsel="dong"><option value="all">전체</option>${dongs.map(o => `<option value="${esc(o)}" ${f.dong === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label></div></details>
     </div>
     <div class="list ibx-list">${list.map(row).join("")}<div class="empty" id="ibqEmpty" ${list.length ? "hidden" : ""}>조건에 맞는 업무가 없습니다.</div></div>`;
 }
@@ -946,6 +949,7 @@ document.addEventListener("click", e => {
   if (d.wk !== undefined) { const v = +d.wk; if (v === 0) { wk = 0; selDay = 0; } else { wk = Math.min(0, wk + v); const ws = weekStart(wk); selDay = Math.max(0, Math.round((today0() - (wk === 0 ? today0() : ws + 6 * DAY)) / DAY)); } if (vtab === 0 && selDay > 0) vtab = 2; render(); return; }
   if (d.pf) { pf = pf === d.pf && view === "people" ? "all" : d.pf; go("people"); return; }
   if (d.rp) { rp = d.rp; render(); return; }
+  if (d.jump) { document.getElementById(d.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
   if (d.ibx) { const [key, val] = d.ibx.split("|"); ibx[key] = val; render(); return; }
   if (d.accept) { const a = D.alerts[d.accept]; if (a && !a.done && !a.superseded && (a.owner || person(a.pid)?.vid) === D.me && !(a.events || []).some(e => e.type === "accepted")) { const t = Date.now(); (a.events = a.events || []).push({ t, type: "accepted", by: D.me }); a.acceptedAt = t; addLog(person(a.pid).code + " 확인 업무 인수"); save(); render(); toast("담당을 인수했어요"); } return; }
   if (d.done) { const i = d.done.lastIndexOf("|"); doneAlert(d.done.slice(0, i), d.done.slice(i + 1)); return; }

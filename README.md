@@ -103,8 +103,8 @@ firebase deploy --only hosting:anbu
 
 ## V10 — 공모전 제출용 전면 개선 (2026-12-23)
 - P0: 본인 도움 요청이 이후 이웃 신호·방문 중지에 가려지던 판정 결함 수정, 상태가 바뀌어도 같은 사건의 최초 발견·최초 조치 이력 유지, 동의 4종 분리, 저장 실패 알림, CSV 수식 주입 방지.
-- 돌봄 배분 엔진(`sim.js`): 5가지 배정 방식을 같은 합성 업무·인력·이동 조건에서 seed 10개로 비교. 확인 업무량·필요 인력 계산.
+- 돌봄 배분 엔진(`sim.js`): 6가지 배정 방식(적응형 포함)을 같은 합성 업무·인력·이동 조건에서 seed 10개로 비교. 확인 업무량·필요 인력 계산.
 - 첫 화면 문구·흐름·차별점, 어르신 화면, 인쇄용 사업 요약, 단일 디자인 토큰(배경 #F8F8F5 · 본문 #202124 · 브랜드 #9E2637).
 - 테스트: `node test/smoke.cjs .`, `node test/regression.cjs .`, `node test/e2e.cjs http://localhost:8099/`(Playwright), `node tools/verify-data.cjs`.
 - 자세한 내용: `docs/audit-v10.md`, 제안서 초안 `docs/proposal-a4.md`, 현장 검증 양식 `docs/field-validation.md`, 배포·복구 `docs/deploy.md`.
-- 로컬 저장 키 `anbu_demo_v13`(v12 데이터는 자동 이전). 서비스워커 캐시 `anbu-v13-20261223-14`.
+- 로컬 저장 키 `anbu_demo_v13`(v12 데이터는 자동 이전). 서비스워커 캐시 `anbu-v13-20261223-15`.
