@@ -45,6 +45,5 @@ function locate(lon, lat, B) {
   for (const f of B) if (lon >= f.bbox[0] && lon <= f.bbox[2] && lat >= f.bbox[1] && lat <= f.bbox[3] && inGeom(lon, lat, f.geom)) return f.code;
   return null;
 }
-function lastDay(y, m) { return `${y}-${String(m).padStart(2, "0")}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`; }
 
-module.exports = { ROOT, parseCSV, objects, num, csvCell, loadRegions, loadBoundary, locate, lastDay };
+module.exports = { ROOT, parseCSV, objects, num, csvCell, loadRegions, loadBoundary, locate };
