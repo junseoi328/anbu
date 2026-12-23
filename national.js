@@ -7,7 +7,7 @@ const NAT_INCHEON="28";
 function natParse(t){const [h,...ls]=t.trim().split(/\r?\n/);const k=h.split(",");return ls.map(l=>{const v=l.split(",");const o={};k.forEach((n,i)=>o[n]=v[i]);return o;});}
 function natLoad(){if(NAT.status==="loading"||NAT.status==="ok")return;NAT.status="loading";
  if(typeof fetch!=="function"){NAT.status="fail";return;}
- const get=f=>fetch("data/national/"+f+"?v=20261223-18").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
+ const get=f=>fetch("data/national/"+f+"?v=20261223-19").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
  Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv")]).then(([a,b,c])=>{NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.status="ok";if(view==="nation")render();})
  .catch(()=>{NAT.status="fail";if(view==="nation")render();});}
 const natN=v=>v===""||v==null?null:Number(v);

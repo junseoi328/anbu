@@ -652,7 +652,7 @@ function moreHTML() {
       <button data-act="import"><span class="ic c-gray">${icon("reset")}</span><div><b>백업에서 되살리기</b><small>받아 둔 파일로 기록 복구</small></div><span class="go">›</span></button>
     </div>` : ""}
     <div class="sec"><h2>사업 설계 순서</h2><small>같은 시나리오로 이어집니다</small></div><div class="menu menu-steps">
-      ${it("nation","report","c-gray","0. 전국 시군구 고령인구","256개 시군구 실측(2026-11) · 복지 자료는 인천만")}
+      ${it("nation","report","c-gray","0. 전국 시군구 고령인구·시설","고령인구 256곳(2026-11) · 경로당·재가시설(2025-12)")}
       ${it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설")}
       ${it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동")}
       ${it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교")}
