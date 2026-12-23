@@ -25,10 +25,17 @@ const CASE_NODES = {
     ["여전히 부족", "end", { follow: "미해결", resolved: false, unmet: "생필품 지속 부족", log: "후속 확인: 미해결 → 다음 배분 검토로 넘김" }]] },
 };
 let caseState = { node: "start", r: {}, log: [] };
+/* 금액이 덜 채워진 채 '해결'을 고르면 남은 금액을 어떻게 처리했는지가 함께 기록된다(사유 없는 해결 금지). */
+const CASE_GAP_OPTS = [
+  ["해결됨: 남은 2만 원은 다른 자원(이웃 나눔)으로 채움", "end", { follow: "해결 확인", resolved: true, gap: "다른 자원으로 채움", log: "후속 확인: 해결 — 부족분 2만 원은 다른 자원으로 채움" }],
+  ["해결됨: 본인과 요청을 6만 원으로 조정", "end", { follow: "해결 확인", resolved: true, gap: "요청 조정(본인 동의)", log: "후속 확인: 해결 — 본인 동의로 요청을 6만 원으로 조정" }],
+  ["해결됨: 본인이 추가 지원을 원치 않음", "end", { follow: "해결 확인", resolved: true, gap: "본인이 추가 지원 원치 않음", log: "후속 확인: 해결 — 본인이 추가 지원을 원치 않음(기록)" }],
+  ["여전히 부족", "end", { follow: "미해결", resolved: false, unmet: "생필품 지속 부족", log: "후속 확인: 미해결 → 다음 배분 검토로 넘김" }]];
+function caseOpts(node) { const n = CASE_NODES[node], r = caseState.r; if (!n) return []; return node === "follow" && r.req && r.given != null && r.given < r.req && r.received !== "수령 거절" ? CASE_GAP_OPTS : n.opts; }
 function caseChoose(i) {
-  const n = CASE_NODES[caseState.node]; if (!n || !n.opts[i]) return false;
-  const [label, next, eff] = n.opts[i], r = caseState.r;
-  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow", "req", "given"]) if (eff[k]) r[k] = eff[k];
+  const n = CASE_NODES[caseState.node], o = caseOpts(caseState.node); if (!n || !o[i]) return false;
+  const [label, next, eff] = o[i], r = caseState.r;
+  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow", "req", "given", "gap"]) if (eff[k]) r[k] = eff[k];
   if (eff.got) r.got = true; if (eff.resolved !== undefined) r.resolved = eff.resolved;
   if (eff.late) r.late = (r.late || 0) + eff.late; if (eff.unmet) (r.unmet = r.unmet || []).push(eff.unmet);
   caseState.log.push({ stage: n.stage, label, note: eff.log }); caseState.node = next; return true;
@@ -39,7 +46,7 @@ function caseIndicators() {
   const recv = r.received === "수령 거절" ? "거절(미지원)" : r.got ? (fill != null && fill < 1 ? "부분 수령" : "수령") : req ? "확인 전" : "해당 없음";
   return [["직접 확인", r.contact ? "완료(" + r.contact + ")" : "미완료"], ["요청 금액", req ? fmtWon(req) : "해당 없음"], ["지원 금액(현물 환산 포함)", req ? fmtWon(r.received === "수령 거절" ? 0 : given) : "해당 없음"],
     ["금액 충족률", fill == null ? "해당 없음" : r.received === "수령 거절" ? "0%" : Math.round(fill * 100) + "%"], ["미충족 금액", req ? fmtWon(r.received === "수령 거절" ? req : Math.max(0, req - given)) : "해당 없음"],
-    ["수령 확인", recv], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : r.received === "수령 거절" ? "미해결(거절)" : "확인 전"]];
+    ["수령 확인", recv], ["남은 금액 처리", req && given < req && r.received !== "수령 거절" ? (r.gap || (r.resolved === false ? "다음 배분 검토" : "후속 확인 전")) : "해당 없음"], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : r.received === "수령 거절" ? "미해결(거절)" : "확인 전"]];
 }
 function caseIndicatorsHTML(title = "평가 지표에 반영되는 방식") { return `<h3>${title}</h3><table class="scn-cmp"><tbody>${caseIndicators().map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="note">수령을 해결로 세지 않습니다. 부분 수령은 '지원 건수'에는 1건이지만 금액 충족률·해결 여부에서는 따로 보입니다.</p>`; }
 function caseResultHTML() {
@@ -47,7 +54,7 @@ function caseResultHTML() {
   if (!r.contact) open.push("직접 확인");
   if (r.need === "생필품" && !r.received) open.push("지원 제공");
   if (r.received && r.received !== "수령 거절" && !r.follow) open.push("후속 확인");
-  if (r.unmet) open.push("미충족 수요 다음 배분 검토");
+  if (r.unmet && !r.gap) open.push("미충족 수요 다음 배분 검토");
   const rows = [["발견된 생활 수요", r.need || "확인 전"], ["배정된 책임자", r.owner || "—"], ["직접 확인", r.contact || "아직 없음"], ["자원 연결", r.resource || (r.need === "생필품" ? "미연계" : "해당 없음")], ["지원 수령", r.received || "해당 없음"], ["후속 확인", r.follow || "—"]];
   if (r.consent) rows.push(["동의", r.consent]);
   if (r.late) rows.push(["목표 시간", `${r.late}시간 지연 기록(성과 분모에 포함)`]);
@@ -55,7 +62,7 @@ function caseResultHTML() {
    <table class="scn-cmp"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
    <h3>남은 업무</h3>${open.length ? `<ul>${open.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>남은 업무 없음</p>`}
    ${caseIndicatorsHTML()}
-   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${(r.unmet || []).map(u => `<li>미충족 수요: ${esc(u)} → 다음 배분 계획 검토</li>`).join("")}</ul>
+   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 ${fmtWon(r.given)} 지원 · 남은 금액 처리: ${esc(r.gap)}</li>` : (r.unmet || []).map(u => `<li>미충족 수요: ${esc(u)} → 다음 배분 계획 검토</li>`).join("")}</ul>
    <p class="note">합성 사례의 선택 결과입니다. 실제 현장 검증 전이며 실제 성과가 아닙니다.</p>
    <div class="row"><button class="btn pri" data-casereset>다른 선택으로 다시</button><button class="btn" data-go="evaluation">성과 지표 보기</button></div></div>`;
 }
@@ -65,7 +72,7 @@ function caseSimHTML() {
   return `<section class="card case-sim" aria-labelledby="caseT"><div class="lab-heading"><div><h2 id="caseT">가상 사례 A-01 끝까지 처리하기</h2><p>선택에 따라 결과가 달라집니다 · 실제 전송·지급 없음</p></div>${caseState.log.length ? `<button class="btn sm" data-casereset>처음부터</button>` : ""}</div>
    <ol class="flow" aria-label="처리 단계">${steps.map((s, i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}"${i === cur ? ' aria-current="step"' : ""}>${s}</li>`).join("")}</ol>
    ${caseState.log.length ? `<ol class="case-log">${caseState.log.map(l => `<li><b>${l.stage}</b> ${esc(l.note)}</li>`).join("")}</ol>` : ""}
-   ${n ? `<div class="case-now"><p class="case-text">${n.text}</p><div class="case-opts">${n.opts.map((o, i) => `<button class="btn ${i ? "" : "pri"} block" data-casechoose="${i}">${o[0]}</button>`).join("")}</div></div>` : caseResultHTML()}</section>`;
+   ${n ? `<div class="case-now"><p class="case-text">${n.text}</p><div class="case-opts">${caseOpts(caseState.node).map((o, i) => `<button class="btn ${i ? "" : "pri"} block" data-casechoose="${i}">${o[0]}</button>`).join("")}</div></div>` : caseResultHTML()}</section>`;
 }
 function handleCase(d) {
   if (d.casechoose !== undefined) { if (caseChoose(+d.casechoose)) render(); return true; }

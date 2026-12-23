@@ -222,12 +222,12 @@ ok("형평 보정 배분: λ=0은 인구 비례, λ=1은 균등, 정원 합계 �
 
 console.log("2차 2단계: 사업비·기관 모드·60초 체험·시험 도구·입력 차단");
 ok("사업비: 기본 1,500만 원 유지, 결원 여유 15%면 인력 부족과 대안(대가 포함) 제시", () => {
-  const { run } = boot(); const c = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT}))`));
+  const { run } = boot(); const c = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT,...PLAN_PRESETS[1].p}))`));
   assert.equal(c.total, 15000000); assert.equal(c.reserveStaff, 8); assert.ok(c.staffShort && c.staffAlt.length >= 3 && c.staffAlt.every(a => a.cost));
-  const ok0 = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT,reservePct:0}))`)); assert.equal(ok0.staffShort, false);
-  const over = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT,participants:150}))`)); assert.equal(over.over, 4900000);
-  const nAlt = over.budgetAlt[0].t.match(/(\d+)명/)[1]; assert.ok(run(`calculatePlan({...PLAN_DEFAULT,participants:${nAlt}}).total`) <= 15000000);
-  assert.equal(run(`calculatePlan({...PLAN_DEFAULT,contingencyPct:10}).total`), 16500000);
+  const ok0 = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT,...PLAN_PRESETS[1].p,reservePct:0}))`)); assert.equal(ok0.staffShort, false);
+  const over = JSON.parse(run(`JSON.stringify(planChecks({...PLAN_DEFAULT,...PLAN_PRESETS[1].p,participants:150}))`)); assert.equal(over.over, 4900000);
+  const nAlt = over.budgetAlt[0].t.match(/(\d+)명/)[1]; assert.ok(run(`calculatePlan({...PLAN_DEFAULT,...PLAN_PRESETS[1].p,participants:${nAlt}}).total`) <= 15000000);
+  assert.equal(run(`calculatePlan({...PLAN_DEFAULT,...PLAN_PRESETS[1].p,contingencyPct:10}).total`), 16500000);
 });
 ok("기관 모드: 미완료 업무 재이관은 처리 중일 때만, 2회부터 관리자 확인 표시", () => {
   const { run } = boot(); run(`handoverType="nursing"`);
@@ -239,7 +239,7 @@ ok("60초 체험: 선택에 따라 결과가 달라지고, 거절·미해결은 
   const { run } = boot(); const path = (ch) => { run(`caseState={node:"start",r:{},log:[]}`); ch.forEach(i => run(`caseChoose(${i})`)); return run(`caseResultHTML()`); };
   const good = path([0, 0, 0, 0, 0, 0]); assert.ok(good.includes("남은 업무 없음") && good.includes("본인 수령 확인"));
   const refused = path([1, 1, 1, 0, 1, 1]); assert.ok(refused.includes("수령 거절") && refused.includes("미충족 수요") && refused.includes("시간 지연"));
-  const consent = path([0, 0, 0, 1, 2, 1]); assert.ok(consent.includes("정보공유 철회") && consent.includes("다음 배분"));
+  const consent = path([0, 0, 0, 1, 2, 3]); assert.ok(consent.includes("정보공유 철회") && consent.includes("다음 배분"));
   assert.equal(run(`caseChoose(9)`), false);
 });
 ok("시험 도구(교차 설계): 무작위 배정 후 반대 방식·세트, 판정표로 누락, 대응 비교, 동의 없는 피드백 거부", () => {
@@ -267,7 +267,7 @@ console.log("3차 P0: 시나리오 완전 연동·배정 제한·동률·마이�
 ok("검단구 37명: 정원 배분·사업비·업무 배정·요약·체험이 같은 지역·정원 사용", () => {
   const { run } = boot(); run(`D.me="s0";plan={...plan,scope:"검단구",participants:37};saveScenario()`);
   const g = run(`geoHTML()`); assert.ok(g.includes("검단구 8개 동") && !g.includes("24개 동 배정"), "정원 배분은 검단구 8개 동");
-  assert.equal(run(`calculatePlan(plan).total`), 8826000); assert.equal(run(`calculatePlan(plan).rows.length`), 8);
+  assert.equal(run(`calculatePlan(plan).total`), 9267300); assert.equal(run(`calculatePlan(plan).rows.length`), 8);
   assert.ok(run(`summaryHTML()`).includes("3일 업무 " + run("engineFromPlan().n") + "건"), "요약은 현재 시나리오 엔진 결과");
   assert.ok(run(`summaryHTML()`).includes("기본 벤치마크"), "기본 벤치마크는 따로 표시");
   run(`view="tour";`); assert.ok(run(`tourHTML()`).includes("검단구 37명"));
@@ -296,7 +296,7 @@ ok("이전 버전 저장 데이터(기준일 없음, 6일 지남)와 v12 데이�
   assert.deepEqual(counts(c.run), fresh0);
 });
 ok("부분 지원: 8만 원 중 6만 원 수령은 '부분 수령·미충족 2만 원·해결 확인 전/미해결'로 따로 집계", () => {
-  const { run } = boot(); run(`caseState={node:"start",r:{},log:[]};[0,1,0,0,1,0,1].forEach(i=>caseChoose(i))`);
+  const { run } = boot(); run(`caseState={node:"start",r:{},log:[]};[0,1,0,0,1,0,3].forEach(i=>caseChoose(i))`);
   const ind = Object.fromEntries(JSON.parse(run(`JSON.stringify(caseIndicators())`)));
   assert.equal(ind["금액 충족률"], "75%"); assert.equal(ind["미충족 금액"], "20,000원"); assert.equal(ind["수령 확인"], "부분 수령"); assert.equal(ind["최종 생활 문제 해결"], "미해결");
   const e = JSON.parse(run(`JSON.stringify(evalStats(D.P.map(judge)))`)); assert.ok(e.followed >= 1 && e.resolved < e.followed, "사후 해결은 수령과 다른 지표");
@@ -394,6 +394,55 @@ ok("새 자료: 65세 이상 1인 세대(같은 날 비율·독거노인과 다�
   run(`NAT.picks=[${key("중구")}]`); assert.ok(run("nationHTML()").includes("개편 전 경계라 2026 읍면동과 1:1로 잇지 못해"), "개편 전 구는 동별 배분 안 함");
   run(`NAT.picks=[${key("서구")}]`); assert.equal(run(`natDongAlloc(NAT.wsgg.find(r=>natKey(r)===NAT.picks[0]),37).rows.length`), 24, "서구 = 서해구16+검단구8");
   assert.ok(run("natSummaryHTML()").includes("1인 세대 26,969세대"), "요약: 서구 1인 세대 합 18,271+8,698");
+});
+
+console.log("4차: 대표 사업계획·지원 상태·미충족 수요 환류");
+ok("대표안 90명·8명·예비비 5%는 운영 가능, 기존 100명·7명·0%는 인력 부족(가동률 110%)으로 비교표에 남음", () => {
+  const { run } = boot(); run(`D.me="s0";plan={...PLAN_DEFAULT}`);
+  assert.equal(run(`calculatePlan(PLAN_DEFAULT).total`), 14721000);
+  const R = JSON.parse(run(`JSON.stringify(presetRows().map(r=>({k:r.k,ok:r.ok,util:Math.round(r.util*10)/10,total:r.v.total})))`));
+  assert.deepEqual(R.find(r => r.k === "rep"), { k: "rep", ok: true, util: 86.3, total: 14721000 });
+  assert.deepEqual(R.find(r => r.k === "bench"), { k: "bench", ok: false, util: 109.5, total: 15000000 });
+  const h = run(`planHTML()`); assert.ok(h.includes("대표안과 비교안") && h.includes("인력 부족") && h.includes("확보된 인력이 아닙니다"));
+  run(`handleEvidencePlus({planpreset:"small"})`); assert.equal(run("plan.participants"), 50); assert.equal(run("calculatePlan(plan).rows.reduce((a,r)=>a+r.slots,0)"), 50, "정원 합 = 참여 인원");
+  const old = JSON.stringify({ current: run(`({...PLAN_DEFAULT,...PLAN_PRESETS[1].p})`), saved: [] });
+  const b2 = boot({ stored: { anbu_scenario_v1: old } }); assert.equal(b2.run("plan.participants"), 90, "손대지 않은 예전 기본값은 대표안으로");
+  const mine = JSON.stringify({ current: { ...JSON.parse(old).current, participants: 100, staff: 7, contingencyPct: 0, months: 9 }, saved: [] });
+  assert.equal(boot({ stored: { anbu_scenario_v1: mine } }).run("plan.months"), 9, "사용자가 바꾼 시나리오는 그대로");
+});
+ok("지원 연계: 수령 뒤에는 미지원 종결이 없고, 제공 뒤 미수령은 제공 기록을 남김", () => {
+  const { run } = boot(); run(`D.me="s0";supF="all"`);
+  const h = run(`supportHTML()`), card = id => h.split('data-supnext="' + id + '"')[1]?.split('class="card sup"')[0] || "";
+  assert.ok(!card("c3").includes("미지원 종결") && !card("c3").includes("data-supfail"), "수령 확인(c3)에는 종결 버튼 없음");
+  assert.ok(card("c0").includes("미지원 종결"));
+  run(`prompt=()=>"본인 거절"`); assert.equal(run(`D.cases.find(x=>x.id==="c3").stage`), 4);
+  run(`(()=>{const c=D.cases.find(x=>x.id==="c2");c.stage=3;c.given=Date.now();c.givenAmt=50000})()`);
+  run(`clickData({supfail:"c2"})`); const c2 = JSON.parse(run(`JSON.stringify(D.cases.find(x=>x.id==="c2"))`));
+  assert.equal(c2.stage, -1); assert.equal(c2.failAt, 3); assert.ok(c2.given && c2.givenAmt === 50000, "제공 기록 보존");
+  run(`clickData({supfail:"c3"})`); assert.equal(run(`D.cases.find(x=>x.id==="c3").stage`), 4, "수령 뒤 종결 차단");
+  assert.ok(run(`supportHTML()`).includes("수령 거절·미수령"));
+});
+ok("지원 지표: 수령률·금액 충족률·해결률을 따로, 거절은 해결로 세지 않음, 다음 배분 검토는 승인 기록만", () => {
+  const { run } = boot(); run(`D.me="s0"`);
+  const m = JSON.parse(run(`JSON.stringify(supportMetrics(D.cases))`));
+  assert.equal(m.got, 3); assert.equal(m.out, 4); assert.equal(m.reqDone, 710000); assert.equal(m.gotAmt, 410000); assert.equal(m.solveRate, 0.5);
+  const rows = JSON.parse(run(`JSON.stringify(nextNeedRows(D.cases))`)), heat = rows.find(r => r.cat === "난방·냉방");
+  assert.equal(heat.unmet, 200000, "난방: 30만 원 요청 중 10만 원 수령"); assert.equal(rows.find(r => r.cat === "이동 지원").unmet, 60000, "미지원 요청 금액");
+  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("수령을 해결로 세지 않습니다") && h.includes("자동 자격 판정은 쓰지 않으며"));
+  run(`confirm=()=>true`); run(`handleEvidencePlus({nextapprove:""})`); const nr = JSON.parse(run(`JSON.stringify(D.nextReview)`));
+  assert.equal(nr.by, "s0"); assert.equal(nr.items[0], "난방·냉방");
+  run(`D.me="s3";delete D.nextReview`); run(`handleEvidencePlus({nextapprove:""})`); assert.equal(run(`D.nextReview`), undefined, "관리자만 승인");
+});
+ok("60초 체험: 8만 원 중 6만 원 지원 뒤 '해결'은 남은 금액 처리 사유가 붙은 선택지만", () => {
+  const { run } = boot(); run(`caseState={node:"start",r:{},log:[]}`);
+  const pick = label => { const i = run(`caseOpts(caseState.node).findIndex(o=>o[0].includes(${JSON.stringify(label)}))`); assert.ok(i >= 0, label); run(`caseChoose(${i})`); };
+  pick("대체 담당"); pick("통화 연결됨"); pick("생필품 지원 요청"); pick("사업비 6만 원"); pick("본인 수령");
+  const labels = run(`caseOpts("follow").map(o=>o[0])`); assert.ok(labels.every(l => !/^해결됨$/.test(l)) && labels.filter(l => l.startsWith("해결됨:")).length === 3, "사유 없는 해결 없음");
+  pick("다른 자원");
+  const ind = Object.fromEntries(run(`caseIndicators()`)); assert.equal(ind["금액 충족률"], "75%"); assert.equal(ind["미충족 금액"], run(`fmtWon(20000)`));
+  assert.equal(ind["남은 금액 처리"], "다른 자원으로 채움"); assert.equal(ind["최종 생활 문제 해결"], "해결");
+  run(`caseState={node:"start",r:{},log:[]}`); pick("대체 담당"); pick("통화 연결됨"); pick("생필품 지원 요청"); pick("푸드뱅크"); pick("본인 수령");
+  assert.ok(run(`caseOpts("follow").map(o=>o[0])`).includes("해결됨"), "전액 지원이면 기본 선택지");
 });
 
 console.log(`PASS: regression ${n}건`);
