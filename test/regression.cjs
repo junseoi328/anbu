@@ -242,7 +242,7 @@ ok("60초 체험: 선택에 따라 결과가 달라지고, 거절·미해결은 
   const refused = path([1, 1, 1, 0, 0, 1, 1]); assert.ok(refused.includes("수령 거절") && refused.includes("다음 배분 추천에서 제외") && refused.includes("시간 지연"));
   /* 8차: 거절 시 최초 부족액 2만 원은 기록용, 최종 남은 수요는 0원 — 보고서·남은 업무·지표가 같은 값 */
   assert.ok(refused.includes("최초 부족액 20,000원") && refused.includes("최종 남은 수요 0원") && !refused.includes("미충족 수요 다음 배분 검토") && !/미충족 수요:[^<]*20,000/.test(refused), "거절: 보고서가 2만 원 부족을 다음 배분으로 넘기지 않음");
-  assert.ok(refused.includes("생활 문제 해결 여부는 확인 전"), "거절을 미해결로 확정하지 않음");
+  assert.ok(refused.includes("생활 문제 해결 여부는 확인 전") && !refused.includes("미해결(거절)") && refused.includes("확인 전(수령 거절"), "거절을 미해결로 확정하지 않음(결과표 포함)");
   /* 8차: 연락 시도 ≠ 연락 성공 */
   const nores = path([0, 1, 1, 1, 1]); assert.ok(nores.includes("직접 확인 미완료") && nores.includes("기관 관리자에게 추가 확인 요청") && !nores.includes("다음 날 통화"), "다시 응답 없음·방문 부재 → 확인 미완료");
   const optout = path([0, 1, 1, 2]); assert.ok(optout.includes("추가 연락을 원치 않음") && optout.includes("직접 확인 미완료"));

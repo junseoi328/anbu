@@ -63,7 +63,7 @@ function caseIndicators() {
   return [["직접 확인", r.contact ? "완료(" + r.contact + ")" : "미완료"], ["최초 요청 금액", fmtWon(x.req)], ["사업비 지원", r.got ? w(x.fund) : "0원"], ["협력기관 현물", r.got ? w(x.inkind) : "0원"], ["외부 자원(부족분)", x.kind === "ext" ? w(x.ext) : "0원"],
     ["사업비 부담 비율", r.got ? p(x.fund, x.req) : "0%"], ["총수요 충족률", x.met == null ? (x.state === "pending" ? "후속 확인 전" : "해당 없음") : p(x.met, x.adjReq) + (x.kind === "adjust" ? " (조정한 요청 " + fmtWon(x.adjReq) + " 기준)" : "")],
     ["실제 남은 수요", x.need == null ? (x.state === "unsolved" ? "금액 미확인 (받은 뒤에도 부족, 필요 금액 재확인)" : "미기록") : fmtWon(x.need) + (x.kind === "decline" && x.short ? " (부족분 " + fmtWon(x.short) + "은 본인이 원치 않아 추가 지원 대상 아님)" : x.state === "refused" ? " (본인이 수령을 원치 않음, 추가 지원 대상 아님 · 사유 재확인)" : x.state === "pending" ? " (후속 확인 전 잠정)" : "")],
-    ["수령 확인", recv], ["남은 금액 처리", x.short > 0 && r.received !== "수령 거절" ? (GAP_KINDS[x.kind] || (r.resolved === false ? "다음 배분 검토" : "후속 확인 전")) : "해당 없음"], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : r.received === "수령 거절" ? "미해결(거절)" : "확인 전"]];
+    ["수령 확인", recv], ["남은 금액 처리", x.short > 0 && r.received !== "수령 거절" ? (GAP_KINDS[x.kind] || (r.resolved === false ? "다음 배분 검토" : "후속 확인 전")) : "해당 없음"], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : r.received === "수령 거절" ? "확인 전(수령 거절 · 해결 여부를 정하지 않음)" : "확인 전"]];
 }
 function caseIndicatorsHTML(title = "평가 지표에 반영되는 방식") { return `<h3>${title}</h3><table class="scn-cmp"><tbody>${caseIndicators().map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="note">성과 검증·지원 연계와 같은 계산입니다. 사업비 부족액과 실제 남은 수요는 다릅니다. 수령을 해결로 세지 않습니다.</p>`; }
 function caseResultHTML() {
