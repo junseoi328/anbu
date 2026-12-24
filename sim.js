@@ -1,7 +1,7 @@
-/* 돌봄 배분 엔진 — 합성 업무 시나리오에서 배정 방식을 같은 조건으로 비교한다.
+/* 돌봄 배분 엔진 — 가상 업무 시나리오에서 배정 방식을 같은 조건으로 비교한다.
    인구통계로 개인 위험도를 만들지 않는다. 쓰는 값은 기관이 이미 아는 업무 정보(본인 요청, 마지막 직접 확인 이후 일수,
    확인 기한, 담당 지역, 참여 동의)뿐이다. 결과는 '배정' 비교이며 실제 연락 성공·건강 개선·구조를 뜻하지 않는다. */
-const SIM_ZONES = 6;               // 담당 구역 수(합성)
+const SIM_ZONES = 6;               // 담당 구역 수(가상)
 const SIM_DAYS = 3;                // 계획 기간(일)
 const SIM_STRATEGIES = [
   ["fifo", "접수순"], ["deadline", "기한 우선"], ["gap", "확인 공백 우선"],
@@ -10,7 +10,7 @@ const SIM_STRATEGIES = [
 
 function simRng(seed) { let s = (Math.floor(Math.abs(seed)) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-/* 합성 업무 생성: 같은 seed면 항상 같은 업무 */
+/* 가상 업무 생성: 같은 seed면 항상 같은 업무 */
 function simCases(n, seed, callShare = 0.5) {
   const r = simRng(seed), out = [];
   for (let i = 0; i < n; i++) {
