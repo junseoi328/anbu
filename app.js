@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261225-50", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261225-51", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -200,6 +200,9 @@ function loginHTML() {
         <p>홀로 사는 어르신의 안부 확인에서 나온 어려움이 실제 지원으로 이어졌는지, 본인이 받았는지, 문제가 풀렸는지까지 한 기록으로 남깁니다.</p>
         <div class="landing-ctas"><button class="landing-primary" data-tourstart><span>60초 사업 체험</span><span aria-hidden="true">→</span></button><button class="landing-second" data-quick="s0">현장 업무 둘러보기</button></div>
       </section>
+      <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T">통합돌봄이 연결한 23만 건,<br>몇 건이 도착했을까요?</h2>
+        <ol>${[["서비스 연결","232,083건"],["전달","?"],["본인 수령","?"],["문제 해결","?"]].map(([t,v],i)=>`<li${i?' class="blank"':""}><span>${t}</span><b>${i?'<span aria-hidden="true">?</span><span class="sr-only">이 통계로는 알 수 없음</span>':v}</b></li>`).join("")}</ol>
+        <p>이 통계로는 알 수 없습니다. <strong>안부 출석부는 뒤의 세 칸까지 기록하자는 제안입니다.</strong></p><small>통합돌봄 신규 신청자 연계 건수, 2026년 3월 27일~8월 31일. 국회예산정책처 분석(<a href="https://mobile.newsis.com/view/NISX20261104_0003855076" target="_blank" rel="noopener">뉴시스 2026.11.5</a>)</small></section>
       <section class="landing-demo landing-case" id="landingCase" aria-labelledby="landingCaseT"><div class="preview-head"><div><h2 id="landingCaseT">쌀이 떨어졌다는 말 한마디가 끝까지 가는 길</h2><p>가상 사례 · 요청 8만 원</p></div></div>
         <ol class="case-flow">${[["안부 확인","통화 중 생필품이 떨어졌다고 들음"],["지원 결정","사업비 6만 원 + 이웃 나눔 2만 원"],["본인 수령","어르신이 직접 받으셨는지 확인"],["사후 확인","일주일 뒤 문제가 풀렸는지 확인"]].map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
         <p class="case-note">거절하거나, 연락이 안 되거나, 일부만 지원되는 경우도 체험에서 고를 수 있습니다.</p></section>

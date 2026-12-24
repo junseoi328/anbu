@@ -1436,3 +1436,13 @@ html[data-theme][data-tc] .home-next .tc-row{width:100%}
 .sup-log ol{list-style:none;margin:0;padding:0 0 8px}.sup-log li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:6px 0;font-size:14px;line-height:1.5}.sup-log time{color:var(--sub);font-variant-numeric:tabular-nums}
 .pay-f{display:grid;gap:4px;margin:12px 0}.pay-f>span{font-size:14px;font-weight:650}.pay-f input,.pay-f select{min-height:48px;font-size:16px;width:100%}.pay-f small{font-size:13px;color:var(--sub)}
 .scn-cmp.dc-cats{min-width:0;width:100%;table-layout:fixed}.scn-cmp.dc-cats :is(th,td){min-width:0;width:auto;padding-inline:4px;white-space:normal}
+
+/* v51: 첫 화면의 한 장면. 연결 뒤가 비어 있다는 것을 칸으로 보여 준다 */
+.landing-gap4{background:#202126;color:#fff;border-radius:12px;padding:24px 20px;min-width:0}
+.landing-gap4 h2{margin:0;font-size:24px;line-height:1.4;font-weight:800;letter-spacing:-.03em;color:#fff;word-break:keep-all}
+.landing-gap4 ol{list-style:none;margin:20px 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.landing-gap4 li{padding:12px;border-radius:8px;background:#fff;color:#202126;min-width:0}.landing-gap4 li:first-child{grid-column:1/-1}
+.landing-gap4 li>span{display:block;font-size:14px}.landing-gap4 li b{font-size:28px;line-height:1.3;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.landing-gap4 li.blank{background:none;color:#fff;border:1.5px dashed #a9abb3}
+.landing-gap4 p{margin:0;font-size:16px;line-height:1.6;color:#fff;word-break:keep-all}.landing-gap4 small{display:block;margin-top:10px;font-size:13px;line-height:1.5;color:#c9cbd1}.landing-gap4 a{color:#fff;display:inline-block;padding:4px 0}
+@media (min-width:900px){.landing-gap4{order:3;grid-column:1/-1;padding:36px 40px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4px 48px;align-items:center}.landing-gap4 h2{font-size:32px;grid-row:1/3}.landing-gap4 ol{grid-template-columns:1.7fr 1fr 1fr 1fr;margin:0 0 12px}.landing-gap4 li:first-child{grid-column:auto}.landing-gap4 li{padding:16px}.landing-gap4 small{grid-column:2;margin-top:4px}.landing-top{gap:32px clamp(32px,5vw,76px)}}
