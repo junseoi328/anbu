@@ -176,6 +176,23 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
       for (let i = 0; i < 8; i++) { const neg = await pg.$$eval("#app b, #app strong", xs => xs.map(x => x.textContent.trim()).filter(t => /^-\d/.test(t))); assert.deepEqual(neg, [], tag + ": 홈 숫자에 음수 없음"); await pg.waitForTimeout(100); }
       await pg.close(); }
     ok("소개 화면: 인원 3·5·7명(기록 있는 브라우저 포함), 모든 펼침, 근거·검증·배정 실험에서 소개로 돌아가기, 심사 화면 연결, 홈 숫자 음수 없음"); }
+  { /* 7차-3: 역할별 체험 계정 5명 모두 PIN으로 들어가 그 이름의 업무 홈, 담당 인원 일치, 소개로 돌아오기(기록 있는 브라우저에서 소개 화면이 다시 뜨던 문제) */
+    for (const withRecords of [false, true]) {
+      const pg = await ctx.newPage(); await pg.route(/jsdelivr/, r => r.abort()); await pg.goto(BASE, { waitUntil: "load" });
+      await pg.evaluate(w => { localStorage.clear(); sessionStorage.clear(); if (w) { D.me = "s0"; save(); } }, withRecords);
+      const tag = withRecords ? "기록 있음" : "새 브라우저"; await pg.goto(BASE + "judge/", { waitUntil: "load" });
+      const cards = await pg.$$eval("main.landing .ucard", xs => xs.map(x => ({ id: x.dataset.pick, name: x.querySelector("b").textContent.trim(), sub: x.querySelector("small").textContent })));
+      assert.equal(cards.length, 5, tag + ": 계정 5명");
+      for (const c of cards) { await pg.goto(BASE + "judge/", { waitUntil: "load" }); await pg.evaluate(() => { document.querySelector("main.landing .landing-roles").open = true; });
+        await pg.click(`main.landing .ucard[data-pick="${c.id}"]`); await pg.waitForSelector("[data-key]", { timeout: 3000 });
+        for (const k of "123456") await pg.click(`[data-key="${k}"]`);
+        await pg.waitForFunction(id => D.me === id && document.querySelector(".top"), c.id, { timeout: 3000 });
+        assert.ok((await pg.textContent(".top")).includes(c.name), tag + ": " + c.name + " 업무 홈");
+        const m = c.sub.match(/(\d+)명/); if (m) { const n = await pg.evaluate(id => D.P.filter(p => p.vid === id).length, c.id); assert.equal(n, +m[1], tag + ": " + c.name + " 담당 인원");
+          await pg.evaluate(() => { view = "people"; render(); }); assert.equal(await pg.$$eval(".list [data-q]", xs => xs.filter(x => x.offsetParent).length), +m[1], tag + ": " + c.name + " 대상자 목록 " + m[1] + "명"); }
+        await pg.evaluate(() => { view = "home"; render(); }); await pg.click('[data-go="intro"]'); assert.ok(await pg.$("#landingPreview"), tag + ": " + c.name + " → 소개로 돌아옴"); }
+      await pg.close(); }
+    ok("역할별 체험 계정 5명: PIN으로 그 이름의 업무 홈, 담당 인원·대상자 목록 일치, 소개로 돌아오기(새 브라우저·기록 있는 브라우저)"); }
   { /* 7차: 사업비 화면은 심사위원에게 총액·비교·비용 구분 먼저, 나머지는 결과 숫자를 단 접기. 키보드로 열기 */
     const { pg } = await fresh(ctx); await pg.evaluate(() => { setJudge(true); view = "plan"; render(); });
     const folds = await pg.$$eval(".plan-fold", ds => ds.map(d => [d.open, d.querySelector(".pf-t").textContent, d.querySelector(".pf-v").textContent]));
