@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261224-39", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"] }, lazyState = {};
+const APP_V = "20261224-40", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -1039,7 +1039,7 @@ function judgeShellHTML() {
     <main id="view">${body}</main>
     <p class="judge-exit"><button class="link" data-quick="s0">현장 업무 화면(담당자용)으로 가기</button></p></div>`;
 }
-function login(id) { D.me = id; loginPick = null; pin = ""; view = "home"; save(); render(); scrollTo(0, 0); toast(`${staff(id).name}님, 반가워요`); }
+function login(id) { if (JUDGE) setJudge(false); D.me = id; loginPick = null; pin = ""; view = "home"; try { history.pushState(null, "", "#home"); } catch (e) {} save(); render(); scrollTo(0, 0); toast(`${staff(id).name}님, 반가워요`); }
 function bellSheet() {
   const items = D.feed.filter(f => isAdmin() || f.to === D.me).slice(-30).reverse(), seen = (D.seen || {})[D.me] || 0;
   openSheet(`<div class="row" style="justify-content:space-between"><h3>알림</h3><button class="btn sm" data-close>닫기</button></div><div class="sub">판정·입력 요청 알림입니다. 처리할 업무 수는 “확인 필요” 탭에서 따로 셉니다.</div>

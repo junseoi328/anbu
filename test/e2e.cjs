@@ -188,6 +188,7 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
         for (const k of "123456") await pg.click(`[data-key="${k}"]`);
         await pg.waitForFunction(id => D.me === id && document.querySelector(".top"), c.id, { timeout: 3000 });
         assert.ok((await pg.textContent(".top")).includes(c.name), tag + ": " + c.name + " 업무 홈");
+        assert.equal(await pg.evaluate(() => location.hash), "#home", tag + ": 주소도 #home"); assert.ok(!(await pg.evaluate(() => JUDGE)), tag + ": 심사 모드 해제");
         const m = c.sub.match(/(\d+)명/); if (m) { const n = await pg.evaluate(id => D.P.filter(p => p.vid === id).length, c.id); assert.equal(n, +m[1], tag + ": " + c.name + " 담당 인원");
           await pg.evaluate(() => { view = "people"; render(); }); assert.equal(await pg.$$eval(".list [data-q]", xs => xs.filter(x => x.offsetParent).length), +m[1], tag + ": " + c.name + " 대상자 목록 " + m[1] + "명"); }
         await pg.evaluate(() => { view = "home"; render(); }); await pg.click('[data-go="intro"]'); assert.ok(await pg.$("#landingPreview"), tag + ": " + c.name + " → 소개로 돌아옴"); }
