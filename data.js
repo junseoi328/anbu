@@ -75,13 +75,13 @@ function seedData() {
   keep.push({ id: "rn9", pid: "p15", vid: P[15].vid, t: today0() + 8 * 36e5, kind: "nbr", alarm: 1, note: P[15].nbr[0].name + ": 며칠째 안 보이세요" });
   keep.forEach(r => { r.t=Math.min(r.t,Date.now()); if(r.kind==="nbr") r.vid=null; });
   P.forEach(p=>{p.consents=defaultConsents(!!p.nbr.length);});
-  /* 지난 30일 합성 사건 이력: 기한 내 해결·기한 초과 해결·직접 확인 없이 사라진 사건을 섞어 평가 화면이 0%로만 보이지 않게 함(실측 아님) */
+  /* 지난 30일 가상 사건 이력: 기한 내 해결·기한 초과 해결·직접 확인 없이 사라진 사건을 섞어 평가 화면이 0%로만 보이지 않게 함(실측 아님) */
   const AH = {};
   [[26, 2, 1, "warn", "s1"], [22, 5, 3, "bad", "s0"], [19, 1, 1, "warn", "s2"], [15, 30, 6, "bad", "s0"], [12, 3, 2, "warn", "s1"], [9, null, null, "warn", "s3"], [7, 2, 1, "bad", "s0"], [4, 6, 2, "warn", "s2"]]
     .forEach(([dd, doneH, actH, st, owner], i) => {
       const at = ago(dd) + 10 * 36e5, due = at + (st === "bad" ? 4 : 24) * 36e5, pid = "p" + ((i * 5 + 2) % 24), id = "hist|" + i;
       const done = doneH === null ? null : at + doneH * 36e5;
-      AH[id] = { at, pid, st, owner, dueAt: due, incidentId: id, firstDetectedAt: at, firstActionAt: actH === null ? null : at + actH * 36e5, done: done ? "직접 " + (i % 2 ? "통화" : "만남") + " 기록(합성 이력)" : null, doneAt: done, resolvedAt: done, resolutionReason: done ? "직접 확인" : null,
+      AH[id] = { at, pid, st, owner, dueAt: due, incidentId: id, firstDetectedAt: at, firstActionAt: actH === null ? null : at + actH * 36e5, done: done ? "직접 " + (i % 2 ? "통화" : "만남") + " 기록(가상 이력)" : null, doneAt: done, resolvedAt: done, resolutionReason: done ? "직접 확인" : null,
         superseded: done ? null : at + 30 * 36e5, lapsedAt: done ? null : at + 30 * 36e5, checks: {}, severityHistory: [{ st, at }], events: [{ t: at, type: "detected", st }].concat(done ? [{ t: done, type: "resolved", how: "직접 확인" }] : [{ t: at + 30 * 36e5, type: "lapsed" }]), synthetic: true };
     });
   return {

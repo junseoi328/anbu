@@ -66,7 +66,7 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     ok("정보공유 동의 철회 기록, 사업 참여는 유지"); }
   // 5) 배분 엔진 다시 계산 · 업무량 계산
   { const { pg } = await fresh(ctx); await asAdmin(pg, "lab"); await pg.selectOption("#eng-n", "300"); await pg.selectOption("#eng-w", "4"); await pg.click("[data-engine]");
-    assert.ok((await pg.textContent("#engTitle")) && (await pg.textContent(".engine")).includes("합성 업무 300건")); ok("배분 엔진 조건 변경 후 재계산");
+    assert.ok((await pg.textContent("#engTitle")) && (await pg.textContent(".engine")).includes("가상 업무 300건")); ok("배분 엔진 조건 변경 후 재계산");
     await asAdmin(pg, "plan"); await pg.fill("#plan-staff", "2"); await pg.click("[data-plancalc]");
     assert.ok(await pg.isVisible(".plan-short")); ok("인력 부족 시 부족 시간을 표시"); }
   // 6) CSV 다운로드 + 수식 주입 차단
@@ -109,8 +109,8 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     if (btn) { await btn.click(); await pg.waitForSelector(".staff-pick"); assert.ok((await pg.textContent(".staff-load")).includes("가동률")); await pg.selectOption("#own-reason", "담당자 업무 과다"); await pg.click(".staff-pick:not([disabled])");
       assert.ok(await pg.evaluate(() => Object.values(D.alerts).some(a => (a.events || []).some(e => e.type === "reassigned" && e.reason === "담당자 업무 과다")))); }
     ok("대체 담당 지정 화면에서 가동률 확인 후 사유와 함께 변경"); }
-  { const { pg } = await fresh(ctx); await asAdmin(pg, "tour"); for (const i of [1, 1, 0, 0, 0, 1]) await pg.click(`[data-casechoose="${i}"]`);
-    const t = await pg.textContent(".case-end"); assert.ok(t.includes("시간 지연") && t.includes("미충족 수요")); ok("60초 체험: 담당자 부재·미응답·자원 부족·미해결 경로를 끝까지 처리하고 결과에 반영"); }
+  { const { pg } = await fresh(ctx); await asAdmin(pg, "tour"); for (const i of [1, 1, 0, 0, 0, 1]) await pg.click(`[data-casechoose="${i}"]`); /* 원래 담당·응답 없음·당일 방문·요청·현물·수령 거절 */
+    const t = await pg.textContent(".case-end"); assert.ok(t.includes("시간 지연") && t.includes("다음 배분 추천에서 제외") && t.includes("최종 남은 수요 0원")); ok("60초 체험: 담당자 부재·미응답·자원 부족·미해결 경로를 끝까지 처리하고 결과에 반영"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "trial"); await pg.fill("#tr-code", "P01"); await pg.fill("#tr-org", "ORG1"); await pg.click("[data-trialstart]");
     for (let i = 0; i < 3; i++) { await pg.click("[data-trialgo]"); await pg.check("#tr-r0"); await pg.click("[data-trialdone]"); } await pg.click("[data-trialfinish]");
     assert.equal(await pg.evaluate(() => TRIAL.filter(s => s.finished).length), 1); await pg.reload({ waitUntil: "load" }); await pg.evaluate(() => { view = "trial"; render(); }); await pg.waitForFunction(() => typeof trialHTML === "function" && document.querySelector("#app h1")?.textContent !== "불러오는 중"); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
@@ -154,14 +154,17 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     for (const withRecords of [false, true]) {
       const pg = await ctx.newPage(); await pg.route(/jsdelivr/, r => r.abort()); await pg.goto(BASE, { waitUntil: "load" });
       await pg.evaluate(w => { localStorage.clear(); sessionStorage.clear(); if (w) { D.me = "s0"; save(); } }, withRecords);
-      const open = async () => { await pg.goto(BASE + "judge/", { waitUntil: "load" }); await pg.waitForSelector("#landingPreview"); };
+      const open = async () => { await pg.goto(BASE + "judge/", { waitUntil: "load" }); await pg.waitForSelector("#landingCase"); };
       await open(); const tag = withRecords ? "기록 있음" : "새 브라우저";
       assert.equal(await pg.$$eval(".landing-head button", b => b.length), 0, tag + ": 소개 화면 위 '사업 소개' 단추 없음");
+      assert.ok((await pg.textContent("#landingCase")).includes("남은 수요"), tag + ": 첫 화면은 지원 수령 흐름 사례");
+      await pg.click('main.landing [data-entry="lab"]'); await pg.waitForSelector("#landingPreview");
       const seen = {};
       for (const n of [5, 7, 3]) { await pg.click(`[data-previewcap="${n}"]`);
         assert.equal(await pg.getAttribute(`[data-previewcap="${n}"]`, "aria-pressed"), "true", tag + ": " + n + "명 눌림");
         seen[n] = (await pg.textContent("#landingPreview")).replace(/\s+/g, " "); }
       assert.ok(seen[5] !== seen[3] && seen[7] !== seen[5], tag + ": 인원을 바꾸면 결과가 바뀜");
+      await pg.click('.back[data-go="judge"]'); await pg.waitForSelector("#landingCase");
       const det = await pg.$$("main.landing details"); assert.ok(det.length >= 4);
       for (const d of det) { await (await d.$("summary")).click(); assert.ok(await d.evaluate(x => x.open), tag + ": 펼침");
         const dup = await d.evaluate(x => { const t = x.querySelector("summary b")?.textContent.trim(); return [...x.querySelectorAll("h2,h3")].some(h => h.textContent.trim() === t); }); assert.ok(!dup, tag + ": 펼친 안에 같은 제목 반복 없음"); }
@@ -169,8 +172,8 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
         await pg.evaluate(k => { const b = document.querySelector(`main.landing [data-entry="${k}"]`); const d = b && b.closest("details"); if (d) d.open = true; }, k);
         await pg.click(`main.landing [data-entry="${k}"]`); await pg.waitForFunction(() => document.querySelector("#app h1")?.textContent !== "불러오는 중");
         assert.equal(await pg.evaluate(() => view), k); const back = await pg.$('.back[data-go="judge"]'); assert.ok(back, tag + ": " + k + "에서 소개로 돌아가는 단추"); await back.click();
-        assert.ok(await pg.$("#landingPreview"), tag + ": " + k + " → 소개로 돌아옴"); }
-      for (const k of ["plan", "evaluation", "summary"]) { await open(); await pg.click(`main.landing [data-entry="${k}"]`); assert.ok(await pg.$(".judge-shell"), tag + ": " + k + "는 심사 화면 틀"); }
+        assert.ok(await pg.$("#landingCase"), tag + ": " + k + " → 소개로 돌아옴"); }
+      for (const k of ["plan", "evaluation", "summary"]) { await open(); await pg.click(`main.landing [data-entry="${k}"]`); await pg.waitForTimeout(150); assert.ok(await pg.$(".judge-shell"), tag + ": " + k + "는 심사 화면 틀"); assert.ok(await pg.evaluate(() => JUDGE && document.querySelector(".demo-strip")?.textContent.includes("늘 같은 가상 기록")), tag + ": " + k + "는 고정 가상 기록"); }
       await open(); await pg.click("main.landing [data-tourstart]"); assert.ok(await pg.$(".judge-shell.view-tour"), tag + ": 60초 체험");
       await open(); await pg.click('main.landing [data-quick="s0"]');
       for (let i = 0; i < 8; i++) { const neg = await pg.$$eval("#app b, #app strong", xs => xs.map(x => x.textContent.trim()).filter(t => /^-\d/.test(t))); assert.deepEqual(neg, [], tag + ": 홈 숫자에 음수 없음"); await pg.waitForTimeout(100); }
@@ -191,7 +194,7 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
         assert.equal(await pg.evaluate(() => location.hash), "#home", tag + ": 주소도 #home"); assert.ok(!(await pg.evaluate(() => JUDGE)), tag + ": 심사 모드 해제");
         const m = c.sub.match(/(\d+)명/); if (m) { const n = await pg.evaluate(id => D.P.filter(p => p.vid === id).length, c.id); assert.equal(n, +m[1], tag + ": " + c.name + " 담당 인원");
           await pg.evaluate(() => { view = "people"; render(); }); assert.equal(await pg.$$eval(".list [data-q]", xs => xs.filter(x => x.offsetParent).length), +m[1], tag + ": " + c.name + " 대상자 목록 " + m[1] + "명"); }
-        await pg.evaluate(() => { view = "home"; render(); }); await pg.click('[data-go="intro"]'); assert.ok(await pg.$("#landingPreview"), tag + ": " + c.name + " → 소개로 돌아옴"); }
+        await pg.evaluate(() => { view = "home"; render(); }); await pg.click('[data-go="intro"]'); assert.ok(await pg.$("#landingCase"), tag + ": " + c.name + " → 소개로 돌아옴"); }
       await pg.close(); }
     ok("역할별 체험 계정 5명: PIN으로 그 이름의 업무 홈, 담당 인원·대상자 목록 일치, 소개로 돌아오기(새 브라우저·기록 있는 브라우저)"); }
   { /* 7차: 사업비 화면은 심사위원에게 총액·비교·비용 구분 먼저, 나머지는 결과 숫자를 단 접기. 키보드로 열기 */

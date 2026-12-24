@@ -1,24 +1,32 @@
-/* 60초 체험: 합성 사례 A-01을 선택에 따라 끝까지 처리한다. 정상 흐름만이 아니라 미응답·담당자 부재·자원 부족·수령 거절·동의 철회·미해결을 고를 수 있다.
+/* 60초 체험: 가상 사례 A-01을 선택에 따라 끝까지 처리한다. 정상 흐름만이 아니라 미응답·담당자 부재·자원 부족·수령 거절·동의 철회·미해결을 고를 수 있다.
    단계를 건너뛸 수 없고(트리 구조), 끝 화면은 실제로 고른 결과만 보여준다. 실제 전송·지급 없음. */
 const CASE_NODES = {
-  start: { stage: "발견", text: "가상 대상자 A-01이 '도움이 필요해요'를 눌렀습니다. 담당 박선영은 다른 방문 중이라 오늘 남은 시간이 없습니다(합성 가정).", opts: [
-    ["대체 담당 이정민 지정 (가동률 70%)", "call", { owner: "이정민(대체)", log: "본인 요청 발견 → 대체 담당 지정, 사유: 담당자 부재" }],
+  start: { stage: "발견", text: "가상 대상자 A-01이 '도움이 필요해요'를 눌렀습니다. 담당 박선영은 다른 방문 중이라 오늘 남은 시간이 없습니다(가상).", opts: [
+    ["대체 담당 이정민에게 맡기기 (오늘 일정 70% 참)", "call", { owner: "이정민(대체)", log: "본인 요청 발견 → 대체 담당 지정, 사유: 담당자 부재" }],
     ["원래 담당 박선영에게 그대로 두기", "call", { owner: "박선영", late: 5, log: "본인 요청 발견 → 원래 담당 유지, 5시간 뒤 확인(기한 4시간 초과)" }]] },
   call: { stage: "직접 확인", text: "담당자가 A-01에게 전화합니다. 어떤 상황으로 진행할까요?", opts: [
     ["통화 연결됨", "need", { contact: "직접 통화", log: "직접 통화로 안부 확인" }],
     ["응답 없음", "noanswer", { log: "전화 응답 없음 — 사건은 열린 채 유지" }]] },
   noanswer: { stage: "직접 확인", text: "응답이 없습니다. 이웃 신호나 문자 확인은 직접 확인을 대신하지 않습니다.", opts: [
     ["당일 방문", "need", { contact: "직접 방문", log: "당일 방문으로 직접 확인" }],
-    ["다음 날 다시 전화", "need", { contact: "다음 날 통화", late: 24, log: "다음 날 통화로 확인(목표 시간 초과로 기록)" }]] },
+    ["다음 날 다시 전화", "retry", { late: 24, log: "다음 날 다시 전화하기로 함 — 연락 시도일 뿐, 직접 확인은 아직 아님" }]] },
+  /* 연락 시도와 연락 성공은 다른 사건이다: 다시 건 전화가 연결됐는지 따로 고른다 */
+  retry: { stage: "직접 확인", text: "다음 날 다시 전화했습니다. 결과를 고르세요.", opts: [
+    ["통화 연결됨", "need", { contact: "다음 날 통화", log: "다음 날 통화 연결 — 직접 확인(목표 시간 초과로 기록)" }],
+    ["다시 응답 없음 → 집으로 방문", "visit", { log: "다시 응답 없음 — 직접 확인 미완료 유지, 방문으로 넘김" }],
+    ["본인이 더 연락받기를 원치 않는다고 문자로 알림", "end", { nocontact: "본인이 추가 연락을 원치 않음(문자)", log: "본인이 추가 연락을 원치 않음 — 직접 확인 미완료, 강요하지 않고 기관 관리자에게 공유" }]] },
+  visit: { stage: "직접 확인", text: "집으로 찾아갔습니다.", opts: [
+    ["만나서 확인함", "need", { contact: "직접 방문(이틀째)", log: "직접 방문으로 확인" }],
+    ["방문했으나 부재 → 기관에 추가 확인 요청", "end", { escalate: "방문 부재 · 기관 관리자에게 추가 확인 요청", log: "방문했으나 부재 — 직접 확인 미완료, 기관에 추가 확인 요청(이웃·관리사무소 확인은 기관 판단)" }]] },
   need: { stage: "생활 수요", text: "대화에서 생필품이 떨어졌고 난방비가 부담된다는 이야기를 들었습니다.", opts: [
     ["생필품 지원 요청 등록(8만 원)", "resource", { need: "생필품", req: 80000, log: "지원 요청: 생필품 8만 원" }],
     ["지원 필요 없음으로 기록", "follow", { need: "없음(본인 판단 존중)", log: "지원 필요 없음 — 1주 후 안부만 확인" }]] },
-  resource: { stage: "자원 연결", text: "남은 생활지원 사업비는 6만 원, 요청 물품은 8만 원입니다. 협력 푸드뱅크에는 재고가 있습니다(합성 가정).", opts: [
+  resource: { stage: "자원 연결", text: "남은 생활지원 사업비는 6만 원, 요청 물품은 8만 원입니다. 협력 푸드뱅크에는 재고가 있습니다(가상).", opts: [
     ["푸드뱅크 현물 연계", "give", { resource: "협력기관 현물(사업비 0원)", given: 80000, fund: 0, inkind: 80000, log: "협력 푸드뱅크 현물 연계(사업비 0원, 현물 8만 원)" }],
     ["사업비 6만 원 지급 + 부족분 대기", "give", { resource: "사업비 6만 원, 2만 원 부족", given: 60000, fund: 60000, inkind: 0, unmet: "생필품 2만 원 부족", log: "사업비 6만 원 지급 결정, 부족분 미충족 수요로 기록" }]] },
   give: { stage: "제공·수령", text: "물품을 전달하러 갑니다. 어떤 상황으로 진행할까요?", opts: [
     ["본인 수령 확인", "follow", { received: "본인 수령 확인", got: true, log: "본인 수령 확인 기록" }],
-    ["수령 거절(본인이 원치 않음)", "end", { received: "수령 거절", unmet: "생필품(거절 사유 확인 필요)", log: "수령 거절 — 미지원 사유 기록, 강요하지 않음" }],
+    ["수령 거절(본인이 원치 않음)", "end", { received: "수령 거절", log: "수령 거절 — 미지원 사유 기록, 강요하지 않음(다음 배분 추천에서 제외)" }],
     ["정보공유 동의 철회", "follow", { received: "담당자 직접 전달·수령", got: true, consent: "정보공유 철회: 협력기관 공유 중단, 돌봄은 계속", log: "정보공유 동의 철회 기록 → 협력기관에 추가 정보 전달 안 함, 담당자가 직접 전달" }]] },
   follow: { stage: "후속 확인", text: "1주 뒤 후속 확인 전화를 합니다.", opts: [
     ["해결됨", "end", { follow: "해결 확인", resolved: true, log: "후속 확인: 해결" }],
@@ -35,7 +43,7 @@ function caseOpts(node) { const n = CASE_NODES[node], r = caseState.r; if (!n) r
 function caseChoose(i) {
   const n = CASE_NODES[caseState.node], o = caseOpts(caseState.node); if (!n || !o[i]) return false;
   const [label, next, eff] = o[i], r = caseState.r;
-  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow", "req", "given", "gap", "gk", "ext"]) if (eff[k]) r[k] = eff[k];
+  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow", "req", "given", "gap", "gk", "ext", "nocontact", "escalate"]) if (eff[k]) r[k] = eff[k];
   for (const k of ["fund", "inkind"]) if (eff[k] !== undefined) r[k] = eff[k];
   if (eff.got) r.got = true; if (eff.resolved !== undefined) r.resolved = eff.resolved;
   if (eff.late) r.late = (r.late || 0) + eff.late; if (eff.unmet) (r.unmet = r.unmet || []).push(eff.unmet);
@@ -59,32 +67,38 @@ function caseIndicators() {
 }
 function caseIndicatorsHTML(title = "평가 지표에 반영되는 방식") { return `<h3>${title}</h3><table class="scn-cmp"><tbody>${caseIndicators().map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="note">성과 검증·지원 연계와 같은 계산입니다. 사업비 부족액과 실제 남은 수요는 다릅니다. 수령을 해결로 세지 않습니다.</p>`; }
 function caseResultHTML() {
-  const r = caseState.r, open = [];
-  if (!r.contact) open.push("직접 확인");
+  const r = caseState.r, open = [], x = caseMoney(caseAsRecord()), refused = r.received === "수령 거절";
+  /* 보고·남은 업무·지표가 같은 계산(caseMoney)의 최종 남은 수요를 쓴다. 최초 부족액(요청-지급)과 최종 남은 수요는 따로 적는다. */
+  const carry = x.state === "unsolved" || (x.need != null && x.need > 0);
+  if (!r.contact) open.push(r.nocontact ? "직접 확인(본인이 연락을 원치 않음 — 기관이 방법 판단)" : r.escalate ? "직접 확인(기관 추가 확인 요청 중)" : "직접 확인");
   if (r.need === "생필품" && !r.received) open.push("지원 제공");
-  if (r.received && r.received !== "수령 거절" && !r.follow) open.push("후속 확인");
-  if (r.unmet && !r.gap) open.push("미충족 수요 다음 배분 검토");
+  if (r.received && !refused && !r.follow) open.push("후속 확인");
+  if (refused) open.push("거절 사유 재확인(강요하지 않음) · 생활 문제 해결 여부는 확인 전");
+  if (carry) open.push("미충족 수요 다음 배분 검토");
   const rows = [["발견된 생활 수요", r.need || "확인 전"], ["배정된 책임자", r.owner || "—"], ["직접 확인", r.contact || "아직 없음"], ["자원 연결", r.resource || (r.need === "생필품" ? "미연계" : "해당 없음")], ["지원 수령", r.received || "해당 없음"], ["후속 확인", r.follow || "—"]];
   if (r.consent) rows.push(["동의", r.consent]);
   if (r.late) rows.push(["목표 시간", `${r.late}시간 지연 기록(성과 분모에 포함)`]);
-  return `<div class="case-end" role="status"><h2>A-01 처리 결과 <small>합성 시연</small></h2>
+  if (r.nocontact || r.escalate) rows.push(["연락 결과", r.nocontact || r.escalate]);
+  return `<div class="case-end" role="status"><h2>A-01 처리 결과 <small>가상 시연</small></h2>
    <table class="scn-cmp"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
    <h3>남은 업무</h3>${open.length ? `<ul>${open.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>남은 업무 없음</p>`}
    ${caseIndicatorsHTML()}
-   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 사업비·현물 ${fmtWon(r.given)}${r.ext ? ` + 외부 자원 ${fmtWon(r.ext)}` : ""} · 남은 금액 처리: ${esc(r.gap)}</li>` : (r.unmet || []).map(u => `<li>미충족 수요: ${esc(u)} → 다음 배분 계획 검토</li>`).join("")}</ul>
-   <p class="note">합성 사례의 선택 결과입니다. 실제 현장 검증 전이며 실제 성과가 아닙니다.</p>
+   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${refused ? `<li>수령 거절: 최초 부족액 ${r.req && r.given != null ? fmtWon(Math.max(0, r.req - r.given)) : "해당 없음"}(기록용) · 실제 지출 0원(전달되지 않음) · 최종 남은 수요 0원 → 본인이 원치 않아 다음 배분 추천에서 제외 · 생활 문제 해결 여부는 확인 전</li>` : r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 사업비·현물 ${fmtWon(r.given)}${r.ext ? ` + 외부 자원 ${fmtWon(r.ext)}` : ""} · 남은 금액 처리: ${esc(r.gap)} · 최종 남은 수요 ${x.need == null ? "미기록" : fmtWon(x.need)}</li>` : carry ? (r.unmet || ["생활 수요"]).map(u => `<li>미충족 수요: ${esc(u)}${x.need != null ? " · 최종 남은 수요 " + fmtWon(x.need) : " · 금액 재확인 필요"} → 다음 배분 계획 검토</li>`).join("") : ""}${!r.contact ? `<li>직접 확인 미완료${r.nocontact || r.escalate ? ": " + esc(r.nocontact || r.escalate) : ""} — 연락 시도는 확인으로 세지 않음</li>` : ""}</ul>
+   <p class="note">가상 사례의 선택 결과입니다. 실제 현장 검증 전이며 실제 성과가 아닙니다.</p>
    <h3>다음으로 볼 것</h3><div class="case-next"><button class="btn pri" data-go="plan">사업비·배분 설계</button><button class="btn" data-go="evaluation">성과 검증과 한계</button><button class="btn" data-go="summary">A4 사업 요약</button></div><button class="btn sm" data-casereset>다른 선택으로 다시</button></div>`;
 }
 function caseSimHTML() {
   const n = CASE_NODES[caseState.node], steps = ["발견", "직접 확인", "생활 수요", "자원 연결", "제공·수령", "후속 확인"];
   const cur = n ? steps.indexOf(n.stage) : steps.length;
-  return `<section class="card case-sim" aria-labelledby="caseT"><div class="lab-heading"><div><h2 id="caseT">가상 사례 A-01 끝까지 처리하기</h2><p>선택에 따라 결과가 달라집니다 · 실제 전송·지급 없음</p></div>${caseState.log.length ? `<button class="btn sm" data-casereset>처음부터</button>` : ""}</div>
+  return `<section class="card case-sim" aria-labelledby="caseT"><div class="lab-heading"><div><h2 id="caseT">어르신의 지원 요청 처리하기</h2><p>가상 사례 · 고르는 대로 결과가 바뀌고, 실제 연락·지급은 없습니다</p></div>${caseState.log.length ? `<button class="btn sm" data-casereset>처음부터</button>` : ""}</div>
+   ${caseState.ask?`<div class="case-resume" role="status"><p>이전 체험이 ${caseState.log.length}단계까지 진행돼 있습니다.</p><div class="row"><button class="btn pri sm" data-caseresume>이어서 하기</button><button class="btn sm" data-casereset>새로 시작</button></div></div>`:""}<p class="flow-now">${Math.min(cur+1,steps.length)}/${steps.length} · ${n?n.stage:"결과"}</p>
    <ol class="flow" aria-label="처리 단계">${steps.map((s, i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}"${i === cur ? ' aria-current="step"' : ""}>${s}</li>`).join("")}</ol>
    ${caseState.log.length ? `<ol class="case-log">${caseState.log.map(l => `<li><b>${l.stage}</b> ${esc(l.note)}</li>`).join("")}</ol>` : ""}
-   ${n ? `<div class="case-now"><p class="case-text">${n.text}</p><div class="case-opts">${caseOpts(caseState.node).map((o, i) => `<button class="btn ${i ? "" : "pri"} block" data-casechoose="${i}">${o[0]}</button>`).join("")}</div></div>` : caseResultHTML()}</section>`;
+   ${caseState.ask ? "" : n ? `<div class="case-now"><p class="case-text">${n.text}</p><div class="case-opts">${caseOpts(caseState.node).map((o, i) => `<button class="btn ${i ? "" : "pri"} block" data-casechoose="${i}">${o[0]}</button>`).join("")}</div></div>` : caseResultHTML()}</section>`;
 }
 function handleCase(d) {
   if (d.casechoose !== undefined) { if (caseChoose(+d.casechoose)) render(); return true; }
+  if (d.caseresume !== undefined) { delete caseState.ask; render(); return true; }
   if (d.casereset !== undefined) { caseState = { node: "start", r: {}, log: [] }; render(); return true; }
   return false;
 }

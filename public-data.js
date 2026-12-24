@@ -63,7 +63,7 @@ const PUBLIC_DATA = Object.freeze({
   ],
 });
 
-// 공개된 24개 동의 독거 인구 비중에 비례한 합성 사례 배치(최대잔여법).
+// 공개된 24개 동의 독거 인구 비중에 비례한 가상 사례 배치(최대잔여법).
 function syntheticDongAllocation(n) {
   const ds = PUBLIC_DATA.district.dongs, total = ds.reduce((s, d) => s + d.alone, 0);
   const raw = ds.map(d => ({ name: d.name, q: n * d.alone / total }));

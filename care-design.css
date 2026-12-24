@@ -1310,3 +1310,31 @@ main.landing .landing-journey{margin-top:32px;padding-bottom:28px}
 main.landing .landing-review{margin-top:16px}
 /* 참여 정원 단추: 지금 정원(예: 90)이 끼면 7개라 6칸 격자에서 하나가 다음 줄에 혼자 남던 것 */
 .geo-controls{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))!important}
+/* 8차: 첫 화면 오른쪽은 지원 수령 흐름 사례, 일정 배정 미리보기는 확인 일정 비교 화면으로 */
+.case-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0;counter-reset:cf}
+.case-flow li{counter-increment:cf;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;padding:12px 0;border-top:1px solid var(--ll)}
+.case-flow li::before{content:counter(cf);grid-row:span 2;width:24px;height:24px;border-radius:50%;background:#f3e7e9;color:var(--la);font-size:13px;font-weight:750;display:grid;place-items:center}
+.case-flow b{font-size:15px;font-weight:750}.case-flow span{font-size:13.5px;color:var(--lm);word-break:keep-all}
+.case-sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--ll)}
+.case-sum dt{font-size:12.5px;color:var(--lm)}.case-sum dd{margin:2px 0 0;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.case-note{margin:12px 0 4px;font-size:12.5px;color:var(--lm);line-height:1.6;word-break:keep-all}
+.lab-preview{margin:0 0 16px}
+/* 8차: 60초 체험은 휴대폰 첫 화면에서 바로 고를 수 있게(단계는 한 줄, 안내는 사례 아래로 접음) */
+.flow-now{display:none;margin:4px 0 0;font-size:13px;font-weight:700;color:var(--la)}
+.case-resume{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--ll);border-radius:10px;background:#fbf6f6}.case-resume p{margin:0 0 8px;font-size:14px}
+.tour-about{margin-top:14px}
+@media (max-width:480px){
+ .judge-steps{display:flex;overflow-x:auto;gap:6px;margin:8px 0 10px;scrollbar-width:none}.judge-steps button{flex:0 0 auto;min-height:44px;white-space:nowrap}
+ .view-tour .case-sim .flow{display:none}.view-tour .flow-now{display:block}
+ .view-tour .case-sim .lab-heading p{font-size:12.5px}
+ .demo-strip{font-size:12px;padding:6px 10px}
+}
+/* 8차: 휴대폰에서는 분야별 미충족 수요를 핵심 숫자만 보이고 눌러서 펼침, 넓은 화면은 상세 표 */
+.unmet-m{display:none;list-style:none;margin:0;padding:0}
+@media (max-width:480px){
+ .unmet-card>.evidence-table{display:none}.unmet-m{display:block}
+ .unmet-m li{border-top:1px solid var(--ll)}.unmet-m li:first-child{border-top:0}
+ .unmet-m summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:11px 0;cursor:pointer;min-height:44px}
+ .unmet-m summary b{font-size:15px}.unmet-m summary span{grid-column:1;font-size:12.5px;color:var(--lm)}.unmet-m summary strong{grid-column:2;grid-row:1/3;align-self:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .unmet-m dl{margin:0 0 10px;display:grid;gap:4px}.unmet-m dl div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.unmet-m dt{color:var(--lm)}.unmet-m dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+}
