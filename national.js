@@ -7,7 +7,7 @@ const NAT_INCHEON="28";
 function natParse(t){const [h,...ls]=t.trim().split(/\r?\n/);const k=h.split(",");return ls.map(l=>{const v=l.split(",");const o={};k.forEach((n,i)=>o[n]=v[i]);return o;});}
 function natLoad(){if(NAT.status!=="idle")return;NAT.status="loading";
  if(typeof fetch!=="function"){NAT.status="fail";return;}
- const get=f=>fetch("data/national/"+f+"?v=20261224-43").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
+ const get=f=>fetch("data/national/"+f+"?v=20261224-44").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
  Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv"),get("sido-trend-2016-2026.csv"),get("dong-incheon-2026-11.csv"),get("blsa-sido-2025.csv")]).then(([a,b,c,t,d,bl])=>{NAT.blsa=bl;NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.trend=t;NAT.dongInc=d;NAT.status="ok";if(view==="nation"||view==="natsum")render();})
  .catch(()=>{NAT.status="fail";if(view==="nation"||view==="natsum")render();});}
 const natN=v=>v===""||v==null?null:Number(v);
@@ -86,7 +86,7 @@ function natPlanHTML(){
   <div class="row-actions"><button class="btn" data-natpn>다시 계산</button></div>
   <p class="note" id="nat-pn-note">65세 이상 ${fmtNum(+r.age65p_20251231)}명(2025-12) 대비 ${(n/+r.age65p_20251231*100).toFixed(2)}%${p26?` · 2026-11 기준 ${fmtNum(p26.p65)}명`:" · 2026-11 값은 개편 전 구라 대응 미확보"}.</p>
   <div class="nat-total"><div><small>총 사업비(제안 가정)</small><strong>${fmtWon(v.total)}</strong></div><div><small>필요 인력(결원 여유 포함)</small><strong>${Number.isFinite(c.reserveStaff)?c.reserveStaff+"명":"—"}</strong></div></div>
-  <p class="note">1인당 ${fmtWon(v.per)} · 주당 확인 업무 ${fmtNum(Math.round(c.need))}시간 · 투입 가정 ${plan.staff}명 × ${plan.staffHoursPerWeek}시간${c.staffShort?" — 인력 여유가 부족합니다(사업비 설계실의 대안 참고)":""}. 이 지역 재가시설 종사자는 ${natN(r.jaega_staff)==null?"미확보":fmtNum(+r.jaega_staff)+"명"}(2025-12, 전체 종사자이며 이 사업 투입 가능 인원이 아님).</p>
+  <p class="note">1인당 ${fmtWon(v.per)} · 주당 확인 업무 ${fmtNum(Math.round(c.need))}시간 · 투입 가정 ${plan.staff}명 × ${plan.staffHoursPerWeek}시간${c.staffShort?", 인력 여유가 부족합니다(사업비 설계의 대안 참고)":""}. 이 지역 재가시설 종사자는 ${natN(r.jaega_staff)==null?"미확보":fmtNum(+r.jaega_staff)+"명"}(2025-12, 전체 종사자이며 이 사업 투입 가능 인원이 아님).</p>
   ${r.sido_2025==="인천"?natDongHTML(r,n):`<p class="note">시군구 단위까지만 계산합니다. 인천 밖은 읍면동 자료가 아직 없어 동별 정원 배분은 하지 않습니다(미확보).</p>`}
   ${inc?`<div class="row-actions"><button class="btn" data-go="plan">서구는 독거노인 기준으로 사업비 설계실에서</button></div>`:""}
  </section>`;

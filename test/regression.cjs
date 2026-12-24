@@ -278,7 +278,7 @@ ok("검단구 37명: 정원 배분·사업비·업무 배정·요약·체험이 
   const g = run(`geoHTML()`); assert.ok(g.includes("검단구 8개 동") && !g.includes("24개 동 배정"), "정원 배분은 검단구 8개 동");
   assert.equal(run(`calculatePlan(plan).total`), 9267300); assert.equal(run(`calculatePlan(plan).rows.length`), 8);
   assert.ok(run(`summaryHTML()`).includes("3일 업무 " + run("engineFromPlan().n") + "건"), "요약은 현재 시나리오 엔진 결과");
-  assert.ok(run(`summaryHTML()`).includes("기본 벤치마크"), "기본 벤치마크는 따로 표시");
+  assert.ok(run(`summaryHTML()`).includes("기본 비교"), "기본 벤치마크는 따로 표시");
   run(`view="tour";`); assert.ok(run(`tourHTML()`).includes("검단구 37명"));
   run(`engineAuto=true;engineHTML()`); assert.equal(run("engineOpt.n"), run("engineFromPlan().n"), "업무 배정 비교는 기본값이 현재 시나리오");
   run(`handleGeo({geomode:"blend"});handleGeo({geolambda:"50"})`); assert.equal(run("plan.mode"), "blend"); assert.equal(run("plan.lambda"), 50);
@@ -401,7 +401,7 @@ ok("심사위원 모드: #judge는 기존 업무 기록이 있어도 사업 소�
 });
 ok("첫 화면: 기존 사업 비교·통계 근거·확장 계획은 접고, 확장은 이번 제안 범위 밖으로 표시 · 업무 필터 2×2용 표시", () => {
   const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`);
-  assert.ok((h.match(/class="landing-more"/g) || []).length === 3 && h.includes("기존 사업과 무엇이 다른가") && h.includes("이번 제안 범위 밖"));
+  assert.ok((h.match(/class="landing-more"/g) || []).length === 4 && h.includes("전체 업무 흐름") && h.includes("기존 사업과 무엇이 다른가") && h.includes("이번 제안 범위 밖"));
   run(`D.me="s0";view="alerts";render()`); const a = run(`document.getElementById("app").innerHTML`); assert.ok(a.includes("ibx-st") && a.includes("ibx-who"));
 });
 
@@ -424,7 +424,7 @@ ok("60초 체험에서 고른 결과가 심사위원 성과·예산 단계 숫�
   const h1 = run(`document.getElementById("app").innerHTML`); assert.ok(h1.includes("생활 문제 해결률 2/3건"), "A-01 해결이 더해짐");
   const k = JSON.parse(run(`withJudge(()=>JSON.stringify(supportKPI(D.cases.filter(c=>c.t>=Date.now()-30*864e5))))`)); assert.equal(k.fundSum, 420000, "사업비 집행에 A-01 6만 원 포함");
   assert.ok(!run(`JSON.stringify(D.cases)`).includes("A-01"), "업무 기록에는 들어가지 않음");
-  assert.ok(h1.includes("지표에 지원 요청 1건으로 포함") && !h1.includes("위 가상 지표와 별도"), "심사위원 화면 문구가 실제 계산과 맞음");
+  assert.ok(h1.indexOf("수령 확인율 · 전체 유효 요청") > 0 && h1.indexOf("수령 확인율 · 전체 유효 요청") < h1.indexOf("지표에 지원 요청 1건으로 포함"), "60초 뒤에도 주지표가 A-01 표보다 먼저"); assert.ok(h1.includes("지표에 지원 요청 1건으로 포함") && !h1.includes("위 가상 지표와 별도"), "심사위원 화면 문구가 실제 계산과 맞음");
   run(`setJudge(false);D.me="s0";go("evaluation")`); const h2 = run(`document.getElementById("app").innerHTML`);
   assert.ok(h2.includes("업무 기록 지표에는 포함하지 않음"), "업무 화면에서는 포함하지 않는다고 표시");
 });
@@ -627,7 +627,7 @@ ok("A4 요약: 대표안 수치(90명·14,721,000원)와 인쇄 2쪽 구분", ()
 });
 ok("첫 화면·더보기: 심사위원 요약과 두 행동, 더보기 4갈래, 로그인 뒤에도 소개 화면", () => {
   const { run } = boot(); const h = run(`loginHTML()`);
-  assert.ok(h.includes("필요한 지원이 실제로 전달되고 생활 문제가 해결되는지까지") && h.includes("data-tourstart") && h.includes('data-quick="s0"') && h.includes("30초 요약"));
+  assert.ok(h.includes("복지 지원, 수령 확인, 이후 생활 변화까지 기록합니다") && h.includes("data-tourstart") && h.includes('data-quick="s0"') && h.includes("30초 요약"));
   run(`D.me="s0"`); const m = run(`moreHTML()`);
   ["<h2>자주 쓰는 기능</h2>", "<h2>가끔 쓰는 기능</h2>", "<span>사업 설계와 보고", "<span>근거·현장 검증·체험</span>", "<span>기관 관리</span>", "<span>도움말·설정</span>", 'id="moreQ"'].forEach(t => assert.ok(m.includes(t), t));
   /* 예전 메뉴 30개 가까이가 하나도 빠지지 않음 */

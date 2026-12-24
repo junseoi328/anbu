@@ -48,7 +48,7 @@ function trialHTML() {
   const f = (x, d = 1) => x == null ? "측정 전" : x.toFixed(d), A = trialStats("기존 방식"), B = trialStats("안부 출석부"), P = trialPairs(), orgs = new Set(TRIAL.map(s => s.org)).size, ppl = new Set(TRIAL.map(s => s.code)).size;
   const cur = trialCur, set = cur && TRIAL_SETS[cur.set], c = cur && cur.i < set.length ? set[cur.i] : null;
   return `<div class="title"><h1>가상 사례 시험 도구</h1><p>실무자 교차 시험 · 미리 넣어 둔 결과 없음 · 이 기기에만 저장</p></div>
-  <p class="pre-field" role="note"><b>현장 검증 전</b> · 아래 표는 이 기기에서 실제로 입력한 시험만 셉니다. 실제 개인정보나 실제 대상자 사례를 입력하지 마세요.</p>
+  <p class="pre-field" role="note"><b>현장 검증 전</b> 아래 표는 이 기기에서 실제로 입력한 시험만 셉니다. 실제 개인정보나 실제 대상자 사례를 입력하지 마세요.</p>
   ${!cur ? `<section class="card"><h2>시험 시작</h2><p class="note">같은 참가자가 두 방식을 한 번씩 합니다. 첫 시험의 방식과 사례 세트(A·B)는 무작위로 정하고, 두 번째 시험은 나머지 방식·세트로 자동 배정됩니다.</p>
     <label class="f">참가자 코드(익명, 영문·숫자 8자 이내)<input id="tr-code" maxlength="8" autocomplete="off" placeholder="예: P01"></label>
     <label class="f">기관 코드(익명, 영문·숫자 8자 이내)<input id="tr-org" maxlength="8" autocomplete="off" placeholder="예: ORG1"></label>

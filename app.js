@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261224-43", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"] }, lazyState = {};
+const APP_V = "20261224-44", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -118,24 +118,8 @@ function openSheet(html) {
 }
 
 /* ── 사진: 휴대폰 카메라나 앨범에서 고르면 작게 줄여(긴 변 480px) 이 브라우저에만 저장 ── */
-/* 얼굴 그림: 실제 사람 사진·AI 이미지 대신, 대상자마다 다르게 그려지는 단순한 일러스트 (사진을 등록하면 사진이 우선) */
-function faceSVG(p) {
-  let h = 0; for (const c of p.id + p.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const r = k => (h >>> k) % 997, male = D.P.indexOf(p) >= 18 || p.sex === "m";
-  const skin = ["#f3d2b6", "#e8bf9c", "#d9a982"][r(1) % 3], hair = ["#d9d9de", "#bfbfc6", "#9a9aa3", "#f0f0f3"][r(3) % 4];
-  const bg = ["#fde7df", "#e4f0fb", "#f1e9e6", "#f3e8fb", "#fdf3dc"][r(5) % 5], cloth = ["#7c8db5", "#b5837c", "#aa8275", "#a48bb8", "#c9a35c"][r(7) % 5];
-  const glasses = r(9) % 3 === 0, smile = r(11) % 2;
-  const hairF = `<circle cx="20" cy="22" r="7" fill="${hair}"/><circle cx="28" cy="16" r="8" fill="${hair}"/><circle cx="38" cy="16" r="8" fill="${hair}"/><circle cx="45" cy="22" r="7" fill="${hair}"/><circle cx="32" cy="14" r="7" fill="${hair}"/>`;
-  const hairM = r(13) % 2 ? `<path d="M19 27c0-9 6-14 13-14s13 5 13 14c-3-4-8-6-13-6s-10 2-13 6Z" fill="${hair}"/>` : `<path d="M20 25c2-3 4-4 6-4M44 25c-2-3-4-4-6-4" stroke="${hair}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${bg}"/><path d="M12 64c2-11 10-16 20-16s18 5 20 16Z" fill="${cloth}"/><rect x="27" y="40" width="10" height="9" rx="3" fill="${skin}"/>
-    <ellipse cx="32" cy="30" rx="13" ry="14.5" fill="${skin}"/>${male ? hairM : hairF}
-    <circle cx="27" cy="31" r="1.6" fill="#3b2f2a"/><circle cx="37" cy="31" r="1.6" fill="#3b2f2a"/>
-    <path d="M24.5 27.5h4M35.5 27.5h4" stroke="${hair === "#f0f0f3" ? "#bdbdc4" : hair}" stroke-width="1.4" stroke-linecap="round"/>
-    ${smile ? `<path d="M28 37.5q4 3 8 0" stroke="#a0584a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` : `<path d="M28.5 38h7" stroke="#a0584a" stroke-width="1.6" stroke-linecap="round"/>`}
-    <path d="M24 35.5c1.5 1.2 3 1.6 4 1.4M40 35.5c-1.5 1.2-3 1.6-4 1.4" stroke="#c99a80" stroke-width="1" fill="none" opacity=".6"/>
-    ${glasses ? `<g fill="none" stroke="#5b5250" stroke-width="1.3"><circle cx="27" cy="31" r="4"/><circle cx="37" cy="31" r="4"/><path d="M31 31h2"/></g>` : ""}</svg>`;
-}
-function avatar(p, cls = "") { const st = judge(p).st; return `<span class="av ${cls} ${st}">${p.photo ? `<img src="${p.photo}" alt="${esc(p.name)} 사진">` : faceSVG(p)}</span>`; }
+/* 대상자 표시: 그림 얼굴 대신 이름 첫 글자(실제 사진은 공개 체험판에서 받지 않음) */
+function avatar(p, cls = "") { const st = judge(p).st; return `<span class="av ${cls} ${st}">${p.photo ? `<img src="${p.photo}" alt="${esc(p.name)} 사진">` : `<span class="av-i" aria-hidden="true">${esc(String(p.name || "").trim().charAt(0) || "·")}</span>`}</span>`; }
 function pickPhoto(){toast("공개 체험판에서는 실제 사진 업로드를 받지 않습니다");}
 function trySave() { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast("저장 공간이 가득 찼어요. 오래된 사진을 지워 주세요"); return false; } }
 function viewPhoto(src, cap) { openSheet(`<h3>${esc(cap)}</h3><div class="sub">탭하거나 아래로 내려 닫기</div><img class="big" src="${src}" alt="${esc(cap)}"><button class="btn block" data-close style="margin-top:12px">닫기</button>`); }
@@ -213,7 +197,7 @@ function loginHTML() {
     <div class="landing-top">
       <section class="landing-hero" aria-labelledby="landingTitle">
         <h1 id="landingTitle"><span>필요한 도움,</span> <em>받으셨는지까지.</em></h1>
-        <p>안부를 확인하는 데서 끝나지 않고, 필요한 지원이 실제로 전달되고 생활 문제가 해결되는지까지 확인합니다. 기존 노인맞춤돌봄·응급안전안심서비스를 대신하지 않고 그 사이를 잇습니다.</p>
+        <p>홀로 사는 어르신의 안부 확인부터 복지 지원, 수령 확인, 이후 생활 변화까지 기록합니다. 기존 노인맞춤돌봄·응급안전안심서비스를 대신하지 않고 그 사이를 잇습니다.</p>
         <div class="landing-ctas"><button class="landing-primary" data-tourstart><span>60초 사업 체험</span><span aria-hidden="true">→</span></button><button class="landing-second" data-quick="s0">현장 업무 둘러보기</button></div>
         <p class="landing-note">가입 없이 가상 사례로 체험합니다. 실제 개인정보는 받지 않습니다.</p>
         ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="30초 요약"><div><dt>문제</dt><dd>확인 공백·담당 인계·지원 수령이 기록 사이에서 끊깁니다</dd></div><div><dt>해결</dt><dd>발견→배정→지원→수령→해결 확인→다음 배분을 한 흐름으로 기록</dd></div><div><dt>배분금 사용처</dt><dd>직접 생활지원 ${pctEvidence(v.direct,v.total)} · 연락·조정·교육·평가·예비비</dd></div><div><dt>대표안</dt><dd>${PLAN_DEFAULT.participants}명 · ${PLAN_DEFAULT.months}개월 · ${fmtWon(v.total)}</dd></div></dl>`;})()}
@@ -225,8 +209,8 @@ function loginHTML() {
         <p class="case-note">거절·연락 안 됨·일부 지원처럼 끝이 다른 경우도 60초 체험에서 고를 수 있습니다.</p>
         <button class="preview-link" data-tourstart>이 사례로 60초 체험 <span aria-hidden="true">→</span></button></section>
     </div>
-    <section class="landing-journey" aria-labelledby="landingFlowTitle"><div class="landing-section-intro"><h2 id="landingFlowTitle">안부 발견에서 지원 수령까지</h2><p>한 사람의 돌봄 공백이 다음 배분 결정으로 이어지는 흐름입니다.</p></div>
-      <ol class="flow-steps">${[["돌봄 공백 발견","방문·통화 기록, 본인 도움 요청, 이웃 참고 신호를 따로 기록"],["확인 업무 배정","확인 기한, 담당·대체 담당, 인력과 이동시간을 반영"],["복지 자원 연결","확인된 생활 수요와 남은 사업비를 함께 검토"],["지원 전달 검증","제공, 본인 수령, 미지원 사유, 사후 확인을 각각 기록"],["다음 배분 결정","미충족 수요와 지역별 공백을 집계해 보고"]].map(([t,dd],i)=>`<li><span class="flow-n">${i+1}</span><div><b>${t}</b><p>${dd}</p></div></li>`).join("")}</ol></section>
+    <details class="landing-more"><summary><span><b>전체 업무 흐름</b><small>담당 배정·다음 배분 결정까지 5단계</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary><section class="landing-journey" aria-label="전체 업무 흐름">
+      <ol class="flow-steps">${[["돌봄 공백 발견","방문·통화 기록, 본인 도움 요청, 이웃 참고 신호를 따로 기록"],["확인 업무 배정","확인 기한, 담당·대체 담당, 인력과 이동시간을 반영"],["복지 자원 연결","확인된 생활 수요와 남은 사업비를 함께 검토"],["지원 전달 검증","제공, 본인 수령, 미지원 사유, 사후 확인을 각각 기록"],["다음 배분 결정","미충족 수요와 지역별 공백을 집계해 보고"]].map(([t,dd],i)=>`<li><span class="flow-n">${i+1}</span><div><b>${t}</b><p>${dd}</p></div></li>`).join("")}</ol></section></details>
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">사업 설계와 검증</h2><p>예산, 효과 검증, 현장 적용 절차까지 확인하세요.</p></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄·응급안전안심·통합돌봄과의 관계</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-gap" aria-label="기존 사업과 무엇이 다른가">
@@ -292,16 +276,16 @@ function homeHTML(js) {
   const open = openAlerts(js).length;
   const recent = D.feed.filter(f => isAdmin() || f.to === D.me).slice(-3).reverse();
   const d = new Date(), hr = d.getHours();
-  const hi = hr < 11 ? "좋은 아침이에요" : hr < 17 ? "좋은 오후예요" : "오늘도 수고 많으셨어요";
   const C = 2 * Math.PI * 28;
   const attention = my.filter(j=>["bad","warn","hold"].includes(j.st)).slice(0,3);
   return `<div class="home-grid"><div class="home-main"><div class="tc">
       <div class="d"><b>오늘의 돌봄</b><span class="row" style="gap:8px">${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</span></div>
-      <h1>오늘의 안부를 확인하세요.</h1><p class="home-greeting">${esc(me.name)}님, ${hi}.</p>
+      <h1>지금 처리할 업무</h1>
       <div class="rows">
         <button class="tc-row" data-go="visit"><span class="ico">${icon("visit")}</span><span class="tx"><small>오늘 확인할 어르신 ${due.length}명</small><b>${due.slice(0, 3).map(j => j.p.name).join(" · ") || "오늘 예정된 확인 없음"}${due.length > 3 ? ` 외 ${due.length - 3}명` : ""}</b></span><span>›</span></button>
         <button class="tc-row" data-go="alerts"><span class="ico">${icon("alert")}</span><span class="tx"><small>처리할 확인 필요 신호</small><b>${open ? `${open}건 대기 중` : "없어요"}</b></span>${open ? `<span class="dd">확인</span>` : ""}</button>
         ${(() => { const o = (D.cases || []).filter(c => c.stage >= 0 && c.stage < 5 && (isAdmin() || person(c.pid).vid === D.me)).length; return `<button class="tc-row" data-go="support"><span class="ico">${icon("check")}</span><span class="tx"><small>복지 지원 연계</small><b>${o ? `${o}건 진행 중` : "진행 중인 요청 없음"}</b></span>${o ? `<span class="dd">보기</span>` : ""}</button>`; })()}
+        ${(() => { const mine = c => isAdmin() || person(c.pid).vid === D.me, r = (D.cases || []).filter(c => c.stage === 3 && mine(c)).length; return `<button class="tc-row" data-go="support"><span class="ico">${icon("check")}</span><span class="tx"><small>본인 수령 확인 대기</small><b>${r ? `${r}건 · 받으셨는지 확인` : "없어요"}</b></span>${r ? `<span class="dd">확인</span>` : ""}</button><button class="tc-row" data-go="handover"><span class="ico">${icon("log")}</span><span class="tx"><small>업무 인계</small><b>다음 담당자에게 미완료 업무 넘기기</b></span><span class="dd">열기</span></button>`; })()}
       </div>
     </div>
     <div class="qa" style="margin-top:12px">
@@ -1044,7 +1028,7 @@ function judgeShellHTML() {
     <main id="view">${body}</main>
     <p class="judge-exit"><button class="link" data-quick="s0">현장 업무 화면(담당자용)으로 가기</button></p></div>`;
 }
-function login(id) { if (JUDGE) setJudge(false); D.me = id; loginPick = null; pin = ""; view = "home"; try { history.pushState(null, "", "#home"); } catch (e) {} save(); render(); scrollTo(0, 0); toast(`${staff(id).name}님, 반가워요`); }
+function login(id) { if (JUDGE) setJudge(false); D.me = id; loginPick = null; pin = ""; view = "home"; try { history.pushState(null, "", "#home"); } catch (e) {} save(); render(); scrollTo(0, 0);  }
 function bellSheet() {
   const items = D.feed.filter(f => isAdmin() || f.to === D.me).slice(-30).reverse(), seen = (D.seen || {})[D.me] || 0;
   openSheet(`<div class="row" style="justify-content:space-between"><h3>알림</h3><button class="btn sm" data-close>닫기</button></div><div class="sub">판정·입력 요청 알림입니다. 처리할 업무 수는 “확인 필요” 탭에서 따로 셉니다.</div>
