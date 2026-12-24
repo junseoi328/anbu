@@ -357,6 +357,39 @@ ok("예전 브라우저 기록(금액·자금원 없음)은 임의 값으로 채
   const k = JSON.parse(b.run(`JSON.stringify(supportKPI(D.cases))`)); assert.equal(k.amtN, 0); assert.equal(k.fundShare, null); assert.equal(k.totalMet, null);
 });
 
+console.log("5차 P1: 사업비 구분·다음 차수 예산·심사위원 모드");
+ok("사업비 구분: 신규 배분금·기관 제공 시간·견적 미확보를 나누고, 실제 총사업비는 만들지 않음, 한도는 자체 설정", () => {
+  const { run } = boot(); run(`D.me="s0"`); const h = run(`planHTML()`);
+  assert.ok(h.includes("비용 구분") && h.includes("신규 배분금(이 산출표)") && h.includes("견적 미확보") && h.includes("산출 불가"));
+  assert.ok(h.includes("공모전의 공식 배분사업비 상한이 아닙니다") && h.includes("계산상 운영 가능") && !/>운영 가능</.test(h));
+  assert.ok(h.includes("약 2,340회") && h.includes("1회 약 692원"), "교통비 근거(90명·주 1회 방문·26주)");
+});
+ok("다음 차수 예산안: 같은 총액을 분야별 (사업비 집행 + 남은 수요) 비중으로, 현물·외부 자원은 현금에 더하지 않음, 수정·승인 이력", () => {
+  const { run } = boot(); run(`D.me="s0";plan={...PLAN_DEFAULT}`); const b = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
+  assert.ok(b.ok); assert.equal(b.budget, 7200000); assert.equal(b.alloc.reduce((a, x) => a + x.next, 0), 7200000);
+  assert.equal(b.spent, 360000, "사업비 집행만(현물 5만·외부 4만 제외)");
+  run(`prompt=()=> "1000000";handleEvidencePlus({bpedit:"난방·냉방"})`); const b2 = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
+  assert.equal(b2.alloc.find(x => x.cat === "난방·냉방").next, 1000000); assert.equal(run(`D.budgetEdits.length`), 1);
+  run(`handleEvidencePlus({bpapprove:""})`); assert.equal(run(`D.budgetHist.length`), 1); assert.ok(run(`unmetNeedsHTML(D.cases)`).includes("변경안 승인"));
+  const { run: r2 } = boot(); r2(`D.me="s0";D.cases.forEach(c=>{c.reqAmt=0;delete c.fundAmt})`); assert.equal(JSON.parse(r2(`JSON.stringify(nextBudgetPlan(D.cases))`)).ok, false);
+  assert.ok(r2(`unmetNeedsHTML(D.cases)`).includes("변경안을 만들지 않습니다"));
+});
+ok("심사위원 모드: #judge는 기존 업무 기록이 있어도 사업 소개를 열고, 60초 체험은 알림·하단 메뉴 없이 4단계만", () => {
+  const { run } = boot(); run(`D.me="s3";view="judge";render()`); let h = run(`document.getElementById("app").innerHTML`);
+  assert.ok(h.includes("landingTitle") && h.includes("data-tourstart"), "기록이 있어도 소개 화면");
+  run(`clickData({tourstart:""})`); h = run(`document.getElementById("app").innerHTML`);
+  assert.equal(run(`view`), "tour"); assert.ok(h.includes("judge-steps") && h.includes("60초 사업 체험")); assert.ok(!h.includes('class="tabs"') && !h.includes('data-act="bell"'), "담당자 메뉴 없음");
+  for (const v of ["plan", "evaluation", "summary"]) { run(`go("${v}")`); h = run(`document.getElementById("app").innerHTML`); assert.ok(h.includes("judge-steps") && !h.includes('class="tabs"'), v); }
+  run(`go("home")`); assert.equal(run(`JUDGE`), false); assert.ok(run(`document.getElementById("app").innerHTML`).includes('class="tabs"'), "업무 화면으로 나가면 일반 화면");
+  run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`); const end = run(`caseResultHTML()`);
+  assert.ok(end.includes('data-go="plan"') && end.includes('data-go="evaluation"') && end.includes('data-go="summary"'));
+});
+ok("첫 화면: 기존 사업 비교·통계 근거·확장 계획은 접고, 확장은 이번 제안 범위 밖으로 표시 · 업무 필터 2×2용 표시", () => {
+  const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`);
+  assert.ok((h.match(/class="landing-more"/g) || []).length === 3 && h.includes("기존 사업과 무엇이 다른가") && h.includes("이번 제안 범위 밖"));
+  run(`D.me="s0";view="alerts";render()`); const a = run(`document.getElementById("app").innerHTML`); assert.ok(a.includes("ibx-st") && a.includes("ibx-who"));
+});
+
 console.log("3차 P1: 적응형 배정");
 ok("적응형: 여유면 인력·이동 반영과 같고, 부족하면 본인 요청을 지키면서 다른 우선순위 방식보다 전체 배정률이 높음(합성)", () => {
   const { run } = boot(); const sw = o => JSON.parse(run(`JSON.stringify(sweepStrategies(${JSON.stringify(o)},[1,2,3,4,5,6,7,8,9,10]).map(r=>({k:r.key,on:r.onTime.mean,self:r.selfHelpOnTime.mean})))`));

@@ -36,6 +36,10 @@ I.cal = "M5 6h14v14H5zM5 10h14M9 3v4M15 3v4";
 const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 
 let view = (location.hash || "#home").slice(1);
+/* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
+const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
+let JUDGE = view === "judge" || (() => { try { return sessionStorage.getItem("anbu_judge") === "1" && JUDGE_VIEWS.includes(view); } catch (e) { return false; } })();
+function setJudge(on) { JUDGE = on; try { on ? sessionStorage.setItem("anbu_judge", "1") : sessionStorage.removeItem("anbu_judge"); } catch (e) {} }
 let selDay = 0;            // 방문 탭: 오늘에서 며칠 전
 let pq = "", pf = "all";   // 대상자 검색어·필터
 let rp = "30";             // 보고서 기간
@@ -44,7 +48,7 @@ let rp = "30";             // 보고서 기간
 /* 화면 및 운영 기능 */
 const qActive = s => s.role === "admin" || !!(s.q && s.q[QNOW] !== undefined);
 function mine(j) { return canAccessPerson(j.p); }
-function go(v) { const m = MODAL_HIST; document.querySelector("#layer .sheetbg")?.remove(); MODAL_HIST = 0; const same = v === view; view = v; try { history[m || same ? "replaceState" : "pushState"](null, "", "#" + v); } catch (e) {} render(); scrollTo(0, 0); }
+function go(v) { if (JUDGE && v !== "judge" && !JUDGE_VIEWS.includes(v)) setJudge(false); const m = MODAL_HIST; document.querySelector("#layer .sheetbg")?.remove(); MODAL_HIST = 0; const same = v === view; view = v; try { history[m || same ? "replaceState" : "pushState"](null, "", "#" + v); } catch (e) {} render(); scrollTo(0, 0); }
 addEventListener("popstate", () => { if (BACKING) { BACKING--; return; } if (MODAL_HIST) { MODAL_HIST = 0; closeSheet(true); } });
 let tt;
 function toast(msg, undo) {
@@ -184,16 +188,22 @@ function loginHTML() {
       </section>
       <section class="landing-demo" id="landingPreview" aria-label="돌봄 일정 배정 미리보기">${landingPreviewHTML()}</section>
     </div>
+    <section class="landing-journey" aria-labelledby="landingFlowTitle"><div class="landing-section-intro"><h2 id="landingFlowTitle">안부 발견에서 지원 수령까지</h2><p>한 사람의 돌봄 공백이 다음 배분 결정으로 이어지는 흐름입니다.</p></div>
+      <ol class="flow-steps">${[["돌봄 공백 발견","방문·통화 기록, 본인 도움 요청, 이웃 참고 신호를 따로 기록"],["확인 업무 배정","확인 기한, 담당·대체 담당, 인력과 이동시간을 반영"],["복지 자원 연결","확인된 생활 수요와 남은 사업비를 함께 검토"],["지원 전달 검증","제공, 본인 수령, 미지원 사유, 사후 확인을 각각 기록"],["다음 배분 결정","미충족 수요와 지역별 공백을 집계해 보고"]].map(([t,dd],i)=>`<li><span class="flow-n">${i+1}</span><div><b>${t}</b><p>${dd}</p></div></li>`).join("")}</ol></section>
+    <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">사업 설계와 검증</h2><p>예산, 효과 검증, 현장 적용 절차까지 확인하세요.</p></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
+    <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄·응급안전안심·통합돌봄과의 관계</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
+    <section class="landing-gap" aria-labelledby="landingGapTitle"><div class="landing-section-intro"><h2 id="landingGapTitle">기존 사업과 무엇이 다른가</h2><p>노인맞춤돌봄·응급안전안심·통합돌봄을 대신하지 않고 그 사이를 잇습니다.</p></div>
+      <dl class="gap-list"><div><dt>기존 사업에서 자주 끊기는 곳</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않음</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>기부금 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
+    </details>
+    <details class="landing-more"><summary><span><b>공식 통계 근거</b><small>지역 독거노인·생활상 어려움</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-context" aria-labelledby="landingFactsTitle">
       <div class="landing-section-intro"><h2 id="landingFactsTitle">돌봄이 필요한 현실</h2><p>실제 공개 통계로 지역의 사업 수요를 검토합니다.</p></div>
       <div class="landing-facts"><div class="land-stats"><div><strong>24,523<span>명</span></strong><small>2025년 인천 당시 서구 독거노인</small></div><div><strong>73.9<span>%</span></strong><small>2023년 독거노인 생활상 어려움 응답</small></div></div><p class="landing-source">공식 공개 집계 · 개인 위험도 판정에 사용하지 않습니다.</p><button class="plain-action" data-entry="geo">24개 동 실제 배분 비교 <span aria-hidden="true">→</span></button></div>
     </section>
-    <section class="landing-journey" aria-labelledby="landingFlowTitle"><div class="landing-section-intro"><h2 id="landingFlowTitle">안부 발견에서 지원 수령까지</h2><p>한 사람의 돌봄 공백이 다음 배분 결정으로 이어지는 흐름입니다.</p></div>
-      <ol class="flow-steps">${[["돌봄 공백 발견","방문·통화 기록, 본인 도움 요청, 이웃 참고 신호를 따로 기록"],["확인 업무 배정","확인 기한, 담당·대체 담당, 인력과 이동시간을 반영"],["복지 자원 연결","확인된 생활 수요와 남은 사업비를 함께 검토"],["지원 전달 검증","제공, 본인 수령, 미지원 사유, 사후 확인을 각각 기록"],["다음 배분 결정","미충족 수요와 지역별 공백을 집계해 보고"]].map(([t,dd],i)=>`<li><span class="flow-n">${i+1}</span><div><b>${t}</b><p>${dd}</p></div></li>`).join("")}</ol></section>
-    <section class="landing-gap" aria-labelledby="landingGapTitle"><div class="landing-section-intro"><h2 id="landingGapTitle">기존 사업과 무엇이 다른가</h2><p>노인맞춤돌봄·응급안전안심·통합돌봄을 대신하지 않고 그 사이를 잇습니다.</p></div>
-      <dl class="gap-list"><div><dt>기존 사업에서 자주 끊기는 곳</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않음</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>기부금 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
-    <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">사업 설계와 검증</h2><p>예산, 효과 검증, 현장 적용 절차까지 확인하세요.</p></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
-    <section class="landing-institution"><div><h2>근무자가 바뀌어도 이어지는 돌봄</h2><p>재가노인복지에서 시작해 요양시설과 아동양육시설의 비의료 인수인계로 확장하는 가상 체험입니다.</p></div><button class="plain-action" data-entry="handover">기관 인수인계 체험 <span aria-hidden="true">→</span></button></section>
+    </details>
+    <details class="landing-more"><summary><span><b>향후 확장 계획</b><small>이번 제안 범위 밖 · 재가노인복지에 집중</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
+    <section class="landing-institution"><div><h2>근무자가 바뀌어도 이어지는 돌봄</h2><p>이번 제안은 재가 독거노인 지원에 집중합니다. 요양시설·아동양육시설의 비의료 인수인계는 이후 확장 가능성을 보여 주는 가상 체험입니다.</p></div><button class="plain-action" data-entry="handover">기관 인수인계 체험 <span aria-hidden="true">→</span></button></section>
+    </details>
     <details class="landing-roles"><summary><span>${icon("user")} <b>역할별 체험 계정</b></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
       <div class="landing-role-body"><label class="g-search">${icon("search")}<input id="loginQ" type="search" placeholder="이름 검색" value="${esc(loginQ)}" autocomplete="off" aria-label="이름 검색"></label>
       <div class="ugrid">${list.map(s => { const r=ROLE[s.role]; return `<button class="ucard" data-pick="${s.id}" data-q="${esc(s.name)}"><b>${esc(s.name)}</b><small>${r[0]}${s.role === "admin" ? "" : ` · ${D.P.filter(p=>p.vid===s.id).length}명`}</small></button>`; }).join("")}</div>
@@ -508,7 +518,7 @@ function alertsHTML(js) {
     const when = a.done ? `처리 ${md(a.doneAt)}` : x.overdue ? `기한 ${elapsed(now - a.dueAt)} 지남` : a.dueAt ? `기한까지 ${elapsed(a.dueAt - now)}` : "기한 없음";
     return `<details class="ibx-row st-${j.st}${a.done ? " is-done" : ""}" data-q="${esc(j.p.name + " " + j.p.dong + " " + own.name + " " + j.p.code)}">
       <summary><span class="ibx-main"><b>${esc(j.p.name)}</b><span class="pill ${j.st}">${j.selfHelp ? "본인 요청" : LABEL[j.st]}</span></span>
-        <span class="ibx-sub">${gap >= 45 ? "45일+" : gap + "일"} 공백 · <span class="${x.overdue ? "ibx-late" : ""}">${when}</span> · ${esc(own.name)} · ${esc(j.p.dong)}</span>
+        <span class="ibx-sub"><span class="ibx-when">${gap >= 45 ? "45일+" : gap + "일"} 공백 · <span class="${x.overdue ? "ibx-late" : ""}">${when}</span></span><span class="ibx-who">담당 ${esc(own.name)} · ${esc(j.p.dong)}</span></span>
         <span class="ibx-step" aria-label="진행 단계">${FLOW[x.step]}</span></summary>
       <div class="ibx-body"><p class="why">${esc(j.why)}</p>
         <p class="ibx-now"><span>현재 <b>${FLOW[x.step]}</b> (${x.step + 1}/${FLOW.length})</span><span>다음 <b>${NEXT_ACT[x.step]}</b></span></p>
@@ -526,7 +536,7 @@ function alertsHTML(js) {
     ${sos.length ? `<section class="ibx-sos" aria-labelledby="sosT"><h2 id="sosT">본인 도움 요청 ${sos.length}건</h2><p class="note">일반 배정·필터와 분리해 항상 먼저 보입니다. 직접 확인 전에는 닫히지 않습니다.</p>${sos.map(row).join("")}</section>` : ""}
     <div class="ibx-filters" role="group" aria-label="업무 필터">
       <input id="ibq" type="search" placeholder="이름·동·담당자 검색" value="${esc(ibx.q)}" autocomplete="off" aria-label="업무 검색">
-      <div class="chips">${chip("st", "open", "미처리", cnt("open"))}${chip("st", "doing", "처리 중", cnt("doing"))}${chip("st", "overdue", "기한 초과", cnt("overdue"))}${chip("st", "closed", "종료", cnt("closed"))}</div>
+      <div class="chips ibx-st">${chip("st", "open", "미처리", cnt("open"))}${chip("st", "doing", "처리 중", cnt("doing"))}${chip("st", "overdue", "기한 초과", cnt("overdue"))}${chip("st", "closed", "종료", cnt("closed"))}</div>
       <details class="ibx-more" ${f.urg !== "all" || f.owner !== "all" || f.dong !== "all" ? "open" : ""}><summary>세부 조건${f.urg !== "all" || f.owner !== "all" || f.dong !== "all" ? " (적용 중)" : ""}</summary>
       <div class="chips">${chip("urg", "all", "긴급도 전체")}${chip("urg", "urgent", "우선 확인")}${chip("urg", "normal", "재확인")}</div>
       <div class="ibx-selects"><label>담당자<select data-ibxsel="owner"><option value="all">전체</option>${owners.map(o => `<option value="${o}" ${f.owner === o ? "selected" : ""}>${esc(staff(o).name)}</option>`).join("")}</select></label>
@@ -898,14 +908,16 @@ const SUBVIEWS = { intro: "more", report: "more", rules: "more", log: "more", gu
 function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
-  if (!D.me || !D.staff.some(s => s.id === D.me) || view === "intro") {
-    if (view === "intro") loginPick = null;
+  if (view === "judge") setJudge(true);
+  if (!D.me || !D.staff.some(s => s.id === D.me) || view === "intro" || view === "judge") {
+    if (view === "intro" || view === "judge") loginPick = null;
     app.innerHTML = loginHTML(); document.getElementById("layer").innerHTML = "";
     const q = document.getElementById("loginQ");
     if (q) { q.addEventListener("input", () => { loginQ = q.value; }); liveFilter(q, ".ucard", "loginEmpty"); }
     return;
   }
   if (!TABS.some(t => t[0] === view) && !SUBVIEWS[view]) view = "home";
+  if (JUDGE && JUDGE_VIEWS.includes(view)) { app.innerHTML = judgeShellHTML(); document.getElementById("layer").innerHTML = ""; return; }
   const js = judgeAll(); syncAlerts(js); save();
   const open = openAlerts(js).length, me = staff(D.me);
   const myFeed = D.feed.filter(f => isAdmin() || f.to === D.me), seen = (D.seen || {})[D.me] || 0, unread = myFeed.filter(f => f.t > seen).length;
@@ -932,7 +944,7 @@ document.addEventListener("click", e => {
   const d = b.dataset;
   if (d.pick !== undefined) { loginPick = d.pick || null; pin = ""; render(); scrollTo(0, 0); return; }
   if(handleLandingPreview(d))return;
-  if(d.tourstart!==undefined){login("s0");go("tour");return;}
+  if(d.tourstart!==undefined){D.me="s0";loginPick=null;save();setJudge(true);go("tour");return;}
   if(d.print!==undefined){window.print();return;}
   if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo","summary"].includes(d.entry)){if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
   if(handleGeo(d))return;
@@ -943,7 +955,7 @@ document.addEventListener("click", e => {
   if(handleEvidencePlus(d))return;
   if(typeof handleTrial==="function"&&handleTrial(d))return;
   if(handleEnhancement(d))return;
-  if (d.quick) { login(d.quick); return; }
+  if (d.quick) { setJudge(false); login(d.quick); return; }
   if (d.key !== undefined) { if (d.key === "⌫") pin = pin.slice(0, -1); else if (pin.length < 6) pin += d.key; if (pin.length === 6) { const id = loginPick, ok = pin === (staff(id).pin || "123456"); setTimeout(() => ok ? login(id) : (pin = "", render(), toast("PIN이 맞지 않아요")), 160); } render(); return; }
   if (d.act === "bell") { bellSheet(); return; }
   if (d.act === "ask") { askSheet(); return; }
@@ -1002,6 +1014,17 @@ document.addEventListener("click", e => {
   if (d.act === "theme") { const cur = document.documentElement.dataset.theme; const nx = cur === "dark" ? "light" : "dark"; if (nx) document.documentElement.dataset.theme = nx; else delete document.documentElement.dataset.theme; try { nx ? localStorage.setItem("anbu_theme", nx) : localStorage.removeItem("anbu_theme"); } catch (_) {} render(); return; }
   if (d.act === "reset") { if(!confirm("이 기기의 모의 입력 기록을 초기화할까요?"))return;resetData(); selDay = 0; vtab = 0; wk = 0; pf = "all"; pq = ""; render(); toast("예시 데이터로 되돌렸어요"); return; }
 });
+/* 심사위원용 독립 화면: 담당자 알림·하단 메뉴 없이 체험 → 사업비 → 성과 → A4 요약 */
+function judgeShellHTML() {
+  const js = judgeAll(); syncAlerts(js); save();
+  const body = { tour: tourHTML, plan: planHTML, evaluation: evaluationHTML, summary: summaryHTML }[view](js);
+  const steps = [["tour", "60초 체험"], ["plan", "사업비·배분 설계"], ["evaluation", "성과 검증과 한계"], ["summary", "A4 사업 요약"]];
+  return `<div class="wrap judge-shell view-${view}${view === "tour" ? "" : " wide"}"><div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div><button class="btn sm" data-go="judge">사업 소개</button></div>
+    <div class="demo-strip">심사위원 체험 · 가상 사례 · 실제 전송·지급·개인정보 없음</div>
+    <nav class="judge-steps" aria-label="심사위원 체험 순서">${steps.map(([k, t], i) => `<button data-go="${k}" ${k === view ? 'aria-current="page" class="on"' : ""}><span>${i + 1}</span>${t}</button>`).join("")}</nav>
+    <main id="view">${body}</main>
+    <p class="judge-exit"><button class="link" data-quick="s0">현장 업무 화면(담당자용)으로 가기</button></p></div>`;
+}
 function login(id) { D.me = id; loginPick = null; pin = ""; view = "home"; save(); render(); scrollTo(0, 0); toast(`${staff(id).name}님, 반가워요`); }
 function bellSheet() {
   const items = D.feed.filter(f => isAdmin() || f.to === D.me).slice(-30).reverse(), seen = (D.seen || {})[D.me] || 0;
