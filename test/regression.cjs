@@ -615,11 +615,14 @@ ok("첫 화면·더보기: 심사위원 요약과 두 행동, 더보기 4갈래,
   const { run } = boot(); const h = run(`loginHTML()`);
   assert.ok(h.includes("필요한 지원이 실제로 전달되고 생활 문제가 해결되는지까지") && h.includes("data-tourstart") && h.includes('data-quick="s0"') && h.includes("30초 요약"));
   run(`D.me="s0"`); const m = run(`moreHTML()`);
-  ["현장 업무", "사업 설계", "평가와 보고", "기관 관리"].forEach(t => assert.ok(m.includes(`<h2>${t}</h2>`), t));
+  ["<h2>자주 쓰는 기능</h2>", "<h2>가끔 쓰는 기능</h2>", "<span>사업 설계와 보고", "<span>근거·현장 검증·체험</span>", "<span>기관 관리</span>", "<span>도움말·설정</span>", 'id="moreQ"'].forEach(t => assert.ok(m.includes(t), t));
+  /* 예전 메뉴 30개 가까이가 하나도 빠지지 않음 */
+  ["support","handover","intake","report","tips","calls","nation","caremap","geo","plan","lab","evaluation","summary","evidence","region","facts","field","trial","tour","intro","rules","accounts","log","guide"].forEach(k => assert.ok(m.includes(`data-go="${k}"`), k));
+  ["wx","export","import","ics","noti","ask","theme","reset","logout"].forEach(k => assert.ok(m.includes(`data-act="${k}"`), k));
   assert.ok(m.includes('data-go="intro"'));
   const home = run(`homeHTML(D.P.map(judge))`); assert.ok(home.includes('class="home-main"') && home.includes('class="home-side"') && home.includes('data-go="intro"'), "홈 2단·소개 화면 링크");
   const fresh0 = boot(); fresh0.run(`D.me=null;view="home";render()`); assert.ok(fresh0.run(`document.getElementById("app").innerHTML`).includes("30초 요약"), "기록 없는 첫 방문은 소개 화면");
-  run(`D.me="s3"`); assert.ok(!run(`moreHTML()`).includes("<h2>기관 관리</h2>"), "기관 관리는 관리자만");
+  run(`D.me="s3"`); assert.ok(!run(`moreHTML()`).includes("<span>기관 관리</span>"), "기관 관리는 관리자만");
 });
 ok("수요 변수 6가지: 수급자는 관련 지표로만, 미확보는 값 없이, 전남광주는 합계 행", () => {
   const { run } = boot(); const rd = f => JSON.stringify(fs.readFileSync(dir + "/data/national/" + f, "utf8"));

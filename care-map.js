@@ -66,4 +66,4 @@ function handleCareMap(d) {
 }
 document.addEventListener("click", e => { const p = e.target.closest?.("[data-cdongpath]"); if (p) handleCareMap({ cdong: p.dataset.cdongpath }); });
 // 정원 배분 기준: 2025 독거노인(실측 집계) 또는 2026 추정 독거노인
-function careBaseRows(rows, base) { if (base !== "est2026") return rows; const by = Object.fromEntries(CARE_MAP.dongs.map(d => [d.name, d.est2026])); return rows.map(r => ({ ...r, alone: by[r.name] ?? r.alone })); }
+function careBaseRows(rows, base) { if (base !== "est2026" || typeof CARE_MAP === "undefined") return rows; /* 자료를 받는 동안은 화면이 "불러오는 중"이라 이 값이 보이지 않음 */ const by = Object.fromEntries(CARE_MAP.dongs.map(d => [d.name, d.est2026])); return rows.map(r => ({ ...r, alone: by[r.name] ?? r.alone })); }
