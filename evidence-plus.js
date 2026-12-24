@@ -119,12 +119,12 @@ function costSplitHTML(p,c){
  ${row("신규 배분금(이 산출표)",fmtWon(c.total),"제안 단가 가정 · 견적 아님")}
  ${row("기관 제공 인력",`${fmtNum(hrs)}시간 · <span class="nat-miss">금액 미확보</span>`,`확인 업무 ${fmtNum(c.partner.checkHours)} · 사례회의 ${fmtNum(c.partner.meetingHours)} · 교육 ${fmtNum(c.partner.trainingHours)}시간, 기관 협의로 확정`)}
  ${row("기관 교통비·공간",'<span class="nat-miss">미확보</span>',"기존 기관 예산 사용 가정")}
- ${row("시스템 유지보수·서버",p.maintenance?fmtWon(p.months*p.maintenance):'<span class="nat-miss">견적 미확보</span>',p.maintenance?"입력한 월 단가":"0원으로 계산하지 않음")}
+ ${row("시스템 유지보수·서버",p.maintenance?fmtWon(p.months*p.maintenance):'<span class="nat-miss">견적 미확보</span>',p.maintenance?"입력한 월 단가":"산출표에는 0원(견적 전)으로 들어가 있고 실제 비용은 미확보")}
  ${row("개인정보 보호·관리",'<span class="nat-miss">미확보</span>',"실운영 전 기관 검토 필요")}
  ${row("실제 총사업비",'<span class="nat-miss">산출 불가</span>',"위 미확보 항목이 있어 신규 배분금보다 큽니다")}
  </tbody></table></div>
- <p class="note">추가 연락·방문 교통비 ${fmtWon(contactCost)}는 6개월 방문 약 ${fmtNum(visits)}회(1인 주 ${p.visitsPerWeek}회 중 방문 ${100-p.callShare}%) 기준 1회 약 ${fmtWon(visits?Math.round(contactCost/visits):0)}입니다. 기존 기관 교통비에 더하는 추가분 가정이며, 단독 신규 사업이면 부족합니다.</p>
- <p class="note">예산 한도 ${fmtWon(p.cap)}는 이 제안이 스스로 정한 시범사업 한도이며 공모전의 공식 배분사업비 상한이 아닙니다. 기관 협력(인력 ${p.staff}명 제공)이 확보되지 않으면 소규모 시범안(50명)으로 시작하거나, 조정 인력비를 신규 배분금에 넣어 다시 계산해야 합니다.</p>`;
+ <p class="note">추가 연락·방문 교통비 ${fmtWon(contactCost)}은 6개월 방문 약 ${fmtNum(visits)}회(1인 주 ${p.visitsPerWeek}회 중 방문 ${100-p.callShare}%) 기준 1회 약 ${fmtWon(visits?Math.round(contactCost/visits):0)}입니다. 기존 기관 교통비에 더하는 추가분 가정이며, 단독 신규 사업이면 부족합니다.</p>
+ <p class="note">예산 한도 ${fmtWon(p.cap)}은 이 제안이 스스로 정한 시범사업 한도이며 공모전의 공식 배분사업비 상한이 아닙니다. 기관 협력(인력 ${p.staff}명 제공)이 확보되지 않으면 소규모 시범안(50명)으로 시작하거나, 조정 인력비를 신규 배분금에 넣어 다시 계산해야 합니다.</p>`;
 }
 function workloadHTML(p){
  const w=workloadPlan({...p,callShare:p.callShare/100}),inp=(id,label,val,min,max,unit)=>`<label>${label} (${unit})<input type="number" inputmode="numeric" id="plan-${id}" min="${min}" max="${max}" value="${val}"></label>`;
