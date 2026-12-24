@@ -442,7 +442,7 @@ ok("금액 입력: 음수·소수·'5만'은 거절, 쉼표·'원'은 허용", (
 ok("심사위원 성과 화면: 예산 변경안 옆 표본 단서·합계, 분모 설명, 부가 지표·산식은 접힘", () => {
   const { run } = boot(); run(`view="judge";render();clickData({tourstart:""});go("evaluation")`); const h = run(`document.getElementById("app").innerHTML`);
   assert.ok(/가상 요청 \d+건으로 계산한 예시입니다/.test(h) && h.includes("실제 배분 근거가 아니며"));
-  assert.ok(h.includes("다음 차수안 합계 7,200,000원 · 총액과 같음"));
+  assert.ok(h.includes("다음 차수안 합계 7,200,000원 · 총액과 같음")); assert.ok(!h.includes("이전 버전에서 만든 기록"), "고정 가상 기록에는 이전 버전 안내가 맞지 않음");
   assert.ok(h.includes("결과가 정해지고 금액이 기록된") && h.includes("수령 확인되고 사업비가 기록된"));
   assert.ok((h.match(/class="judge-more"/g) || []).length === 2 && h.includes("검증할 제안 목표와 산식") && h.includes("실증 설계의 한계"), "접어도 내용은 남음");
   assert.ok(h.indexOf("지원 결과 지표") < h.indexOf("연락·확인·대응시간 합성 지표"), "핵심 지표가 먼저");

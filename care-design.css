@@ -1237,3 +1237,18 @@ ol.nat-demand small{display:block;font-size:13px;line-height:1.5;color:var(--sub
 .bp-caveat{border-left:3px solid var(--ball-ink);padding:8px 12px;margin:10px 0;background:var(--fill);font-size:.9rem;line-height:1.6}
 .facts.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:480px){.facts.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 심사위원 화면에는 왼쪽 메뉴가 없으므로 메뉴 자리를 비우지 않고 가운데 정렬 */
+#app:has(>.judge-shell){padding-left:0!important}
+#app>.wrap.judge-shell{margin-left:auto;margin-right:auto}
+/* 다음 배분·예산 변경안: 금액 오른쪽 정렬, 버튼 줄 간격, 소제목 간격 */
+.bp-table th.n,.bp-table td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-table th,.bp-table td{vertical-align:middle}
+.bp-table .btn{min-height:36px;margin:0;display:inline-flex;align-items:center}
+.bp-actions{margin-top:16px;gap:8px;flex-wrap:wrap}
+.unmet-card h3{margin:22px 0 8px}
+.unmet-card h3+ul,.unmet-card h3+p{margin-top:0}
+.unmet-card .bp-caveat+.nat-scroll{margin-top:4px}
+@media (min-width:640px){.ev-districts.bp-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bp-table th,.bp-table td{border-bottom:1px solid var(--line)}
+.bp-table tbody tr:last-child>*{border-bottom:0}
+.bp-table tbody th{font-weight:600}

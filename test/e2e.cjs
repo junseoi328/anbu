@@ -150,5 +150,14 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
   { const pg = await ctx.newPage(); await pg.route(/jsdelivr/, r => r.abort()); await pg.goto(BASE, { waitUntil: "load" }); await pg.route(/data\/national\//, r => r.abort());
     await asAdmin(pg, "nation"); await pg.waitForSelector("[data-natretry]"); assert.ok((await pg.textContent("#view")).includes("불러오지 못했습니다"));
     await pg.unroute(/data\/national\//); await pg.click("[data-natretry]"); await pg.waitForSelector(".nat-t"); ok("전국 자료 실패 시 안내와 다시 불러오기"); await pg.close(); }
+  { /* 심사위원 화면은 왼쪽 메뉴가 없으니 좌우 여백이 같아야 한다(왼쪽 메뉴 자리가 남지 않음) */
+    const out = [];
+    for (const w of [390, 768, 1024, 1200, 1440, 1920]) { const c2 = await b.newContext({ viewport: { width: w, height: 900 }, serviceWorkers: "block" }); const pg = await c2.newPage(); await pg.route(/jsdelivr/, r => r.abort());
+      await pg.goto(BASE + "judge/", { waitUntil: "load" }); await pg.waitForTimeout(150);
+      for (const v of ["tour", "plan", "evaluation", "summary"]) { await pg.goto(BASE + "#" + v); await pg.waitForTimeout(150);
+        const m = await pg.evaluate(() => { const r = document.querySelector("#app main").getBoundingClientRect(), cw = document.documentElement.clientWidth; return { l: r.left, r: cw - r.right }; });
+        assert.ok(Math.abs(m.l - m.r) <= 2, `심사위원 ${v} ${w}px 좌우 여백 ${Math.round(m.l)} / ${Math.round(m.r)}`); out.push(w); }
+      await c2.close(); }
+    ok("심사위원 4개 화면 좌우 여백 같음(390~1920px 6개 폭)"); }
   await b.close(); console.log(`PASS: e2e ${checks}건 (Chromium)`);
 })().catch(e => { console.error(e); process.exit(1); });
