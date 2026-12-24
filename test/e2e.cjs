@@ -113,7 +113,7 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
     const t = await pg.textContent(".case-end"); assert.ok(t.includes("시간 지연") && t.includes("미충족 수요")); ok("60초 체험: 담당자 부재·미응답·자원 부족·미해결 경로를 끝까지 처리하고 결과에 반영"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "trial"); await pg.fill("#tr-code", "P01"); await pg.fill("#tr-org", "ORG1"); await pg.click("[data-trialstart]");
     for (let i = 0; i < 3; i++) { await pg.click("[data-trialgo]"); await pg.check("#tr-r0"); await pg.click("[data-trialdone]"); } await pg.click("[data-trialfinish]");
-    assert.equal(await pg.evaluate(() => TRIAL.filter(s => s.finished).length), 1); await pg.reload({ waitUntil: "load" }); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
+    assert.equal(await pg.evaluate(() => TRIAL.filter(s => s.finished).length), 1); await pg.reload({ waitUntil: "load" }); await pg.evaluate(() => { view = "trial"; render(); }); await pg.waitForFunction(() => typeof trialHTML === "function" && document.querySelector("#app h1")?.textContent !== "불러오는 중"); assert.equal(await pg.evaluate(() => TRIAL.length), 1);
     ok("가상 사례 시험 도구: 무작위 배정·판정표·사용성 기록·새로고침 후 유지"); }
   { const { pg } = await fresh(ctx); await asAdmin(pg, "plan"); await pg.selectOption("#plan-scope", "검단구"); await pg.fill("#plan-n", "37"); await pg.click("[data-plancalc]");
     assert.ok((await pg.textContent("#view")).includes("9,267,300원"));
@@ -150,6 +150,45 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
   { const pg = await ctx.newPage(); await pg.route(/jsdelivr/, r => r.abort()); await pg.goto(BASE, { waitUntil: "load" }); await pg.route(/data\/national\//, r => r.abort());
     await asAdmin(pg, "nation"); await pg.waitForSelector("[data-natretry]"); assert.ok((await pg.textContent("#view")).includes("불러오지 못했습니다"));
     await pg.unroute(/data\/national\//); await pg.click("[data-natretry]"); await pg.waitForSelector(".nat-t"); ok("전국 자료 실패 시 안내와 다시 불러오기"); await pg.close(); }
+  { /* 7차: 사업비 화면은 심사위원에게 총액·비교·비용 구분 먼저, 나머지는 결과 숫자를 단 접기. 키보드로 열기 */
+    const { pg } = await fresh(ctx); await pg.evaluate(() => { setJudge(true); view = "plan"; render(); });
+    const folds = await pg.$$eval(".plan-fold", ds => ds.map(d => [d.open, d.querySelector(".pf-t").textContent, d.querySelector(".pf-v").textContent]));
+    assert.ok(folds.length >= 5 && folds.every(f => !f[0] && f[2].trim()), "심사위원: 모두 접힘, 제목 옆 결과 숫자");
+    assert.ok(folds.some(f => f[1].includes("확인 업무량") && f[2].includes("필요")) && folds.some(f => f[1].includes("동별") && f[2].includes("합계 90명")), "인력·동별 결과 숫자");
+    const order = await pg.evaluate(() => ["pl-preset", "pl-cost"].map(id => document.getElementById(id).getBoundingClientRect().top).concat(document.querySelector(".plan-fold").getBoundingClientRect().top));
+    assert.ok(order[0] < order[1] && order[1] < order[2], "비교안 → 비용 구분 → 접힌 부분 순서");
+    await pg.focus(".plan-fold summary"); await pg.keyboard.press("Enter"); assert.ok(await pg.$eval(".plan-fold", d => d.open), "키보드로 펼침");
+    await pg.click('[data-jump="pl-work"]'); assert.ok(await pg.evaluate(() => document.getElementById("pl-work").closest("details").open && document.activeElement === document.getElementById("pl-work").closest("details").querySelector("summary")), "바로가기는 접힌 곳을 열고 초점도 옮김");
+    await pg.evaluate(() => { setJudge(false); D.me = "s0"; view = "plan"; render(); }); const work = await pg.$$eval(".plan-fold", ds => ds.filter(d => d.open).length); assert.ok(work >= 4, "업무 화면은 주요 부분 펼친 채");
+    ok("사업비 화면: 심사위원은 총액·비교·비용 구분 먼저, 나머지는 결과 숫자를 단 접기(키보드·바로가기)"); }
+  { /* 7차: 더보기는 자주 쓰는 6개 + 접힌 4묶음, 메뉴 찾기를 키보드로 */
+    const { pg } = await fresh(ctx); await asAdmin(pg, "more");
+    assert.equal(await pg.$$eval(".more-quick [data-q]", x => x.length), 6); assert.ok(await pg.$$eval(".more-group", gs => gs.length === 4 && gs.every(g => !g.open)));
+    await pg.focus("#moreQ"); await pg.keyboard.type("백업"); await pg.waitForTimeout(250);
+    const vis = await pg.$$eval(".more-all [data-q]", xs => xs.filter(x => x.offsetParent).map(x => x.textContent.trim())); /* 실제로 보이는 것만(숨긴 항목이 CSS 때문에 보이던 문제 재발 방지) */
+    assert.ok(vis.length >= 1 && vis.every(t => /백업|내보내기|가져오기/.test(t)), "검색 결과만 보임: " + vis.join("/"));
+    assert.ok(await pg.$$eval(".more-group", gs => gs.filter(g => !g.hidden).every(g => g.open)), "결과가 있는 묶음은 열림");
+    await pg.fill("#moreQ", "없는메뉴xyz"); await pg.waitForTimeout(250); assert.ok(await pg.isVisible("#moreEmpty"), "결과 없음 안내");
+    await pg.fill("#moreQ", "정원"); await pg.waitForTimeout(250); for (let i = 0; i < 4 && !(await pg.evaluate(() => document.activeElement.matches("[data-q]"))); i++) await pg.keyboard.press("Tab"); const name = await pg.evaluate(() => document.activeElement.textContent); await pg.keyboard.press("Enter");
+    assert.ok(name.includes("정원") || name.includes("사업비"), "Tab으로 첫 결과: " + name.trim().slice(0, 30)); assert.notEqual(await pg.evaluate(() => view), "more", "Enter로 열림");
+    ok("더보기: 자주 쓰는 6개·접힌 4묶음, 메뉴 찾기·결과 없음 안내, 키보드만으로 찾아 열기"); }
+  { /* 7차: 대상자 찾기에서 맞지 않는 사람은 실제로 안 보여야 함(이전에는 hidden 속성이 CSS에 덮여 24명이 그대로 보였음) */
+    const { pg } = await fresh(ctx); await asAdmin(pg, "people"); await pg.fill("#pq", "없는이름xyz"); await pg.waitForTimeout(200);
+    assert.equal(await pg.$$eval(".list [data-q]", xs => xs.filter(x => x.offsetParent).length), 0); assert.ok(await pg.isVisible("#pqEmpty"));
+    await pg.fill("#pq", ""); await pg.waitForTimeout(200); assert.ok(await pg.$$eval(".list [data-q]", xs => xs.filter(x => x.offsetParent).length) > 0);
+    ok("대상자 찾기: 맞지 않는 사람은 실제로 숨김, 지우면 다시 보임"); }
+  { /* 7차: 첫 화면에 필요 없는 스크립트는 그 화면을 열 때 받는다. 동별 지도·2026 추정 기준·현장 검증·실패 후 다시 열기 */
+    const { pg } = await fresh(ctx); const scripts = () => pg.evaluate(() => [...document.scripts].map(x => (x.src.split("/").pop() || "").split("?")[0]));
+    const s0 = await scripts(); ["national.js", "trial-kit.js", "field-review.js", "care-map-data.js"].forEach(f => assert.ok(!s0.includes(f), f + " 첫 화면에서 받지 않음"));
+    const ready = () => pg.waitForFunction(() => document.querySelector("#app h1") && document.querySelector("#app h1").textContent !== "불러오는 중");
+    await asAdmin(pg, "caremap"); await ready(); assert.ok((await pg.textContent("#app")).includes("경로당"), "동별 지도");
+    await asAdmin(pg, "field"); await ready(); assert.ok((await pg.textContent("#app")).includes("현장 실증 미실시"));
+    await pg.evaluate(() => { plan = { ...plan, base: "est2026" }; saveScenario(); }); await pg.reload({ waitUntil: "load" }); await ready(); await asAdmin(pg, "plan"); await ready();
+    assert.ok((await pg.textContent("#app")).includes("추정 독거노인 (2026)"), "2026 추정 기준은 자료를 받은 뒤 계산");
+    const p2 = await ctx.newPage(); await p2.route(/trial-kit\.js/, r => r.abort()); await p2.goto(BASE, { waitUntil: "load" }); await p2.evaluate(() => { D.me = "s0"; view = "trial"; render(); });
+    await p2.waitForSelector(".toast, #toast", { timeout: 5000 }).catch(() => {}); assert.ok((await p2.textContent("#app")).includes("불러오는 중"), "실패해도 화면이 깨지지 않음");
+    await p2.unroute(/trial-kit\.js/); await p2.evaluate(() => render()); await p2.waitForFunction(() => typeof trialHTML === "function"); await p2.waitForSelector("[data-trialstart]");
+    ok("필요할 때 불러오기: 첫 화면 제외, 지도·현장 검증·2026 추정 기준, 실패 뒤 다시 열면 회복"); await p2.close(); }
   { /* 심사위원 화면은 왼쪽 메뉴가 없으니 좌우 여백이 같아야 한다(왼쪽 메뉴 자리가 남지 않음) */
     const out = [];
     for (const w of [390, 768, 1024, 1200, 1440, 1920]) { const c2 = await b.newContext({ viewport: { width: w, height: 900 }, serviceWorkers: "block" }); const pg = await c2.newPage(); await pg.route(/jsdelivr/, r => r.abort());
