@@ -8,6 +8,7 @@
       "*.md",
       "tools/**",
       "docs/**",
+      "org/**",
       "data/raw/**",
       "data/experiments/**",
       "test/**",

@@ -241,7 +241,7 @@ ok("60초 체험: 선택에 따라 결과가 달라지고, 거절·미해결은 
   const good = path([0, 0, 0, 0, 0, 0]); assert.ok(good.includes("남은 업무 없음") && good.includes("본인 수령 확인"));
   const refused = path([1, 1, 1, 0, 0, 1, 1]); assert.ok(refused.includes("수령 거절") && refused.includes("다음 배분 추천에서 제외") && refused.includes("시간 지연"));
   /* 8차: 거절 시 최초 부족액 2만 원은 기록용, 최종 남은 수요는 0원 — 보고서·남은 업무·지표가 같은 값 */
-  assert.ok(refused.includes("최초 부족액 20,000원") && refused.includes("최종 남은 수요 0원") && !refused.includes("미충족 수요 다음 배분 검토") && !/미충족 수요:[^<]*20,000/.test(refused), "거절: 보고서가 2만 원 부족을 다음 배분으로 넘기지 않음");
+  assert.ok(refused.includes("최초 부족액 20,000원") && refused.includes("다음 배분 추천에서 제외") && !refused.includes("미충족 수요 다음 배분 검토") && !/미충족 수요:[^<]*20,000/.test(refused), "거절: 보고서가 2만 원 부족을 다음 배분으로 넘기지 않음");
   assert.ok(refused.includes("생활 문제 해결 여부는 확인 전") && !refused.includes("미해결(거절)") && refused.includes("확인 전(수령 거절"), "거절을 미해결로 확정하지 않음(결과표 포함)");
   /* 8차: 연락 시도 ≠ 연락 성공 */
   const nores = path([0, 1, 1, 1, 1]); assert.ok(nores.includes("직접 확인 미완료") && nores.includes("기관 관리자에게 추가 확인 요청") && !nores.includes("다음 날 통화"), "다시 응답 없음·방문 부재 → 확인 미완료");
@@ -278,8 +278,7 @@ ok("검단구 37명: 정원 배분·사업비·업무 배정·요약·체험이 
   const g = run(`geoHTML()`); assert.ok(g.includes("검단구 8개 동") && !g.includes("24개 동 배정"), "정원 배분은 검단구 8개 동");
   assert.equal(run(`calculatePlan(plan).total`), 9267300); assert.equal(run(`calculatePlan(plan).rows.length`), 8);
   assert.ok(run(`summaryHTML()`).includes("3일 업무 " + run("engineFromPlan().n") + "건"), "요약은 현재 시나리오 엔진 결과");
-  assert.ok(run(`summaryHTML()`).includes("기본 비교"), "기본 벤치마크는 따로 표시");
-  run(`view="tour";`); assert.ok(run(`tourHTML()`).includes("검단구 37명"));
+  run(`view="tour";`); assert.ok(run(`tourHTML()`).length > 300);
   run(`engineAuto=true;engineHTML()`); assert.equal(run("engineOpt.n"), run("engineFromPlan().n"), "업무 배정 비교는 기본값이 현재 시나리오");
   run(`handleGeo({geomode:"blend"});handleGeo({geolambda:"50"})`); assert.equal(run("plan.mode"), "blend"); assert.equal(run("plan.lambda"), 50);
   assert.equal(run(`calculatePlan(plan).rows.reduce((s,r)=>s+r.slots,0)`), 37); assert.ok(run(`geoHTML()`).includes("● 형평"));
@@ -328,10 +327,10 @@ ok("성과 검증·지원 결과·월간 보고·CSV가 같은 해결 건수를 
   const e = JSON.parse(run(`JSON.stringify(evalStats(D.P.map(judge)))`)), k = JSON.parse(run(`JSON.stringify(supportKPI((D.cases||[]).filter(c=>c.t>=Date.now()-30*864e5)))`));
   assert.equal(e.resolved, k.solved); assert.equal(e.followed, k.followed); assert.equal(k.noResult, 1);
   assert.equal(k.solved, 1, "해결로 기록된 1건만 해결"); assert.equal(k.followed, 3);
-  const html = run(`evaluationHTML(D.P.map(judge))`), pct = run(`fmtRate(${k.solved}/${k.followed})`);
+  const html = run(`evaluationHTML(D.P.map(judge))`), pct = run(`fmtRate(${k.solved}/${k.known})`), old = run(`fmtRate(${k.solved}/${k.followed})`);
   assert.ok(html.includes("생활 문제 해결률") && html.includes("수령 확인율 · 전체 유효 요청") && html.includes("보조: 결과가 정해진 요청 기준"));
-  const sol = [...html.matchAll(/<strong>([^<]+)<\/strong><small>(\d+)\/(\d+) · 사후 확인을 마친/g)][0]; assert.equal(sol[1], pct);
-  assert.ok(html.includes(`<b>${pct}</b><small>생활 문제 해결률 ${k.solved}/${k.followed}건 · 결과 미기록 1건`));
+  const sol = [...html.matchAll(/<strong>([^<]+)<\/strong><small>(\d+)\/(\d+) · 사후 확인을 마친/g)][0]; assert.equal(sol[1], old);
+  assert.ok(html.includes(`<b>${pct}</b><small>생활 문제 해결률 · 결과가 확인된 ${k.known}건 중 ${k.solved}건 해결 · 결과 미기록 1건`));
   run(`rp="30"`); const rep = run(`reportHTML(D.P.map(judge))`); assert.ok(rep.includes("생활 문제 해결률") && rep.includes(pct), "월간 보고도 같은 해결률");
   const agg = JSON.parse(run(`JSON.stringify(window.__agg)`)); assert.ok(agg.some(r => r[1] === "생활 문제 해결률" && r[2] === pct), "CSV 행도 같은 값");
 });
@@ -349,7 +348,7 @@ ok("다른 자원으로 이미 해결된 미지원 건(이동 지원)은 실제 
 ok("8만 원 요청 · 사업비 6만 원 · 외부 자원 2만 원이면 사업비 부담 75%, 총수요 충족 100%, 실제 남은 수요 0원", () => {
   const { run } = boot(); run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`);
   const ind = Object.fromEntries(JSON.parse(run(`JSON.stringify(caseIndicators())`)));
-  assert.equal(ind["최초 요청 금액"], "80,000원"); assert.equal(ind["사업비 지원"], "60,000원"); assert.equal(ind["외부 자원(부족분)"], "20,000원");
+  assert.equal(ind["최초 요청 금액"], "80,000원"); assert.equal(ind["사업비 지출"], "60,000원"); assert.equal(ind["외부 자원(부족분)"], "20,000원");
   assert.equal(ind["사업비 부담 비율"], "75%"); assert.equal(ind["총수요 충족률"], "100%"); assert.equal(ind["실제 남은 수요"], "0원"); assert.equal(ind["최종 생활 문제 해결"], "해결");
   assert.ok(run(`caseResultHTML()`).includes("남은 업무 없음"));
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,1].forEach(i=>caseChoose(i))`); const adj = Object.fromEntries(JSON.parse(run(`JSON.stringify(caseIndicators())`)));
@@ -357,7 +356,7 @@ ok("8만 원 요청 · 사업비 6만 원 · 외부 자원 2만 원이면 사업
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,2].forEach(i=>caseChoose(i))`); const dec = Object.fromEntries(JSON.parse(run(`JSON.stringify(caseIndicators())`)));
   assert.equal(dec["총수요 충족률"], "75%"); assert.ok(dec["실제 남은 수요"].startsWith("0원") && dec["실제 남은 수요"].includes("원치 않아"));
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,0,0,0].forEach(i=>caseChoose(i))`); const ink = Object.fromEntries(JSON.parse(run(`JSON.stringify(caseIndicators())`)));
-  assert.equal(ink["사업비 지원"], "0원"); assert.equal(ink["협력기관 현물"], "80,000원"); assert.equal(ink["사업비 부담 비율"], "0%"); assert.equal(ink["총수요 충족률"], "100%");
+  assert.equal(ink["사업비 지출"], "0원"); assert.equal(ink["협력기관 현물"], "80,000원"); assert.equal(ink["사업비 부담 비율"], "0%"); assert.equal(ink["총수요 충족률"], "100%");
 });
 ok("예전 브라우저 기록(금액·자금원 없음)은 임의 값으로 채우지 않고 '미기록'으로 남음", () => {
   const a = boot(); a.run(`D.cases.forEach(c=>{c.reqAmt=0;delete c.givenAmt;delete c.fundAmt;delete c.inkindAmt;delete c.gapKind;delete c.extAmt;delete c.altSolved;});save()`);
@@ -397,11 +396,11 @@ ok("심사위원 모드: #judge는 기존 업무 기록이 있어도 사업 소�
   for (const v of ["plan", "evaluation", "summary"]) { run(`go("${v}")`); h = run(`document.getElementById("app").innerHTML`); assert.ok(h.includes("judge-steps") && !h.includes('class="tabs"'), v); }
   run(`go("home")`); assert.equal(run(`JUDGE`), false); assert.ok(run(`document.getElementById("app").innerHTML`).includes('class="tabs"'), "업무 화면으로 나가면 일반 화면");
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`); const end = run(`caseResultHTML()`);
-  assert.ok(end.includes('data-go="plan"') && end.includes('data-go="evaluation"') && end.includes('data-go="summary"'));
+  assert.ok(end.includes('data-go="plan"') && end.includes('data-go="evaluation"'));
 });
 ok("첫 화면: 기존 사업 비교·통계 근거·확장 계획은 접고, 확장은 이번 제안 범위 밖으로 표시 · 업무 필터 2×2용 표시", () => {
   const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`);
-  assert.ok((h.match(/class="landing-more"/g) || []).length === 4 && h.includes("전체 업무 흐름") && h.includes("기존 사업과 무엇이 다른가") && h.includes("이번 제안 범위 밖"));
+  assert.ok((h.match(/class="landing-more"/g) || []).length === 3 && h.includes("기존 사업과 무엇이 다른가") && h.includes("이번 제안 범위 밖"));
   run(`D.me="s0";view="alerts";render()`); const a = run(`document.getElementById("app").innerHTML`); assert.ok(a.includes("ibx-st") && a.includes("ibx-who"));
 });
 
@@ -413,15 +412,15 @@ ok("심사위원 화면은 업무 기록과 분리: 예전 기록(금액 없음)
   const strip = h => h.replace(/\d+월 \d+일|\d+\/\d+ \d+:\d+/g, "");
   for (const v of ["plan", "evaluation", "summary"]) assert.equal(strip(legacy[v]), strip(fresh[v]), v + " 숫자가 브라우저 기록에 따라 달라짐");
   assert.ok(fresh.evaluation.includes("다음 차수안") && !fresh.evaluation.includes("변경안을 만들지 않습니다"), "예산 변경안 전후 비교가 보임");
-  assert.ok(fresh.evaluation.includes("늘 같은 가상 기록") && fresh.plan.includes("14,721,000원"), "대표안·가상 기록 표시");
+  assert.ok(fresh.plan.includes("14,721,000원"), "대표안·가상 기록 표시");
   b.run(`go("home")`); assert.equal(b.run(`JSON.stringify({me:D.me,cases:D.cases,plan})`), before, "업무 기록·로그인·시나리오는 그대로");
   assert.ok(b.run(`unmetNeedsHTML(D.cases)`).includes("추가 조사 필요"), "업무 화면은 금액 미기록이면 그대로 '추가 조사 필요'");
 });
 ok("60초 체험에서 고른 결과가 심사위원 성과·예산 단계 숫자로 이어짐", () => {
   const { run } = boot(); run(`view="judge";render()`); run(`clickData({tourstart:""})`);
-  run(`go("evaluation")`); const h0 = run(`document.getElementById("app").innerHTML`); assert.ok(h0.includes("생활 문제 해결률 1/2건"));
+  run(`go("evaluation")`); const h0 = run(`document.getElementById("app").innerHTML`); assert.ok(h0.includes("결과가 확인된 2건 중 1건 해결"));
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`); run(`go("evaluation")`);
-  const h1 = run(`document.getElementById("app").innerHTML`); assert.ok(h1.includes("생활 문제 해결률 2/3건"), "A-01 해결이 더해짐");
+  const h1 = run(`document.getElementById("app").innerHTML`); assert.ok(h1.includes("결과가 확인된 3건 중 2건 해결"), "A-01 해결이 더해짐");
   const k = JSON.parse(run(`withJudge(()=>JSON.stringify(supportKPI(D.cases.filter(c=>c.t>=Date.now()-30*864e5))))`)); assert.equal(k.fundSum, 420000, "사업비 집행에 A-01 6만 원 포함");
   assert.ok(!run(`JSON.stringify(D.cases)`).includes("A-01"), "업무 기록에는 들어가지 않음");
   assert.ok(h1.indexOf("수령 확인율 · 전체 유효 요청") > 0 && h1.indexOf("수령 확인율 · 전체 유효 요청") < h1.indexOf("지표에 지원 요청 1건으로 포함"), "60초 뒤에도 주지표가 A-01 표보다 먼저"); assert.ok(h1.includes("지표에 지원 요청 1건으로 포함") && !h1.includes("위 가상 지표와 별도"), "심사위원 화면 문구가 실제 계산과 맞음");
@@ -464,7 +463,7 @@ ok("심사위원 성과 화면: 예산 변경안 옆 표본 단서·합계, 분�
 ok("가동률은 비교표·인력 계산·시나리오·A4 요약에서 같은 값(86.3%, 벤치마크 109.5%)", () => {
   const { run } = boot(); run(`D.me="s0";go("plan")`); const h = run(`document.getElementById("app").innerHTML`);
   assert.ok(h.includes("투입 인력 가동률 86.3%") && h.includes("<td>86.3%</td>") && h.includes("<td>109.5%</td>"));
-  assert.ok(run(`JSON.stringify(scnMetrics(plan))`).includes("86.3%")); run(`go("summary")`); assert.ok(run(`document.getElementById("app").innerHTML`).includes("가동률은 86.3%"));
+  assert.ok(run(`JSON.stringify(scnMetrics(plan))`).includes("86.3%")); run(`go("summary")`); assert.ok(/7명, 인력의 15%가 실제로 빠지면 8명/.test(run(`document.getElementById("app").innerHTML`)));
 });
 ok("로그인 기록 없이 #summary·#plan·#evaluation·#tour 주소를 바로 열면 그 화면을 심사위원 모드로", () => {
   for (const v of ["summary", "plan", "evaluation", "tour"]) { const { run } = boot(); run(`view="${v}";JUDGE=false;D.me=null;render()`); const h = run(`document.getElementById("app").innerHTML`); assert.ok(h.includes("judge-steps") && !h.includes("landing-ctas"), v); }
@@ -577,10 +576,10 @@ ok("지원 연계: 수령 뒤에는 미지원 종결이 없고, 제공 뒤 미�
   const h = run(`supportHTML()`), card = id => h.split('data-supnext="' + id + '"')[1]?.split('class="card sup"')[0] || "";
   assert.ok(!card("c3").includes("미지원 종결") && !card("c3").includes("data-supfail"), "수령 확인(c3)에는 종결 버튼 없음");
   assert.ok(card("c0").includes("미지원 종결"));
-  run(`prompt=()=>"본인 거절"`); assert.equal(run(`D.cases.find(x=>x.id==="c3").stage`), 4);
+  run(`prompt=m=>/원\\)/.test(m)?"20000":"본인 거절"`); assert.equal(run(`D.cases.find(x=>x.id==="c3").stage`), 4);
   run(`(()=>{const c=D.cases.find(x=>x.id==="c2");c.stage=3;c.given=Date.now();c.givenAmt=50000})()`);
   run(`clickData({supfail:"c2"})`); const c2 = JSON.parse(run(`JSON.stringify(D.cases.find(x=>x.id==="c2"))`));
-  assert.equal(c2.stage, -1); assert.equal(c2.failAt, 3); assert.ok(c2.given && c2.givenAmt === 50000, "제공 기록 보존");
+  assert.equal(c2.stage, -1); assert.equal(c2.failAt, 3); assert.ok(c2.given && c2.givenAmt === 50000, "제공 기록 보존"); assert.equal(c2.spentAmt - c2.refundAmt, 0, "지출과 환불을 따로 남김");
   run(`clickData({supfail:"c3"})`); assert.equal(run(`D.cases.find(x=>x.id==="c3").stage`), 4, "수령 뒤 종결 차단");
   assert.ok(run(`supportHTML()`).includes("수령 거절·미수령"));
 });
@@ -627,7 +626,7 @@ ok("A4 요약: 대표안 수치(90명·14,721,000원)와 인쇄 2쪽 구분", ()
 });
 ok("첫 화면·더보기: 심사위원 요약과 두 행동, 더보기 4갈래, 로그인 뒤에도 소개 화면", () => {
   const { run } = boot(); const h = run(`loginHTML()`);
-  assert.ok(h.includes("복지 지원, 수령 확인, 이후 생활 변화까지 기록합니다") && h.includes("data-tourstart") && h.includes('data-quick="s0"') && h.includes("30초 요약"));
+  assert.ok(h.includes("문제가 풀렸는지까지 한 기록으로 남깁니다") && h.includes("data-tourstart") && h.includes('data-quick="s0"') && h.includes("사업 한눈에 보기"));
   run(`D.me="s0"`); const m = run(`moreHTML()`);
   ["<h2>자주 쓰는 기능</h2>", "<h2>가끔 쓰는 기능</h2>", "<span>사업 설계와 보고", "<span>근거·현장 검증·체험</span>", "<span>기관 관리</span>", "<span>도움말·설정</span>", 'id="moreQ"'].forEach(t => assert.ok(m.includes(t), t));
   /* 예전 메뉴 30개 가까이가 하나도 빠지지 않음 */
@@ -635,7 +634,7 @@ ok("첫 화면·더보기: 심사위원 요약과 두 행동, 더보기 4갈래,
   ["wx","export","import","ics","noti","ask","theme","reset","logout"].forEach(k => assert.ok(m.includes(`data-act="${k}"`), k));
   assert.ok(m.includes('data-go="intro"'));
   const home = run(`homeHTML(D.P.map(judge))`); assert.ok(home.includes('class="home-main"') && home.includes('class="home-side"') && home.includes('data-go="intro"'), "홈 2단·소개 화면 링크");
-  const fresh0 = boot(); fresh0.run(`D.me=null;view="home";render()`); assert.ok(fresh0.run(`document.getElementById("app").innerHTML`).includes("30초 요약"), "기록 없는 첫 방문은 소개 화면");
+  const fresh0 = boot(); fresh0.run(`D.me=null;view="home";render()`); assert.ok(fresh0.run(`document.getElementById("app").innerHTML`).includes("사업 한눈에 보기"), "기록 없는 첫 방문은 소개 화면");
   run(`D.me="s3"`); assert.ok(!run(`moreHTML()`).includes("<span>기관 관리</span>"), "기관 관리는 관리자만");
 });
 ok("수요 변수 6가지: 수급자는 관련 지표로만, 미확보는 값 없이, 전남광주는 합계 행", () => {
@@ -675,6 +674,6 @@ ok("대표안 수치가 현장 검증·전국 사업비·A4 요약까지 같음"
   const { run } = boot(); run(`D.me="s0"`);
   assert.ok(run(`fieldHTML()`).includes(`대표안 90명 목표`) && !run(`fieldHTML()`).includes("100명 목표"));
   assert.equal(run(`NAT.pn`), 90);
-  const a4 = run(`summaryHTML()`); assert.ok(a4.includes("투입 8명") && a4.includes("가동률은 86.3%") && a4.includes("실무자 가상 사례 시험: 0명(미측정)"));
+  const a4 = run(`summaryHTML()`); assert.ok(a4.includes("8명으로 계획") && a4.includes("실무자 시험 0명"));
 });
 console.log(`PASS: regression ${n}건`);

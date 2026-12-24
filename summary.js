@@ -1,29 +1,42 @@
 /* 사업 요약(인쇄용) — 웹의 계산 결과를 그대로 읽어 제안서와 숫자가 어긋나지 않게 한다.
    실측하지 않은 값은 '목표' 또는 '미측정'으로만 표시한다. */
 function summaryHTML(){
- const P0=plan,v=calculatePlan(P0),w=workloadPlan({...P0,callShare:P0.callShare/100}),d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey;
- const eo=engineFromPlan(),sw=sweepStrategies(eo,ENGINE_SEEDS),bm=sweepStrategies({n:100,workers:3,hours:6,callShare:.5},ENGINE_SEEDS),pc=x=>Math.round(x*100)+"%",tb=tieBest(sw);
- const alone=districtTotals(d0.dongs).alone,elderly=districtTotals(d0.dongs).elderly;
+ const p=plan,v=calculatePlan(p),c=planChecks(p),w=c.w,d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey;
+ const eo=engineFromPlan(),sw=sweepStrategies(eo,ENGINE_SEEDS),pc=x=>Math.round(x*100)+"%",t=districtTotals(d0.dongs),b=typeof EXPERIMENTS!=="undefined"?Object.values(EXPERIMENTS.bands):null;
  return `<article class="summary-doc">
- <header class="summary-head"><p class="summary-kicker">사랑의열매 배분사업 아이디어 제안 · 시연 기반 사업 요약</p><h1>안부 출석부</h1><p class="summary-one">홀로 사는 어르신의 안부 확인부터 복지 지원 전달, 본인 수령, 사후 확인까지 한 기록으로 이어 주는 돌봄 배분 도구</p><button class="btn pri summary-print" data-print>인쇄 또는 PDF 저장</button></header>
- <section><h2>1. 왜 필요한가</h2><ul>
-  <li>2025년 12월 31일 기준 인천 서구 24개 동 독거노인 <b>${fmtNum(alone)}명</b>(노인 ${fmtNum(elderly)}명 중). 출처: 공공데이터포털 ${esc(d0.id||"15090750")}.</li>
-  <li>2023년 노인실태조사(${fmtNum(s.n)}명 방문면접): 독거노인 생활상 어려움 응답 <b>${s.difficulty[0]}%</b>(노인부부 ${s.difficulty[1]}%), 정보화 사회 적응 어려움 <b>67.2%</b>, 스마트폰 보유 <b>${s.smartphone[1]}%</b>.</li>
-  <li>그래서 앱 하나에 기대지 않고 전화·방문·담당자 대리 기록을 기본 경로로 둡니다. 집계 통계는 개인 위험도나 수급 자격 판단에 쓰지 않습니다.</li></ul></section>
- <section><h2>2. 무엇을 보완하는가</h2><p>노인맞춤돌봄·응급안전안심·통합돌봄·행정복지센터를 대체하지 않습니다. 그 사이에서 빠지기 쉬운 네 가지를 기록으로 잇습니다.</p>
-  <table class="summary-table"><thead><tr><th>빈틈</th><th>안부 출석부가 하는 일</th></tr></thead><tbody>
-  <tr><td>확인 공백</td><td>직접 확인이 끊긴 날수·연속 부재·본인 요청을 업무 기준으로 표시(의료 판단 아님)</td></tr>
-  <tr><td>인수인계</td><td>담당 부재 시 대체 담당 지정, 같은 사건의 최초 발견·최초 조치 이력 유지</td></tr>
-  <tr><td>지원 전달</td><td>지원 요청 → 검토 → 연계 → 제공 → 본인 수령 → 사후 확인을 단계별 시각으로 기록</td></tr>
-  <tr><td>다음 배분</td><td>미지원 사유·미충족 분야·지역별 정원을 집계해 다음 배분 결정에 반영</td></tr></tbody></table></section>
- <section><h2>3. 사업 구조(현재 시나리오: ${esc(scnName(P0))})</h2><p>${fmtNum(P0.participants)}명 · ${P0.months}개월 · 총 <b>${fmtWon(v.total)}</b> · 1인당 ${fmtWon(v.per)} · 직접 생활지원 비중 ${pctEvidence(v.direct,v.total)}</p>
-  <table class="summary-table"><tbody>${v.lines.map(x=>`<tr class="${x.cost?"":"zero-line"}"><td>${esc(x.name)}</td><td>${esc(x.calc)}</td><td class="num">${fmtWon(x.cost)}</td></tr>`).join("")}</tbody></table>
-  <p>확인 업무량: 주당 ${fmtNum(w.weeklyContacts)}회, 약 ${fmtNum(Math.round(w.weeklyHours))}시간 → 1인 주 ${P0.staffHoursPerWeek}시간 기준 <b>${w.requiredStaff}명</b> 필요(가정). 결원·휴가 여유 ${P0.reservePct}%를 넣으면 ${planChecks(P0).reserveStaff}명이 필요하고, 투입 ${P0.staff}명(협력 확보 전 가정) 기준 가동률은 ${utilText(P0)}입니다. 이 인력은 기존 기관 생활지원사 배치를 전제로 하며, 사업비의 조정 인력비는 일부만 보충합니다. 실제 단가·근무 형태는 기관 협의로 확정합니다.</p></section>
- <section><h2>4. 핵심 혁신: 설명 가능한 배정</h2><p><b>현재 시나리오 기준</b>: 3일 업무 ${eo.n}건, 담당 ${eo.workers}명, 1일 ${eo.hours}시간, 전화 ${Math.round(eo.callShare*100)}%, 10회 반복 평균(가상 업무).</p>
-  <table class="summary-table"><thead><tr><th>방식</th><th>기한 내 배정</th><th>본인 요청 기한 내</th><th>7일+ 공백 미배정</th></tr></thead><tbody>${sw.map(r=>`<tr><td>${r.label}</td><td class="num">${pc(r.onTime.mean)} <small>(${pc(r.onTime.min)}~${pc(r.onTime.max)})</small></td><td class="num">${pc(r.selfHelpOnTime.mean)}</td><td class="num">${r.longGapLeft.mean.toFixed(1)}건</td></tr>`).join("")}</tbody></table>
-  <p>${tb.read}</p><p class="note">기본 비교(가상 업무 100건·담당 3명): 접수순 ${pc(bm[0].onTime.mean)}, 공정성 제약 ${pc(bm[4].onTime.mean)}, 적응형 ${pc(bm[5].onTime.mean)}. 대규모 모의 실험(조건 ${typeof EXPERIMENTS!=="undefined"?EXPERIMENTS.conditions:180}개×반복 100회×방식 ${typeof EXPERIMENTS!=="undefined"?EXPERIMENTS.overall.length:6}, 실제 사례 수가 아니라 실행 횟수)에서는 인력이 부족할 때 접수순의 전체 비율이 더 높고, 우선순위·적응형 방식은 본인 요청을 더 잘 지켰습니다. 배정 비교이며 실제 연락 성공·건강 개선을 뜻하지 않습니다.</p></section>
- <section><h2>5. 성과 측정(제안 목표 · 미측정)</h2><ul>${KPI_PROPOSAL.map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.target)}: ${esc(x.definition)}</li>`).join("")}</ul><p>시범 시작 4주 기초선과 마지막 4주를 같은 참여군으로 비교합니다. 실제 기관 데이터가 없으면 효과는 '미측정'으로 둡니다.</p></section>
- <section><h2>6. 현재 상태와 도입 조건</h2><ul><li>구현: 공개 시연(브라우저 저장, 가상 데이터), 판정·사건 이력·동의 분리·배분 엔진·예산/업무량 계산, 자동 테스트.</li><li>지원 결과는 수령률·금액 충족률·생활 문제 해결률을 따로 셉니다. 수령을 해결로 세지 않고, 남은 금액은 다음 배분 검토 자료로 넘깁니다.</li><li>실무자 가상 사례 시험: 0명(미측정). 도구와 판정표(2026-12-23 고정)만 준비됨.</li><li>미실시: 기관 협약, 실무자 면담, 이용자 실증, 서버 인증·접근통제·보안 검증. 실제 개인정보는 저장하지 않습니다.</li><li>실제 운영 전: 기관별 인증·권한·감사 기록·보존/파기·동의 철회 절차를 별도 환경에서 구축하고 기관 승인을 받습니다.</li></ul></section>
- <p class="note summary-foot">이 요약의 모든 사례·금액·정원은 제안 가정 또는 가상 시연입니다. 공식 통계만 실제 값이며 출처를 함께 적었습니다.</p>
+ <header class="summary-head"><p class="summary-kicker">사랑의열매 배분사업 아이디어 제안</p><h1>안부 출석부</h1><p class="summary-one">홀로 사는 어르신의 안부 확인에서 나온 어려움이 실제 지원, 본인 수령, 문제 해결까지 이어졌는지 끝까지 기록하는 돌봄 배분사업</p><button class="btn pri summary-print" data-print>인쇄 또는 PDF 저장</button></header>
+ <section><h2>1. 문제</h2><ul>
+  <li>인천 서구(현 서해구·검단구)에는 독거노인 <b>${fmtNum(t.alone)}명</b>이 삽니다(2025년 12월 31일, 공공데이터포털 ${esc(d0.id||"15090750")}). 2023년 노인실태조사에서 독거노인의 <b>${s.difficulty[0]}%</b>가 생활에 어려움이 있다고 답했습니다(노인부부 ${s.difficulty[1]}%).</li>
+  <li>안부 확인은 이미 여러 기관이 합니다. 다만 담당자가 바뀌면 기록이 끊기거나, 지원을 정한 뒤 어르신이 실제로 받았는지 남지 않을 수 있다고 봅니다. 전담사회복지사 4명을 면접한 연구에도 동료가 해마다 바뀌고 한두 시간 서류로 인수인계를 받았다는 말이 나옵니다(김지혜 외, 2024, 산업융합연구 22권 8호). 수령 기록이 빠지는지는 1단계에서 먼저 확인할 가설입니다.</li></ul></section>
+ <section><h2>2. 기존 사업의 공백과 보완</h2><p>노인맞춤돌봄, 응급안전안심, 통합돌봄을 대신하지 않습니다. 그 사이에서 빠지는 일 네 가지를 맡습니다.</p>
+  <table class="summary-table"><tbody>
+  <tr><th scope="row">확인 공백</th><td>직접 만나거나 통화한 지 며칠 됐는지, 연속으로 몇 번 못 만났는지 세어 담당자에게 알림</td></tr>
+  <tr><th scope="row">인수인계</th><td>담당자가 없으면 대체 담당자를 정하고, 처음 발견한 때부터의 기록을 그대로 넘김</td></tr>
+  <tr><th scope="row">지원 전달</th><td>지원 결정, 지출, 전달, 본인 수령, 환불, 문제 해결을 따로 기록. 산 물품을 거절하면 지출과 환불도 남김</td></tr>
+  <tr><th scope="row">다음 배분</th><td>채우지 못한 수요를 분야별로 모아 다음 배분을 정할 때 담당자가 참고</td></tr></tbody></table>
+  <p><b>예를 들면</b> 통화에서 생필품이 떨어졌다는 말을 듣고 8만 원 지원을 요청합니다. 사업비로 6만 원, 이웃 나눔으로 2만 원을 채웁니다. 어르신이 직접 받았는지 확인하고, 일주일 뒤 문제가 풀렸는지 다시 묻습니다. 여기까지 적혀야 한 건이 끝납니다(가상 사례).</p></section>
+ <section><h2>3. 배분금 사용처</h2><p>어르신 ${fmtNum(p.participants)}명, ${p.months}개월, 총 <b>${fmtWon(v.total)}</b>(1인당 ${fmtWon(v.per)}). ${pctEvidence(v.direct,v.total)}는 어르신께 직접 드리는 생활지원입니다.</p>
+  <table class="summary-table"><tbody>${v.lines.filter(x=>x.cost).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.calc)}</td><td class="num">${fmtWon(x.cost)}</td></tr>`).join("")}<tr class="tot"><td>합계</td><td></td><td class="num">${fmtWon(v.total)}</td></tr></tbody></table>
+  <p class="note">단가는 제안 가정이며 받은 견적이 아닙니다. 기존 생활지원사 ${p.staff}명의 인건비, 공간, 서버 운영비는 기관이 부담하는 것으로 가정했고 아직 협의하지 않았습니다.</p></section>
+ <section><h2>4. 운영 방법과 인력</h2><p>앞 단계가 되면 다음으로 넘어가고, 기관 협약이 없으면 1단계에서 멈춥니다. 1·2단계(6주)는 본사업 전 준비라 위 사업비와 ${p.months}개월에 넣지 않았고, 이때는 생활지원비를 쓰지 않습니다. 사업비는 3단계에만 씁니다.</p>
+  <table class="summary-table"><tbody>
+  <tr><th scope="row">1단계 사용성 시험(2주)</th><td>실무자 5~8명이 가상 사례 5개를 처리. 쓰기 쉬운지, 위 가설이 맞는지 확인하고 고침</td></tr>
+  <tr><th scope="row">2단계 소규모 시범(4주)</th><td>협약 기관의 어르신 10~20명. 동의를 받고 실제 업무량과 기록 누락을 확인</td></tr>
+  <tr><th scope="row">3단계 본사업</th><td>${fmtNum(p.participants)}명, ${p.months}개월. 첫 달 협약·교육·시작 전 측정, 이후 주 ${p.visitsPerWeek}회 전화나 방문, 마지막 달 재측정</td></tr>
+  <tr><th scope="row">4단계 확산</th><td>채우지 못한 수요와 인력 부담을 공개하고, 다른 기관에서도 같은 방식이 통하는지 비교</td></tr></tbody></table>
+  <p>확인 업무는 주당 약 ${fmtNum(Math.round(w.weeklyHours))}시간입니다. 1인 주 ${p.staffHoursPerWeek}시간 기준으로 업무량을 ${p.reservePct}% 넉넉히 잡으면 ${c.reserveStaff}명, 인력의 ${p.reservePct}%가 실제로 빠지면 ${c.vacStaff}명이 필요해 ${p.staff}명으로 계획했습니다. 기존 생활지원사 배치를 전제로 한 가정이며 아직 확보하지 않았습니다.</p></section>
+ <section><h2>5. 기대 효과와 측정</h2><p>기부금이 어르신께 실제로 닿았는지, 문제가 풀렸는지를 숫자로 답할 수 있게 됩니다. 아래는 사업 뒤에 확인할 목표이고 지금은 모두 측정 전입니다. 같은 참여자의 시작 4주와 마지막 4주를 비교합니다.</p>
+  <table class="summary-table"><tbody>
+  <tr><th scope="row">장기 미확인 30% 감소</th><td>직접 확인이 5일 이상 끊긴 참여자 ÷ 그달 관찰 대상자</td></tr>
+  <tr><th scope="row">첫 대응시간 30% 단축</th><td>신호 발생부터 첫 조치까지 중앙값. 아직 끝나지 않은 사건은 대기 시간으로 따로 보고</td></tr>
+  <tr><th scope="row">수령 확인율 80% 이상</th><td>본인이 받은 것이 확인된 요청 ÷ 유효한 전체 요청(대기 포함)</td></tr>
+  <tr><th scope="row">기록 누락률 5% 이하</th><td>기한 안에 결과가 적히지 않은 예정 확인 ÷ 전체 예정 확인</td></tr></tbody></table></section>
+ <section><h2>6. 현재 상태와 남은 일</h2><ul>
+  <li>웹 시연을 만들어 공개했습니다(anbu-chulseokbu.web.app). 가입 없이 60초 체험으로 거절, 연락 안 됨, 일부 지원까지 눌러 볼 수 있습니다. 모두 가상 기록입니다.</li>
+  <li>기관 협약, 실무자 시험, 어르신 실증은 아직 하지 않았습니다(실무자 시험 0명). 협약 전에는 실제 개인정보를 받지 않습니다.</li>
+  <li>실제 운영 전에 기관 로그인, 권한, 접속 기록, 보관·삭제, 동의 철회 절차를 별도 환경에 갖추고 기관 승인을 받습니다.</li></ul></section>
+ <details class="judge-more screen-only"><summary>업무 배정 방식 비교 <small>모의 계산</small></summary><p>3일 업무 ${eo.n}건, 담당 ${eo.workers}명, 1일 ${eo.hours}시간, 10회 반복 평균(가상 업무)입니다.</p>
+  <table class="summary-table"><thead><tr><th>방식</th><th>기한 내 배정</th><th>본인 요청 기한 내</th></tr></thead><tbody>${[sw[0],sw.at(-1)].map(r=>`<tr><td>${r.label}</td><td class="num">${pc(r.onTime.mean)}</td><td class="num">${pc(r.selfHelpOnTime.mean)}</td></tr>`).join("")}</tbody></table>
+  ${b?`<p>인력이 모자라면 결과가 달라집니다. 전체 배정률은 접수순 ${pc(b[2].fifo.mean)}, 적응형 ${pc(b[2].adaptive.mean)}로 접수순이 높고, 본인 요청은 ${pc(b[2].fifo.self)} 대 ${pc(b[2].adaptive.self)}로 적응형이 높습니다. 그래서 자동으로 정하지 않고 담당자에게 비교만 보여 줍니다.</p>`:""}<p class="note">실제 연락 성공이나 건강 개선을 뜻하지 않습니다.</p></details>
  </article>`;
 }

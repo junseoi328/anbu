@@ -60,10 +60,17 @@ function seedData() {
   // 담당 변경 이력 1건 (인수인계 예시)
   P[4].hist.push({ t: ago(12), from: "s3", to: P[4].vid, by: "s0" });
   // 복지 지원 사례: 대기·검토·연계 중·제공·사후 확인 완료·미지원 종결을 고루 담음 (stage -1 = 미지원 종결)
-  const C = [], mk = (pi, dd, cat, reason, stage, x = {}) => { const t = ago(dd) + 14 * 36e5; C.push({ id: "c" + C.length, pid: "p" + pi, t, by: P[pi].vid, cat, reason, stage, org: x.org || "", plan: x.plan || 0, given: x.given || 0, reqAmt: x.req || 0, givenAmt: x.amt, fundAmt: x.fund, inkindAmt: x.ink, gapKind: x.gk, extAmt: x.ext, altSolved: x.alt, follow: x.follow || "", resolved: x.resolved, gapReason: x.gap || "", fail: x.fail || "", failAt: x.failAt, log: [{ t, s: 0, by: P[pi].vid }] }); };
+  const C = [], mk = (pi, dd, cat, reason, stage, x = {}) => { const t = ago(dd) + 14 * 36e5; C.push({ id: "c" + C.length, pid: "p" + pi, t, by: P[pi].vid, cat, reason, stage, org: x.org || "", plan: x.plan || 0, given: x.given || 0, reqAmt: x.req || 0, givenAmt: x.amt, decideAmt: x.dec ?? x.fund, fundAmt: x.fund, inkindAmt: x.ink, gapKind: x.gk, extAmt: x.ext, altSolved: x.alt, follow: x.follow || "", resolved: x.resolved, gapReason: x.gap || "", fail: x.fail || "", failAt: x.failAt, log: caseLog(t, P[pi].vid, stage, x) }); };
+  /* 예시 기록도 지금 단계까지의 처리 이력을 갖는다 */
+  const won = v => v.toLocaleString("ko-KR") + "원", caseLog = (t, vid, stage, x) => { const L = [{ t, s: 0, by: vid }], g = x.given ? x.given + 14 * 36e5 : 0, add = (s, at, note) => L.push({ t: at, s, by: "s0", note });
+    if (stage < 0) { add(1, t + 2 * 36e5, x.req ? "요청 " + won(x.req) : ""); add(-1, t + 2 * DAY, x.fail); return L; }
+    if (stage >= 1) add(1, t + 2 * 36e5, x.req ? "요청 " + won(x.req) : "요청 금액 미기록");
+    if (stage >= 2) add(2, t + 20 * 36e5, "사업비 결정 " + won(x.dec ?? x.fund));
+    if (stage >= 3) add(3, g, "지출 " + won(x.fund) + (x.ink ? " · 현물 " + won(x.ink) : ""));
+    if (stage >= 4) add(4, g + 18e5); if (stage >= 5) add(5, Math.min(x.given + 7 * DAY, ago(1)) + 15 * 36e5, (x.resolved ? "해결" : "미해결") + " · " + x.follow); return L; };
   mk(1, 3, "생필품", "생활 물품이 거의 떨어졌다고 하심", 0);
   mk(9, 1, "식사·식료품", "끼니를 거르는 날이 잦음", 1, { req: 120000 });
-  mk(6, 2, "생필품", "세제·화장지 부족", 2, { org: "r1", plan: ago(-2), req: 50000 });
+  mk(6, 2, "생필품", "세제·화장지 부족", 2, { org: "r1", plan: ago(-2), req: 50000, dec: 50000 });
   mk(13, 6, "난방·냉방", "보일러 고장, 전기장판에만 의존", 4, { org: "r2", plan: ago(3), given: ago(3), req: 150000, amt: 150000, fund: 100000, ink: 50000 });
   mk(4, 20, "식사·식료품", "반찬 지원 요청", 5, { org: "r0", plan: ago(15), given: ago(14), follow: "주 2회 반찬을 받고 계심. 끼니 거름 없어짐", resolved: true, req: 200000, amt: 160000, fund: 160000, ink: 0, gk: "ext", ext: 40000, gap: "나머지는 협력 반찬 나눔으로 채움" });
   mk(17, 9, "난방·냉방", "난방비 부담", 5, { org: "r2", plan: ago(6), given: ago(5), follow: "전기장판은 받았으나 보일러 고장은 그대로", resolved: false, req: 300000, amt: 100000, fund: 100000, ink: 0 });

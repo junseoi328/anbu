@@ -1,0 +1,8 @@
+{
+  "name": "anbu-org", "private": true, "type": "module",
+  "scripts": {
+    "build": "esbuild src.js --bundle --format=esm --minify --target=es2020 --outfile=public/app.js",
+    "test": "firebase emulators:exec --project demo-anbu --only firestore \"node test/rules.test.mjs\"",
+    "dev": "firebase emulators:start --project demo-anbu --only auth,firestore,hosting"
+  }
+}

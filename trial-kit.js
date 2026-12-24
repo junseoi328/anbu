@@ -33,7 +33,7 @@ const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 function trialStats(arm) {
   const ss = TRIAL.filter(s => s.arm === arm), done = ss.filter(s => s.finished), recs = done.flatMap(s => s.cases.filter(c => c.sec != null));
   const us = done.map(s => s.usability).filter(u => Array.isArray(u) && u.every(x => x >= 1 && x <= 5));
-  return { started: ss.length, finished: done.length, dropout: ss.length - done.length, cases: recs.length, missing: done.reduce((t, s) => t + s.cases.filter(c => c.sec == null).length, 0),
+  return { started: ss.length, finished: done.length, dropout: ss.length - done.length, cases: recs.length, tag: t => { let hit = 0, all = 0; for (const c of recs) (TRIAL_TAGS[c.id] || []).forEach((g, i) => { if (g === t) { all++; if (!(c.miss || []).includes(i)) hit++; } }); return all ? `${Math.round(hit / all * 100)}% (${hit}/${all})` : "측정 전"; }, missing: done.reduce((t, s) => t + s.cases.filter(c => c.sec == null).length, 0),
     medSec: med(recs.map(c => c.sec)), err: mean(recs.map(c => c.err)), omit: mean(recs.map(c => c.omit)), changed: recs.filter(c => c.changed).length, usab: us.length ? mean(us.map(u => mean(u))) : null, usN: us.length };
 }
 /* 참가자별 대응 비교: 두 방식을 모두 끝낸 참가자만 */
@@ -64,7 +64,7 @@ function trialHTML() {
     <button class="btn pri block" data-trialfinish>시험 마치기</button></section>`}
   <div class="sec"><h2>시험 결과</h2><small>기관 ${orgs}곳 · 참가자 ${ppl}명 · 입력된 기록만</small></div>
   <div class="tblw" tabindex="0" role="region" aria-label="방식별 시험 결과"><table class="scn-cmp"><thead><tr><th>지표</th><th>기존 방식</th><th>안부 출석부</th></tr></thead><tbody>
-   ${[["시작한 시험", A.started, B.started], ["끝낸 시험(이탈)", `${A.finished}(${A.dropout})`, `${B.finished}(${B.dropout})`], ["측정한 사례(미측정)", `${A.cases}(${A.missing})`, `${B.cases}(${B.missing})`], ["사례당 처리 시간 중앙값(초)", f(A.medSec, 0), f(B.medSec, 0)], ["사례당 잘못된 조치 평균", f(A.err), f(B.err)], ["사례당 누락(판정표 미수행) 평균", f(A.omit), f(B.omit)], ["판단을 바꾼 사례", A.cases ? A.changed : "측정 전", B.cases ? B.changed : "측정 전"], ["사용성 평균(1~5)", f(A.usab), f(B.usab)]].map(r => `<tr><th scope="row">${r[0]}</th><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("")}
+   ${[["시작한 시험", A.started, B.started], ["끝낸 시험(이탈)", `${A.finished}(${A.dropout})`, `${B.finished}(${B.dropout})`], ["측정한 사례(미측정)", `${A.cases}(${A.missing})`, `${B.cases}(${B.missing})`], ["사례당 처리 시간 중앙값(초)", f(A.medSec, 0), f(B.medSec, 0)], ["사례당 잘못된 조치 평균", f(A.err), f(B.err)], ["사례당 누락(판정표 미수행) 평균", f(A.omit), f(B.omit)], ["지원 전달 항목을 해낸 비율", A.tag("지원전달"), B.tag("지원전달")], ["인계 항목을 해낸 비율", A.tag("인계"), B.tag("인계")], ["판단을 바꾼 사례", A.cases ? A.changed : "측정 전", B.cases ? B.changed : "측정 전"], ["사용성 평균(1~5)", f(A.usab), f(B.usab)]].map(r => `<tr><th scope="row">${r[0]}</th><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("")}
   </tbody></table></div>
   <h3>참가자별 대응 비교</h3>${P.length ? `<div class="tblw" tabindex="0" role="region" aria-label="참가자별 비교"><table class="scn-cmp"><thead><tr><th>참가자</th><th>먼저 한 방식</th><th>처리 시간 차이(초, 안부−기존)</th><th>누락 차이</th></tr></thead><tbody>${P.map(p => `<tr><th scope="row">${esc(p.code)}</th><td>${p.first}</td><td class="n">${p.dSec == null ? "측정 전" : p.dSec}</td><td class="n">${p.dOmit}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">두 방식을 모두 마친 참가자가 아직 없습니다(측정 전).</p>`}
   ${TRIAL_V1 ? `<p class="note">이전 형식(교차 설계 전) 시험 기록 ${TRIAL_V1}건은 지우지 않고 이 기기에 그대로 두었습니다. 위 집계에는 포함하지 않습니다.</p>` : ""}<p class="note">방식별 5명 미만이면 차이를 효과로 해석하지 않습니다. 유의확률·신뢰구간은 계산하지 않습니다. 순서 효과를 줄이려고 방식 순서를 무작위로 배정합니다.</p>

@@ -1,0 +1,70 @@
+rules_version = '2';
+/* 안부 출석부 기관용 권한 규칙.
+   원칙: 초대받은 사람만, 자기 기관 것만, 담당자는 자기 사례만. 모든 변경에는 이력이 같은 묶음으로 남아야 하고, 이력은 아무도 고치거나 지울 수 없다. */
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return get(/databases/$(db)/documents/members/$(request.auth.uid)).data; }
+    function active() { return request.auth != null && exists(/databases/$(db)/documents/members/$(request.auth.uid)) && me().active == true; }
+    function inOrg(org) { return active() && me().org == org; }
+    function adminOf(org) { return inOrg(org) && me().role == 'admin'; }
+    function code(s) { return s is string && s.matches('^[A-Za-z0-9-]{1,16}$'); }
+    function day(s) { return s is string && s.matches('^(20[0-9]{2}-[0-9]{2}-[0-9]{2})?$'); }
+    function won(n) { return n == null || (n is int && n >= 0 && n <= 100000000); }
+    /* 전화번호·이메일처럼 보이는 글은 서버에서도 막는다 */
+    function text(s) { return s is string && s.size() <= 100 && !s.matches('(?s).*(01[016789][- .]?[0-9]{3,4}[- .]?[0-9]{4}|[0-9]{6}-?[1-8][0-9]{6}|@[A-Za-z0-9-]+[.]).*'); }
+
+    match /invites/{email} {
+      allow get: if (verified() && request.auth.token.email == email) || (active() && me().role == 'admin' && resource.data.org == me().org);
+      allow list: if active() && me().role == 'admin' && resource.data.org == me().org;
+      allow create: if adminOf(request.resource.data.org) && request.resource.data.keys().hasOnly(['org', 'role', 'code'])
+        && request.resource.data.role in ['admin', 'worker'] && code(request.resource.data.code) && email == email.lower();
+      allow delete: if adminOf(resource.data.org);
+    }
+    match /members/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || inOrg(resource.data.org));
+      allow list: if active() && resource.data.org == me().org;
+      allow create: if verified() && request.auth.uid == uid && exists(/databases/$(db)/documents/invites/$(request.auth.token.email))
+        && request.resource.data == {
+          'org': get(/databases/$(db)/documents/invites/$(request.auth.token.email)).data.org,
+          'role': get(/databases/$(db)/documents/invites/$(request.auth.token.email)).data.role,
+          'code': get(/databases/$(db)/documents/invites/$(request.auth.token.email)).data.code, 'active': true };
+      /* 관리자가 자기 권한을 스스로 바꾸거나 끄지 못하게 해 관리자가 0명이 되는 일을 막는다 */
+      allow update: if adminOf(resource.data.org) && request.auth.uid != uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role'])
+        && request.resource.data.active is bool && request.resource.data.role in ['admin', 'worker'];
+    }
+    match /orgs/{org}/cases/{id} {
+      function n() { return request.resource.data; }
+      function staffOk(uid) { return get(/databases/$(db)/documents/members/$(uid)).data.org == org && get(/databases/$(db)/documents/members/$(uid)).data.active == true; }
+      function shape() {
+        return n().keys().hasOnly(['elder', 'cat', 'assignee', 'stage', 'dates', 'req', 'dec', 'spent', 'refund', 'reason', 'result', 'proof', 'rev', 'by', 'at'])
+          && n().keys().hasAll(['elder', 'cat', 'assignee', 'stage', 'dates', 'rev', 'by', 'at'])
+          && code(n().elder) && n().cat in ['식사·식료품', '생필품', '난방·냉방', '주거환경', '이동 지원', '정서·사회참여', '보건·의료복지 연계', '기타']
+          && n().stage in [-1, 0, 1, 2, 3, 4] && n().dates.keys().hasOnly(['req', 'dec', 'give', 'recv', 'follow', 'end'])
+          && day(n().dates.get('req', 'x')) && day(n().dates.get('dec', '')) && day(n().dates.get('give', '')) && day(n().dates.get('recv', '')) && day(n().dates.get('follow', '')) && day(n().dates.get('end', ''))
+          && won(n().get('req', null)) && won(n().get('dec', null)) && won(n().get('spent', null)) && won(n().get('refund', null))
+          && (n().get('refund', null) == null || (n().get('spent', null) != null && n().refund <= n().spent))
+          && text(n().get('reason', '')) && n().get('result', '') in ['', '해결', '미해결'] && n().get('proof', false) is bool
+          && (n().get('result', '') == '' || n().stage == 4) && (n().stage != -1 || n().get('reason', '').size() > 0)
+          && n().by == request.auth.uid && n().at == request.time;
+      }
+      function logged() { return existsAfter(/databases/$(db)/documents/orgs/$(org)/logs/$(id + '_' + string(n().rev))); }
+      function mayEdit() { return me().role == 'admin' || resource.data.assignee == request.auth.uid; }
+      allow read: if inOrg(org) && (me().role == 'admin' || resource.data.assignee == request.auth.uid);
+      allow create: if inOrg(org) && shape() && logged() && n().rev == 1 && n().stage == 0 && staffOk(n().assignee) && (me().role == 'admin' || n().assignee == request.auth.uid);
+      /* rev가 정확히 1 늘어야 저장된다: 두 사람이 동시에 고치면 늦은 쪽이 거부된다. 단계는 한 칸씩만 */
+      allow update: if inOrg(org) && mayEdit() && shape() && logged() && n().rev == resource.data.rev + 1 && n().elder == resource.data.elder
+        && (n().stage == resource.data.stage || (resource.data.stage in [0, 1, 2, 3] && n().stage == resource.data.stage + 1) || (n().stage == -1 && resource.data.stage in [0, 1, 2]))
+        && (n().assignee == resource.data.assignee || staffOk(n().assignee));
+    }
+    match /orgs/{org}/logs/{id} {
+      function l() { return request.resource.data; }
+      function c() { return getAfter(/databases/$(db)/documents/orgs/$(org)/cases/$(l().case)).data; }
+      allow get: if inOrg(org) && (me().role == 'admin' || get(/databases/$(db)/documents/orgs/$(org)/cases/$(resource.data.case)).data.assignee == request.auth.uid);
+      allow list: if adminOf(org);
+      allow create: if inOrg(org) && l().keys().hasOnly(['case', 'rev', 'by', 'code', 'at', 'what', 'note', 'stage', 'assignee']) && id == l().case + '_' + string(l().rev)
+        && l().by == request.auth.uid && l().code == me().code && l().at == request.time && l().what is string && l().what.size() <= 40 && text(l().note)
+        && c().rev == l().rev && c().by == l().by && c().at == request.time && c().stage == l().stage && c().assignee == l().assignee;
+    }
+  }
+}

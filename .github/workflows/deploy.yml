@@ -35,6 +35,7 @@ jobs:
           for f in *.js; do node --check "$f" || exit 1; done
           node test/smoke.cjs .
           node test/regression.cjs .
+          node test/calc.cjs
           node tools/verify-data.cjs
           node tools/national/build.cjs
           node tools/national/welfare.cjs
