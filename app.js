@@ -39,6 +39,21 @@ let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
 let JUDGE = view === "judge" || (() => { try { return sessionStorage.getItem("anbu_judge") === "1" && JUDGE_VIEWS.includes(view); } catch (e) { return false; } })();
+/* 심사위원 화면은 이 브라우저의 업무 기록·시나리오를 읽지도 바꾸지도 않는다. 고정 가상 기록(seedData)과 대표안을 쓰고,
+   60초 체험에서 고른 A-01 결과를 지원 요청 1건으로 더해 성과·예산 단계 숫자에 잇는다. 저장하지 않음. */
+let JUDGE_BASE = null, JUDGE_PLAN = null;
+function judgeData() {
+  if (!JUDGE_BASE) { JUDGE_BASE = seedData(); JUDGE_BASE.me = "s0"; JUDGE_BASE.judgeDemo = true; }
+  const x = JUDGE_BASE; x.me = "s0"; x.cases = x.cases.filter(c => c.id !== "A-01");
+  if (typeof caseState !== "undefined" && caseState.log.length && !CASE_NODES[caseState.node] && caseState.r.req)
+    x.cases.push({ ...caseAsRecord(), id: "A-01", pid: "p1", t: Date.now() - 36e5, by: "s1", cat: "생필품", reason: "60초 체험 가상 사례 A-01", log: [] });
+  return x;
+}
+function withJudge(fn) {
+  if (JUDGE_ON) return fn();
+  const realD = D, realPlan = plan; D = judgeData(); plan = JUDGE_PLAN || { ...PLAN_DEFAULT }; JUDGE_ON = true;
+  try { return fn(); } finally { JUDGE_PLAN = plan; plan = realPlan; D = realD; JUDGE_ON = false; }
+}
 function setJudge(on) { JUDGE = on; try { on ? sessionStorage.setItem("anbu_judge", "1") : sessionStorage.removeItem("anbu_judge"); } catch (e) {} }
 let selDay = 0;            // 방문 탭: 오늘에서 며칠 전
 let pq = "", pf = "all";   // 대상자 검색어·필터
@@ -909,6 +924,7 @@ function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
   if (view === "judge") setJudge(true);
+  if (JUDGE && JUDGE_VIEWS.includes(view)) { app.innerHTML = judgeShellHTML(); document.getElementById("layer").innerHTML = ""; return; }
   if (!D.me || !D.staff.some(s => s.id === D.me) || view === "intro" || view === "judge") {
     if (view === "intro" || view === "judge") loginPick = null;
     app.innerHTML = loginHTML(); document.getElementById("layer").innerHTML = "";
@@ -917,7 +933,6 @@ function render() {
     return;
   }
   if (!TABS.some(t => t[0] === view) && !SUBVIEWS[view]) view = "home";
-  if (JUDGE && JUDGE_VIEWS.includes(view)) { app.innerHTML = judgeShellHTML(); document.getElementById("layer").innerHTML = ""; return; }
   const js = judgeAll(); syncAlerts(js); save();
   const open = openAlerts(js).length, me = staff(D.me);
   const myFeed = D.feed.filter(f => isAdmin() || f.to === D.me), seen = (D.seen || {})[D.me] || 0, unread = myFeed.filter(f => f.t > seen).length;
@@ -937,14 +952,15 @@ function render() {
   if (q) { q.addEventListener("input", () => { pq = q.value; }); liveFilter(q, ".list [data-q]", "pqEmpty", n => { const c = document.getElementById("pqn"); if (c) c.textContent = n; }); }
 }
 
-document.addEventListener("click", e => {
+document.addEventListener("click", e => { const jb = e.target.closest?.("button"); if (JUDGE && JUDGE_VIEWS.includes(view) && !(jb && (jb.dataset.quick !== undefined || jb.dataset.go === "judge"))) return withJudge(() => onAppClick(e)); return onAppClick(e); });
+function onAppClick(e) {
   const th = e.target.closest("img[data-photo]");
   if (th) { const r = D.R.find(x => x.id === th.dataset.photo); if (r) viewPhoto(r.photo, `${person(r.pid)?.name} · ${md(r.t)} ${hm(r.t)} 방문 사진`); return; }
   const b = e.target.closest("button,input[type=checkbox]"); if (!b) return;
   const d = b.dataset;
   if (d.pick !== undefined) { loginPick = d.pick || null; pin = ""; render(); scrollTo(0, 0); return; }
   if(handleLandingPreview(d))return;
-  if(d.tourstart!==undefined){D.me="s0";loginPick=null;save();setJudge(true);go("tour");return;}
+  if(d.tourstart!==undefined){loginPick=null;setJudge(true);go("tour");return;}
   if(d.print!==undefined){window.print();return;}
   if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo","summary"].includes(d.entry)){if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
   if(handleGeo(d))return;
@@ -1013,14 +1029,13 @@ document.addEventListener("click", e => {
   if (d.act === "logout") { D.me = null; loginPick = null; pin = ""; save(); render(); return; }
   if (d.act === "theme") { const cur = document.documentElement.dataset.theme; const nx = cur === "dark" ? "light" : "dark"; if (nx) document.documentElement.dataset.theme = nx; else delete document.documentElement.dataset.theme; try { nx ? localStorage.setItem("anbu_theme", nx) : localStorage.removeItem("anbu_theme"); } catch (_) {} render(); return; }
   if (d.act === "reset") { if(!confirm("이 기기의 모의 입력 기록을 초기화할까요?"))return;resetData(); selDay = 0; vtab = 0; wk = 0; pf = "all"; pq = ""; render(); toast("예시 데이터로 되돌렸어요"); return; }
-});
+}
 /* 심사위원용 독립 화면: 담당자 알림·하단 메뉴 없이 체험 → 사업비 → 성과 → A4 요약 */
 function judgeShellHTML() {
-  const js = judgeAll(); syncAlerts(js); save();
-  const body = { tour: tourHTML, plan: planHTML, evaluation: evaluationHTML, summary: summaryHTML }[view](js);
+  const body = withJudge(() => { const js = judgeAll(); syncAlerts(js); return { tour: tourHTML, plan: planHTML, evaluation: evaluationHTML, summary: summaryHTML }[view](js); });
   const steps = [["tour", "60초 체험"], ["plan", "사업비·배분 설계"], ["evaluation", "성과 검증과 한계"], ["summary", "A4 사업 요약"]];
   return `<div class="wrap judge-shell view-${view}${view === "tour" ? "" : " wide"}"><div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div><button class="btn sm" data-go="judge">사업 소개</button></div>
-    <div class="demo-strip">심사위원 체험 · 가상 사례 · 실제 전송·지급·개인정보 없음</div>
+    <div class="demo-strip">심사위원 체험 · 고정 가상 기록(이 브라우저의 업무 기록과 별개) · 실제 전송·지급·개인정보 없음</div>
     <nav class="judge-steps" aria-label="심사위원 체험 순서">${steps.map(([k, t], i) => `<button data-go="${k}" ${k === view ? 'aria-current="page" class="on"' : ""}><span>${i + 1}</span>${t}</button>`).join("")}</nav>
     <main id="view">${body}</main>
     <p class="judge-exit"><button class="link" data-quick="s0">현장 업무 화면(담당자용)으로 가기</button></p></div>`;

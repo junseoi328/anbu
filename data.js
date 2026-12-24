@@ -145,6 +145,7 @@ function refreshDemoDates(data) {
 refreshDemoDates(D);
 /* 저장 실패를 삼키지 않는다: 실패하면 화면에 알리고 false를 돌려준다 */
 function save() {
+  if (D && D.judgeDemo) return true; /* 심사위원 체험용 고정 가상 기록은 저장하지 않는다 */
   try { localStorage.setItem(KEY, JSON.stringify(D)); saveFailed = false; return true; }
   catch (e) { if (!saveFailed && typeof toast === "function") toast("이 기기에 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요."); saveFailed = true; return false; }
 }

@@ -45,7 +45,8 @@ function cleanPlan(x){const o={...PLAN_DEFAULT};if(x&&typeof x==="object")for(co
 function upgradeOldDefault(p){const old={...PLAN_DEFAULT,...PLAN_PRESETS[1].p};return Object.keys(PLAN_DEFAULT).every(k=>p[k]===old[k])?{...PLAN_DEFAULT}:p;}
 function loadScenario(){try{const x=JSON.parse(localStorage.getItem(SCN_KEY)||"null");if(x&&x.current)return {cur:upgradeOldDefault(cleanPlan(x.current)),saved:(Array.isArray(x.saved)?x.saved:[]).slice(0,8).map(r=>({name:String(r.name||"시나리오").slice(0,40),t:+r.t||0,plan:cleanPlan(r.plan)}))};}catch(e){}return {cur:{...PLAN_DEFAULT},saved:[]};}
 let SCN=loadScenario(),plan=SCN.cur,scnCmp=null;
-function saveScenario(){SCN.cur=plan;try{localStorage.setItem(SCN_KEY,JSON.stringify({current:plan,saved:SCN.saved}));return true;}catch(e){if(typeof toast==="function")toast("시나리오를 이 기기에 저장하지 못했어요");return false;}}
+let JUDGE_ON=false;
+function saveScenario(){if(JUDGE_ON)return true;SCN.cur=plan;try{localStorage.setItem(SCN_KEY,JSON.stringify({current:plan,saved:SCN.saved}));return true;}catch(e){if(typeof toast==="function")toast("시나리오를 이 기기에 저장하지 못했어요");return false;}}
 const scnName=p=>`${p.scope} ${p.participants}명 · ${p.months}개월 · 인력 ${p.staff}명`;
 function scnMetrics(p){const v=calculatePlan(p),w=workloadPlan({...p,callShare:p.callShare/100});return [["참여 정원",p.participants+"명"],["기간",p.months+"개월"],["총 사업비",fmtWon(v.total)],["1인당",fmtWon(v.per)],["주당 확인 업무",Math.round(w.weeklyHours)+"시간"],["필요 인력",w.requiredStaff+"명"],["투입 인력 가동률",p.staff&&p.staffHoursPerWeek?Math.round(w.weeklyHours/(p.staff*p.staffHoursPerWeek)*100)+"%":"—"],["정원 0명 동",v.rows.filter(r=>!r.slots).length+"개"]];}
 function scenarioHTML(){const cur=scnMetrics(plan),cmp=scnCmp!=null&&SCN.saved[scnCmp]?scnMetrics(SCN.saved[scnCmp].plan):null;
