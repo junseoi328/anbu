@@ -390,6 +390,27 @@ ok("첫 화면: 기존 사업 비교·통계 근거·확장 계획은 접고, �
   run(`D.me="s0";view="alerts";render()`); const a = run(`document.getElementById("app").innerHTML`); assert.ok(a.includes("ibx-st") && a.includes("ibx-who"));
 });
 
+ok("심사위원 화면은 업무 기록과 분리: 예전 기록(금액 없음)·다른 담당자로 로그인한 브라우저와 새 브라우저에서 같은 숫자, 업무 기록은 그대로", () => {
+  const shot = r => { r(`view="judge";render()`); r(`clickData({tourstart:""})`); const out = {}; for (const v of ["plan", "evaluation", "summary"]) { r(`go("${v}")`); out[v] = r(`document.getElementById("app").innerHTML`); } return out; };
+  const a = boot(); a.run(`D.me=null;save()`); const fresh = shot(a.run);
+  const b0 = boot(); b0.run(`D.me="s3";D.cases.forEach(c=>{c.reqAmt=0;delete c.givenAmt;delete c.fundAmt;delete c.inkindAmt;delete c.gapKind;delete c.extAmt;delete c.altSolved;});plan={...plan,scope:"검단구",participants:37};saveScenario();save()`);
+  const b = boot({ stored: Object.fromEntries(b0.mem) }); const before = b.run(`JSON.stringify({me:D.me,cases:D.cases,plan})`); const legacy = shot(b.run);
+  const strip = h => h.replace(/\d+월 \d+일|\d+\/\d+ \d+:\d+/g, "");
+  for (const v of ["plan", "evaluation", "summary"]) assert.equal(strip(legacy[v]), strip(fresh[v]), v + " 숫자가 브라우저 기록에 따라 달라짐");
+  assert.ok(fresh.evaluation.includes("다음 차수안") && !fresh.evaluation.includes("변경안을 만들지 않습니다"), "예산 변경안 전후 비교가 보임");
+  assert.ok(fresh.evaluation.includes("고정 가상 기록") && fresh.plan.includes("14,721,000원"), "대표안·가상 기록 표시");
+  b.run(`go("home")`); assert.equal(b.run(`JSON.stringify({me:D.me,cases:D.cases,plan})`), before, "업무 기록·로그인·시나리오는 그대로");
+  assert.ok(b.run(`unmetNeedsHTML(D.cases)`).includes("추가 조사 필요"), "업무 화면은 금액 미기록이면 그대로 '추가 조사 필요'");
+});
+ok("60초 체험에서 고른 결과가 심사위원 성과·예산 단계 숫자로 이어짐", () => {
+  const { run } = boot(); run(`view="judge";render()`); run(`clickData({tourstart:""})`);
+  run(`go("evaluation")`); const h0 = run(`document.getElementById("app").innerHTML`); assert.ok(h0.includes("생활 문제 해결률 1/2건"));
+  run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`); run(`go("evaluation")`);
+  const h1 = run(`document.getElementById("app").innerHTML`); assert.ok(h1.includes("생활 문제 해결률 2/3건"), "A-01 해결이 더해짐");
+  const k = JSON.parse(run(`withJudge(()=>JSON.stringify(supportKPI(D.cases.filter(c=>c.t>=Date.now()-30*864e5))))`)); assert.equal(k.fundSum, 420000, "사업비 집행에 A-01 6만 원 포함");
+  assert.ok(!run(`JSON.stringify(D.cases)`).includes("A-01"), "업무 기록에는 들어가지 않음");
+});
+
 console.log("3차 P1: 적응형 배정");
 ok("적응형: 여유면 인력·이동 반영과 같고, 부족하면 본인 요청을 지키면서 다른 우선순위 방식보다 전체 배정률이 높음(합성)", () => {
   const { run } = boot(); const sw = o => JSON.parse(run(`JSON.stringify(sweepStrategies(${JSON.stringify(o)},[1,2,3,4,5,6,7,8,9,10]).map(r=>({k:r.key,on:r.onTime.mean,self:r.selfHelpOnTime.mean})))`));

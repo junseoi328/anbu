@@ -26,7 +26,7 @@ firebase deploy --only hosting:anbu --project stroke-web-1fa90
 
 ## 배포 후 확인
 1. https://anbu-chulseokbu.web.app/ 를 시크릿 창으로 열어 첫 화면 문구가 "안부에서 끝나지 않고, 지원이 전달될 때까지."인지 확인
-2. 개발자 도구 → Application → Service Workers에서 캐시 이름이 `anbu-v13-20261224-32`인지 확인
+2. 개발자 도구 → Application → Service Workers에서 캐시 이름이 `anbu-v13-20261224-33`인지 확인
 3. 관리자 체험 → 더보기 → 실험실에서 '돌봄 배분 엔진' 표가 보이는지 확인
 
 ## 되돌리기
