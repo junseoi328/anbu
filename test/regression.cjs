@@ -409,6 +409,9 @@ ok("60초 체험에서 고른 결과가 심사위원 성과·예산 단계 숫�
   const h1 = run(`document.getElementById("app").innerHTML`); assert.ok(h1.includes("생활 문제 해결률 2/3건"), "A-01 해결이 더해짐");
   const k = JSON.parse(run(`withJudge(()=>JSON.stringify(supportKPI(D.cases.filter(c=>c.t>=Date.now()-30*864e5))))`)); assert.equal(k.fundSum, 420000, "사업비 집행에 A-01 6만 원 포함");
   assert.ok(!run(`JSON.stringify(D.cases)`).includes("A-01"), "업무 기록에는 들어가지 않음");
+  assert.ok(h1.includes("위 지표에 지원 요청 1건으로 포함") && !h1.includes("위 합성 지표와 별도"), "심사위원 화면 문구가 실제 계산과 맞음");
+  run(`setJudge(false);D.me="s0";go("evaluation")`); const h2 = run(`document.getElementById("app").innerHTML`);
+  assert.ok(h2.includes("업무 기록 지표에는 포함하지 않음"), "업무 화면에서는 포함하지 않는다고 표시");
 });
 
 console.log("3차 P1: 적응형 배정");
