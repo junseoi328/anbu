@@ -1199,3 +1199,32 @@ ol.nat-demand small{display:block;font-size:13px;line-height:1.5;color:var(--sub
  .home-side .w .full{grid-column:1/-1}
 }
 .focus-status{white-space:nowrap}
+/* 심사위원 체험: 담당자 메뉴 없이 4단계만 */
+.judge-shell{padding-bottom:32px}
+.judge-shell .top .btn{min-height:44px}
+.judge-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+.judge-steps button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;line-height:1.25;padding:6px 6px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:left}
+.judge-steps button span{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--line)}
+.judge-steps button.on{border-color:var(--ball);font-weight:600}
+.judge-steps button.on span{background:var(--ball);color:#fff}
+.judge-exit{text-align:center;margin-top:18px}
+.case-next{display:grid;gap:8px;margin:8px 0 12px}
+@media (max-width:430px){.judge-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 업무 목록: 기한과 담당·지역을 두 줄로, 좁은 화면 상태 필터는 2×2 */
+.ibx-sub .ibx-when,.ibx-sub .ibx-who{display:block}
+.ibx-sub .ibx-who{color:var(--ink-2,#4A4D52)}
+@media (max-width:430px){.ibx-filters .ibx-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ibx-filters .ibx-st .chip{justify-content:center}}
+/* 첫 화면: 핵심 메시지 뒤 세부 근거·확장 계획은 접기 */
+.landing-more{border:1px solid var(--ll);border-radius:13px;background:var(--lc);margin-top:12px;overflow:hidden}
+.landing-more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;min-height:54px;cursor:pointer;color:var(--li);font-size:14px}
+.landing-more>summary::-webkit-details-marker{display:none}
+.landing-more>summary small{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+.landing-more[open]>summary .land-expand{transform:rotate(180deg)}
+.landing-more>section{margin:0;padding:4px 14px 16px;border:0}
+@media (max-width:430px){
+ .flow-steps li p{display:none}
+ .flow-steps{gap:6px}.flow-steps li{align-items:center;padding:0}.flow-steps li:not(:last-child)::after{top:32px;bottom:-6px}
+ .landing-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .landing-link small,.landing-link .land-chevron{display:none}
+ .landing-link{min-height:56px}
+}

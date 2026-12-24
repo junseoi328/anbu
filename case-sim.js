@@ -73,7 +73,7 @@ function caseResultHTML() {
    ${caseIndicatorsHTML()}
    <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 사업비·현물 ${fmtWon(r.given)}${r.ext ? ` + 외부 자원 ${fmtWon(r.ext)}` : ""} · 남은 금액 처리: ${esc(r.gap)}</li>` : (r.unmet || []).map(u => `<li>미충족 수요: ${esc(u)} → 다음 배분 계획 검토</li>`).join("")}</ul>
    <p class="note">합성 사례의 선택 결과입니다. 실제 현장 검증 전이며 실제 성과가 아닙니다.</p>
-   <div class="row"><button class="btn pri" data-casereset>다른 선택으로 다시</button><button class="btn" data-go="evaluation">성과 지표 보기</button></div></div>`;
+   <h3>다음으로 볼 것</h3><div class="case-next"><button class="btn pri" data-go="plan">사업비·배분 설계</button><button class="btn" data-go="evaluation">성과 검증과 한계</button><button class="btn" data-go="summary">A4 사업 요약</button></div><button class="btn sm" data-casereset>다른 선택으로 다시</button></div>`;
 }
 function caseSimHTML() {
   const n = CASE_NODES[caseState.node], steps = ["발견", "직접 확인", "생활 수요", "자원 연결", "제공·수령", "후속 확인"];
