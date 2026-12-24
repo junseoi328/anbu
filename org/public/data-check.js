@@ -3,6 +3,8 @@
 const DC_COLS = ["사례ID", "요청일", "지원유형", "담당자코드", "지원결정일", "전달일", "수령확인일", "미수령사유", "사후확인결과"];
 const DC_BAN = /이름|성명|전화|연락처|휴대|핸드폰|이메일|주소|주민|생년|병명|진단|질환|장애/;
 const DC_PERSONAL = [/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/, /\d{6}[-\s]?[1-8]\d{6}/, /[\w.+-]+@[\w-]+\.\w+/, /\d{1,4}동\s?\d{1,4}호/];
+/* 다시 연락할 필요가 없는 사유만 종결로 본다. "연락 안 됨", "부재", "입원"처럼 다시 해야 하는 일은 사유가 있어도 미처리로 센다 */
+const DC_CLOSED = /거절|거부|원치 ?않|원하지 ?않|사망|이사|전출|취소|철회|중복|대상 ?아님|다른 ?(자원|기관)|타 ?기관/;
 const DC_DAY = 864e5, DC_DUE = 14, DC_FOLLOW = 7;
 function dcParse(text) {
   const rows = []; let row = [], cell = "", q = false; const s = String(text).replace(/^\ufeff/, "");
@@ -43,12 +45,12 @@ function dcCheck(rows, today = dcToday()) {
   return { total: rows.length - 1, ok, errs, gaps, extra: head.filter(h => h && !DC_COLS.includes(h)), stats: dcStats(ok, today) };
 }
 function dcStats(L, today = dcToday()) {
-  const n = L.length, recv = L.filter(x => x.recv != null), open = L.filter(x => x.recv == null && !x.why), res = recv.filter(x => x.res), days = (a, b) => dcMed(L.filter(x => x[a] != null && x[b] != null).map(x => (x[b] - x[a]) / DC_DAY)), cats = new Map(), why = new Map();
-  for (const x of L) { const c = x.cat || "유형 없음", o = cats.get(c) || { n: 0, recv: 0, open: 0 }; o.n++; if (x.recv != null) o.recv++; else if (!x.why) o.open++; cats.set(c, o); if (x.recv == null && x.why) why.set(x.why, (why.get(x.why) || 0) + 1); }
-  return { n, gap: L.filter(x => x.gap).length, recv: recv.length, late: open.filter(x => today - x.req > DC_DUE * DC_DAY).length, open: open.length, solved: res.filter(x => x.res === "해결").length, res: res.length, wait: days("req", "recv"), dec: days("req", "dec"), give: days("dec", "give"), cats: [...cats].sort((a, b) => b[1].n - a[1].n), why: [...why].sort((a, b) => b[1] - a[1]) };
+  const n = L.length, recv = L.filter(x => x.recv != null), over = x => x.closed ?? DC_CLOSED.test(x.why || ""), open = L.filter(x => x.recv == null && !over(x)), res = recv.filter(x => x.res), days = (a, b) => dcMed(L.filter(x => x[a] != null && x[b] != null).map(x => (x[b] - x[a]) / DC_DAY)), cats = new Map(), why = new Map();
+  for (const x of L) { const c = x.cat || "유형 없음", o = cats.get(c) || { n: 0, recv: 0, open: 0 }; o.n++; if (x.recv != null) o.recv++; else if (!over(x)) o.open++; cats.set(c, o); if (x.recv == null && x.why) why.set(x.why, (why.get(x.why) || 0) + 1); }
+  return { n, gap: L.filter(x => x.gap).length, recv: recv.length, late: open.filter(x => today - x.req > DC_DUE * DC_DAY).length, open: open.length, retry: open.filter(x => x.why).length, solved: res.filter(x => x.res === "해결").length, res: res.length, wait: days("req", "recv"), dec: days("req", "dec"), give: days("dec", "give"), cats: [...cats].sort((a, b) => b[1].n - a[1].n), why: [...why].sort((a, b) => b[1] - a[1]) };
 }
 const dcPct = (a, b) => b ? `${(a / b * 100).toFixed(1)}% (${a}/${b}건)` : "기록 없음", dcDays = v => v == null ? "기록 없음" : v + "일";
-const DC_KPI = [["기록 누락률", s => dcPct(s.gap, s.n), "필수 항목이 하나라도 빠진 건 ÷ 오류 없는 기록"], ["수령 확인율", s => dcPct(s.recv, s.n), "수령 확인 ÷ 전체 요청(대기 포함)"], ["요청부터 수령까지", s => dcDays(s.wait), "중앙값. 아직 받지 못한 건은 넣지 않음"], ["요청부터 결정까지", s => dcDays(s.dec), "중앙값"], ["결정부터 전달까지", s => dcDays(s.give), "중앙값"], ["기한 넘긴 미처리", s => s.late + "건", `요청 뒤 ${DC_DUE}일이 지났는데 수령도 종결도 안 된 건`], ["아직 진행 중", s => s.open + "건", "수령 확인도 미수령 사유도 없는 건"], ["생활 문제 해결률", s => dcPct(s.solved, s.res), "해결 ÷ (해결 + 미해결). 결과가 없는 건은 뺌"]];
+const DC_KPI = [["기록 누락률", s => dcPct(s.gap, s.n), "필수 항목이 하나라도 빠진 건 ÷ 오류 없는 기록"], ["수령 확인율", s => dcPct(s.recv, s.n), "수령 확인 ÷ 전체 요청(대기 포함)"], ["요청부터 수령까지", s => dcDays(s.wait), "중앙값. 아직 받지 못한 건은 넣지 않음"], ["요청부터 결정까지", s => dcDays(s.dec), "중앙값"], ["결정부터 전달까지", s => dcDays(s.give), "중앙값"], ["기한 넘긴 미처리", s => s.late + "건", `요청 뒤 ${DC_DUE}일이 지났는데 수령도 종결도 안 된 건`], ["아직 진행 중", s => s.open + "건" + (s.retry ? ` (연락 안 됨 등 ${s.retry}건 포함)` : ""), "수령도 종결도 안 된 건. 거절·이사·사망·취소처럼 끝난 사유만 종결로 봄"], ["생활 문제 해결률", s => dcPct(s.solved, s.res), "해결 ÷ (해결 + 미해결). 결과가 없는 건은 뺌"]];
 /* 5건 미만은 사람이 짐작될 수 있어 내보내는 표에서 숫자를 가린다 */
 const dcSmall = n => n < 5 ? "5건 미만" : n;
 let DC = { a: null, b: null };

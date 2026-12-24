@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261224-48", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261225-49", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -735,7 +735,7 @@ function nbrSheet(pid) {
 /* 화면 및 운영 기능 */
 const TC = [["dusk", "노을"], ["sea", "바다"], ["leaf", "모카"], ["plum", "자두"]];
 const WX = { cold: "한파", heat: "폭염" };
-/* 지원 연계 — 방문에서 나온 '생활 물품 지원 필요'를 나눔 배분(사랑의열매 등)까지 이어서 끝까지 추적 */
+/* 지원 연계 — 방문에서 나온 '생활 물품 지원 필요'를 나눔 배분까지 이어서 끝까지 추적 */
 const SUPST = ["지원 필요 발견", "관리자 검토", "기관 연계(모의)", "지원 제공", "본인 수령 확인", "사후 확인 완료"];
 const SUPC = ["c-orange", "c-indigo", "c-blue", "c-teal", "c-green", "c-green"];
 let supF = "open";

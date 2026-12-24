@@ -4,7 +4,7 @@ function summaryHTML(){
  const p=plan,v=calculatePlan(p),c=planChecks(p),w=c.w,d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey;
  const eo=engineFromPlan(),sw=sweepStrategies(eo,ENGINE_SEEDS),pc=x=>Math.round(x*100)+"%",t=districtTotals(d0.dongs),b=typeof EXPERIMENTS!=="undefined"?Object.values(EXPERIMENTS.bands):null;
  return `<article class="summary-doc">
- <header class="summary-head"><p class="summary-kicker">사랑의열매 배분사업 아이디어 제안</p><h1>안부 출석부</h1><p class="summary-one">홀로 사는 어르신의 안부 확인에서 나온 어려움이 실제 지원, 본인 수령, 문제 해결까지 이어졌는지 끝까지 기록하는 돌봄 배분사업</p><button class="btn pri summary-print" data-print>인쇄 또는 PDF 저장</button></header>
+ <header class="summary-head"><p class="summary-kicker">독거노인 돌봄 배분사업 제안</p><h1>안부 출석부</h1><p class="summary-one">홀로 사는 어르신의 안부 확인에서 나온 어려움이 실제 지원, 본인 수령, 문제 해결까지 이어졌는지 끝까지 기록하는 돌봄 배분사업</p><button class="btn pri summary-print" data-print>인쇄 또는 PDF 저장</button></header>
  <section><h2>1. 문제</h2><ul>
   <li>인천 서구(현 서해구·검단구)에는 독거노인 <b>${fmtNum(t.alone)}명</b>이 삽니다(2025년 12월 31일, 공공데이터포털 ${esc(d0.id||"15090750")}). 2023년 노인실태조사에서 독거노인의 <b>${s.difficulty[0]}%</b>가 생활에 어려움이 있다고 답했습니다(노인부부 ${s.difficulty[1]}%).</li>
   <li>안부 확인은 이미 여러 기관이 합니다. 다만 담당자가 바뀌면 기록이 끊기거나, 지원을 정한 뒤 어르신이 실제로 받았는지 남지 않을 수 있다고 봅니다. 전담사회복지사 4명을 면접한 연구에도 동료가 해마다 바뀌고 한두 시간 서류로 인수인계를 받았다는 말이 나옵니다(김지혜 외, 2024, 산업융합연구 22권 8호). 수령 기록이 빠지는지는 1단계에서 먼저 확인할 가설입니다.</li></ul></section>
