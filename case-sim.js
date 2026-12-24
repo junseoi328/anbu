@@ -14,8 +14,8 @@ const CASE_NODES = {
     ["생필품 지원 요청 등록(8만 원)", "resource", { need: "생필품", req: 80000, log: "지원 요청: 생필품 8만 원" }],
     ["지원 필요 없음으로 기록", "follow", { need: "없음(본인 판단 존중)", log: "지원 필요 없음 — 1주 후 안부만 확인" }]] },
   resource: { stage: "자원 연결", text: "남은 생활지원 사업비는 6만 원, 요청 물품은 8만 원입니다. 협력 푸드뱅크에는 재고가 있습니다(합성 가정).", opts: [
-    ["푸드뱅크 현물 연계", "give", { resource: "협력기관 현물(사업비 0원)", given: 80000, log: "협력 푸드뱅크 현물 연계" }],
-    ["사업비 6만 원 지급 + 부족분 대기", "give", { resource: "사업비 6만 원, 2만 원 부족", given: 60000, unmet: "생필품 2만 원 부족", log: "사업비 6만 원 지급 결정, 부족분 미충족 수요로 기록" }]] },
+    ["푸드뱅크 현물 연계", "give", { resource: "협력기관 현물(사업비 0원)", given: 80000, fund: 0, inkind: 80000, log: "협력 푸드뱅크 현물 연계(사업비 0원, 현물 8만 원)" }],
+    ["사업비 6만 원 지급 + 부족분 대기", "give", { resource: "사업비 6만 원, 2만 원 부족", given: 60000, fund: 60000, inkind: 0, unmet: "생필품 2만 원 부족", log: "사업비 6만 원 지급 결정, 부족분 미충족 수요로 기록" }]] },
   give: { stage: "제공·수령", text: "물품을 전달하러 갑니다. 어떤 상황으로 진행할까요?", opts: [
     ["본인 수령 확인", "follow", { received: "본인 수령 확인", got: true, log: "본인 수령 확인 기록" }],
     ["수령 거절(본인이 원치 않음)", "end", { received: "수령 거절", unmet: "생필품(거절 사유 확인 필요)", log: "수령 거절 — 미지원 사유 기록, 강요하지 않음" }],
@@ -27,28 +27,37 @@ const CASE_NODES = {
 let caseState = { node: "start", r: {}, log: [] };
 /* 금액이 덜 채워진 채 '해결'을 고르면 남은 금액을 어떻게 처리했는지가 함께 기록된다(사유 없는 해결 금지). */
 const CASE_GAP_OPTS = [
-  ["해결됨: 남은 2만 원은 다른 자원(이웃 나눔)으로 채움", "end", { follow: "해결 확인", resolved: true, gap: "다른 자원으로 채움", log: "후속 확인: 해결 — 부족분 2만 원은 다른 자원으로 채움" }],
-  ["해결됨: 본인과 요청을 6만 원으로 조정", "end", { follow: "해결 확인", resolved: true, gap: "요청 조정(본인 동의)", log: "후속 확인: 해결 — 본인 동의로 요청을 6만 원으로 조정" }],
-  ["해결됨: 본인이 추가 지원을 원치 않음", "end", { follow: "해결 확인", resolved: true, gap: "본인이 추가 지원 원치 않음", log: "후속 확인: 해결 — 본인이 추가 지원을 원치 않음(기록)" }],
+  ["해결됨: 남은 2만 원은 다른 자원(이웃 나눔)으로 채움", "end", { follow: "해결 확인", resolved: true, gap: "다른 자원으로 채움", gk: "ext", ext: 20000, log: "후속 확인: 해결 — 부족분 2만 원은 다른 자원으로 채움" }],
+  ["해결됨: 본인과 요청을 6만 원으로 조정", "end", { follow: "해결 확인", resolved: true, gap: "요청 조정(본인 동의)", gk: "adjust", log: "후속 확인: 해결 — 본인 동의로 요청을 6만 원으로 조정" }],
+  ["해결됨: 본인이 추가 지원을 원치 않음", "end", { follow: "해결 확인", resolved: true, gap: "본인이 추가 지원 원치 않음", gk: "decline", log: "후속 확인: 해결 — 본인이 추가 지원을 원치 않음(기록)" }],
   ["여전히 부족", "end", { follow: "미해결", resolved: false, unmet: "생필품 지속 부족", log: "후속 확인: 미해결 → 다음 배분 검토로 넘김" }]];
 function caseOpts(node) { const n = CASE_NODES[node], r = caseState.r; if (!n) return []; return node === "follow" && r.req && r.given != null && r.given < r.req && r.received !== "수령 거절" ? CASE_GAP_OPTS : n.opts; }
 function caseChoose(i) {
   const n = CASE_NODES[caseState.node], o = caseOpts(caseState.node); if (!n || !o[i]) return false;
   const [label, next, eff] = o[i], r = caseState.r;
-  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow", "req", "given", "gap"]) if (eff[k]) r[k] = eff[k];
+  for (const k of ["owner", "contact", "need", "resource", "received", "consent", "follow", "req", "given", "gap", "gk", "ext"]) if (eff[k]) r[k] = eff[k];
+  for (const k of ["fund", "inkind"]) if (eff[k] !== undefined) r[k] = eff[k];
   if (eff.got) r.got = true; if (eff.resolved !== undefined) r.resolved = eff.resolved;
   if (eff.late) r.late = (r.late || 0) + eff.late; if (eff.unmet) (r.unmet = r.unmet || []).push(eff.unmet);
   caseState.log.push({ stage: n.stage, label, note: eff.log }); caseState.node = next; return true;
 }
 /* 체험 사례 하나가 평가 지표에서 어떻게 보이는지: 수령과 해결, 지원 금액과 충족률을 따로 센다 */
-function caseIndicators() {
-  const r = caseState.r, req = r.req || 0, given = r.given || 0, fill = req ? given / req : null;
-  const recv = r.received === "수령 거절" ? "거절(미지원)" : r.got ? (fill != null && fill < 1 ? "부분 수령" : "수령") : req ? "확인 전" : "해당 없음";
-  return [["직접 확인", r.contact ? "완료(" + r.contact + ")" : "미완료"], ["요청 금액", req ? fmtWon(req) : "해당 없음"], ["지원 금액(현물 환산 포함)", req ? fmtWon(r.received === "수령 거절" ? 0 : given) : "해당 없음"],
-    ["금액 충족률", fill == null ? "해당 없음" : r.received === "수령 거절" ? "0%" : Math.round(fill * 100) + "%"], ["미충족 금액", req ? fmtWon(r.received === "수령 거절" ? req : Math.max(0, req - given)) : "해당 없음"],
-    ["수령 확인", recv], ["남은 금액 처리", req && given < req && r.received !== "수령 거절" ? (r.gap || (r.resolved === false ? "다음 배분 검토" : "후속 확인 전")) : "해당 없음"], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : r.received === "수령 거절" ? "미해결(거절)" : "확인 전"]];
+/* 체험 사례를 기관 기록과 같은 형태로 바꿔 공통 계산(caseMoney)에 넣는다. 성과 지표와 같은 식으로 계산된다. */
+function caseAsRecord() {
+  const r = caseState.r, refused = r.received === "수령 거절";
+  return { reqAmt: r.req || 0, stage: refused ? -1 : r.got ? (r.resolved !== undefined ? 5 : 4) : r.req && r.given != null ? 3 : r.req ? 1 : 0, failAt: refused ? 3 : undefined, fail: refused ? "수령 거절" : "",
+    givenAmt: r.given, fundAmt: r.fund, inkindAmt: r.inkind, resolved: r.resolved, gapKind: r.gk, extAmt: r.ext, gapReason: r.gap || "" };
 }
-function caseIndicatorsHTML(title = "평가 지표에 반영되는 방식") { return `<h3>${title}</h3><table class="scn-cmp"><tbody>${caseIndicators().map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="note">수령을 해결로 세지 않습니다. 부분 수령은 '지원 건수'에는 1건이지만 금액 충족률·해결 여부에서는 따로 보입니다.</p>`; }
+function caseIndicators() {
+  const r = caseState.r, x = caseMoney(caseAsRecord()), w = v => v == null ? "미기록" : fmtWon(v), p = (a, b) => a == null || !b ? "해당 없음" : fmtRate(a / b);
+  if (!r.req) return [["직접 확인", r.contact ? "완료(" + r.contact + ")" : "미완료"], ["지원 요청", "해당 없음"], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : "확인 전"]];
+  const recv = r.received === "수령 거절" ? "거절(미지원)" : r.got ? (x.short > 0 ? "부분 수령" : "수령") : "확인 전";
+  return [["직접 확인", r.contact ? "완료(" + r.contact + ")" : "미완료"], ["최초 요청 금액", fmtWon(x.req)], ["사업비 지원", r.got ? w(x.fund) : "0원"], ["협력기관 현물", r.got ? w(x.inkind) : "0원"], ["외부 자원(부족분)", x.kind === "ext" ? w(x.ext) : "0원"],
+    ["사업비 부담 비율", r.got ? p(x.fund, x.req) : "0%"], ["총수요 충족률", x.met == null ? (x.state === "pending" ? "후속 확인 전" : "해당 없음") : p(x.met, x.adjReq) + (x.kind === "adjust" ? " (조정한 요청 " + fmtWon(x.adjReq) + " 기준)" : "")],
+    ["실제 남은 수요", x.need == null ? "미기록" : fmtWon(x.need) + (x.kind === "decline" && x.short ? " (부족분 " + fmtWon(x.short) + "은 본인이 원치 않아 추가 지원 대상 아님)" : x.state === "pending" ? " (후속 확인 전 잠정)" : "")],
+    ["수령 확인", recv], ["남은 금액 처리", x.short > 0 && r.received !== "수령 거절" ? (GAP_KINDS[x.kind] || (r.resolved === false ? "다음 배분 검토" : "후속 확인 전")) : "해당 없음"], ["최종 생활 문제 해결", r.resolved === true ? "해결" : r.resolved === false ? "미해결" : r.received === "수령 거절" ? "미해결(거절)" : "확인 전"]];
+}
+function caseIndicatorsHTML(title = "평가 지표에 반영되는 방식") { return `<h3>${title}</h3><table class="scn-cmp"><tbody>${caseIndicators().map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="note">성과 검증·지원 연계와 같은 계산입니다. 사업비 부족액과 실제 남은 수요는 다릅니다. 수령을 해결로 세지 않습니다.</p>`; }
 function caseResultHTML() {
   const r = caseState.r, open = [];
   if (!r.contact) open.push("직접 확인");
@@ -62,7 +71,7 @@ function caseResultHTML() {
    <table class="scn-cmp"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
    <h3>남은 업무</h3>${open.length ? `<ul>${open.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>남은 업무 없음</p>`}
    ${caseIndicatorsHTML()}
-   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 ${fmtWon(r.given)} 지원 · 남은 금액 처리: ${esc(r.gap)}</li>` : (r.unmet || []).map(u => `<li>미충족 수요: ${esc(u)} → 다음 배분 계획 검토</li>`).join("")}</ul>
+   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 사업비·현물 ${fmtWon(r.given)}${r.ext ? ` + 외부 자원 ${fmtWon(r.ext)}` : ""} · 남은 금액 처리: ${esc(r.gap)}</li>` : (r.unmet || []).map(u => `<li>미충족 수요: ${esc(u)} → 다음 배분 계획 검토</li>`).join("")}</ul>
    <p class="note">합성 사례의 선택 결과입니다. 실제 현장 검증 전이며 실제 성과가 아닙니다.</p>
    <div class="row"><button class="btn pri" data-casereset>다른 선택으로 다시</button><button class="btn" data-go="evaluation">성과 지표 보기</button></div></div>`;
 }
