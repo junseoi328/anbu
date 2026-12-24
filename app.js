@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261224-37", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"] }, lazyState = {};
+const APP_V = "20261224-38", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -81,7 +81,7 @@ let rp = "30";             // 보고서 기간
 /* 화면 및 운영 기능 */
 const qActive = s => s.role === "admin" || !!(s.q && s.q[QNOW] !== undefined);
 function mine(j) { return canAccessPerson(j.p); }
-function go(v) { if (JUDGE && v !== "judge" && !JUDGE_VIEWS.includes(v)) setJudge(false); const m = MODAL_HIST; document.querySelector("#layer .sheetbg")?.remove(); MODAL_HIST = 0; const same = v === view; view = v; try { history[m || same ? "replaceState" : "pushState"](null, "", "#" + v); } catch (e) {} render(); scrollTo(0, 0); }
+function go(v) { if (v !== FROM_INTRO) FROM_INTRO = null; if (JUDGE && v !== "judge" && !JUDGE_VIEWS.includes(v)) setJudge(false); const m = MODAL_HIST; document.querySelector("#layer .sheetbg")?.remove(); MODAL_HIST = 0; const same = v === view; view = v; try { history[m || same ? "replaceState" : "pushState"](null, "", "#" + v); } catch (e) {} render(); scrollTo(0, 0); }
 addEventListener("popstate", () => { if (BACKING) { BACKING--; return; } if (MODAL_HIST) { MODAL_HIST = 0; closeSheet(true); } });
 let tt;
 function toast(msg, undo) {
@@ -155,13 +155,13 @@ const ROLE = { admin: ["관리자", "c-coral"], worker: ["생활지원사", "c-b
 /* 화면 및 운영 기능 */
 
 function landingHeader(back=false) {
-  return `<header class="landing-head"><div class="landing-brand"><span class="landing-mark">${LOGO}</span><span>안부 출석부</span></div>${back?`<button class="landing-about" data-pick="">← 돌아가기</button>`:`<button class="landing-about" data-pick="__about__">사업 소개 <span aria-hidden="true">›</span></button>`}</header>`;
+  return `<header class="landing-head"><div class="landing-brand"><span class="landing-mark">${LOGO}</span><span>안부 출석부</span></div>${back?`<button class="landing-about" data-pick="">← 돌아가기</button>`:view==="intro"||view==="judge"?"":`<button class="landing-about" data-pick="__about__">사업 소개 <span aria-hidden="true">›</span></button>`}</header>`;
 }
 /* Compact role PIN page — no duplicate landing data or decorative background. */
 function gateShell(panel, links) {
   return `<main class="landing pin-page"><div class="landing-inner">${landingHeader(true)}<section class="pin-card"><h1>역할별 체험</h1>${panel}<div class="pin-links">${links}</div></section></div></main>`;
 }
-let landingPreviewCapacity = 3;
+let landingPreviewCapacity = 3, FROM_INTRO = null; /* 소개 화면에서 연 업무 화면은 소개로 돌아가는 버튼을 보임 */
 function landingPreviewHTML() {
   const a = allocateScenario(SIM_CASES, landingPreviewCapacity, "arrival");
   const b = allocateScenario(SIM_CASES, landingPreviewCapacity, "priority");
@@ -178,7 +178,6 @@ function landingPreviewHTML() {
 }
 function handleLandingPreview(d) {
   if(d.previewcap===undefined)return false;
-  if(D.me)return true;
   const n=Number(d.previewcap);
   if(![3,5,7].includes(n))return true;
   landingPreviewCapacity=n;
@@ -225,7 +224,7 @@ function loginHTML() {
       <ol class="flow-steps">${[["돌봄 공백 발견","방문·통화 기록, 본인 도움 요청, 이웃 참고 신호를 따로 기록"],["확인 업무 배정","확인 기한, 담당·대체 담당, 인력과 이동시간을 반영"],["복지 자원 연결","확인된 생활 수요와 남은 사업비를 함께 검토"],["지원 전달 검증","제공, 본인 수령, 미지원 사유, 사후 확인을 각각 기록"],["다음 배분 결정","미충족 수요와 지역별 공백을 집계해 보고"]].map(([t,dd],i)=>`<li><span class="flow-n">${i+1}</span><div><b>${t}</b><p>${dd}</p></div></li>`).join("")}</ol></section>
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">사업 설계와 검증</h2><p>예산, 효과 검증, 현장 적용 절차까지 확인하세요.</p></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄·응급안전안심·통합돌봄과의 관계</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
-    <section class="landing-gap" aria-labelledby="landingGapTitle"><div class="landing-section-intro"><h2 id="landingGapTitle">기존 사업과 무엇이 다른가</h2><p>노인맞춤돌봄·응급안전안심·통합돌봄을 대신하지 않고 그 사이를 잇습니다.</p></div>
+    <section class="landing-gap" aria-label="기존 사업과 무엇이 다른가">
       <dl class="gap-list"><div><dt>기존 사업에서 자주 끊기는 곳</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않음</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>기부금 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
     </details>
     <details class="landing-more"><summary><span><b>공식 통계 근거</b><small>지역 독거노인·생활상 어려움</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
@@ -806,11 +805,7 @@ function downloadIcs() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//anbu//KO\r\n${ev}\r\nEND:VCALENDAR`], { type: "text/calendar" })); a.download = `오늘_방문_${day}.ics`; a.click(); toast(`${due.length}건을 캘린더 파일로 받았어요`);
 }
 /* 화면 및 운영 기능 */
-function countUp() {
-  try { if (view !== "home" || sessionStorage.getItem("anbu_cu") || matchMedia("(prefers-reduced-motion: reduce)").matches) return; sessionStorage.setItem("anbu_cu", "1"); } catch (e) { return; }
-  document.querySelectorAll(".w .t b").forEach(b => { const n = b.firstChild, to = parseInt(n && n.nodeValue); if (!(to > 0)) return; const t0 = performance.now();
-    const f = t => { const k = Math.min(1, (t - t0) / 700); n.nodeValue = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
-}
+/* 홈 숫자가 올라가는 효과는 첫 프레임에 -1처럼 틀린 값이 잠깐 보여 없앰(7차) */
 
 /* 화면 및 운영 기능 */
 let aq = "";
@@ -939,7 +934,7 @@ function render() {
   /* 전국 비교·현장 검증·시험 도구·인천 동별 지도 자료는 첫 화면에 필요 없어 그 화면을 열 때 불러온다. 불러오는 동안 안내를 보이고, 다 받으면 다시 그린다. */
   const lazyBody = needScripts(view) ? null : `<div class="title"><h1>불러오는 중</h1><p role="status">화면 자료를 받고 있어요. 연결이 느리면 몇 초 걸릴 수 있어요.</p></div>`;
   const body = lazyBody || { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:j=>fieldHTML(j),lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,trial:j=>trialHTML(j),caremap:careMapHTML,nation:j=>nationHTML(j),natsum:j=>natsumHTML(j) }[view](js);
-  const back = SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ ${SUBVIEWS[view] === "more" ? "더보기" : "이전 화면"}</button>` : "";
+  const back = FROM_INTRO === view ? `<button class="back" data-go="judge">‹ 사업 소개로 돌아가기</button>` : SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ ${SUBVIEWS[view] === "more" ? "더보기" : "이전 화면"}</button>` : "";
   const active = SUBVIEWS[SUBVIEWS[view]] || SUBVIEWS[view] || view;
   app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary","caremap","nation","natsum"].includes(view) ? " wide" : ""} view-${view}">
     <div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div>
@@ -965,7 +960,7 @@ function onAppClick(e) {
   if(handleLandingPreview(d))return;
   if(d.tourstart!==undefined){loginPick=null;setJudge(true);go("tour");return;}
   if(d.print!==undefined){window.print();return;}
-  if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo","summary"].includes(d.entry)){if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
+  if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo","summary"].includes(d.entry)){if(!JUDGE_VIEWS.includes(d.entry))FROM_INTRO=d.entry;if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
   if(handleGeo(d))return;
   if(typeof handleNation==="function"&&handleNation(d))return;
   if(handleCareLab(d))return;
@@ -1061,7 +1056,6 @@ let sx = 0, sy = 0, sOk = false;
 addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; sOk = D.me && !MODAL_HIST && !e.target.closest(".chips,.days,.gridwrap,.scroll,input,select,textarea,.sheet,.tabs"); }, { passive: true });
 addEventListener("touchend", e => { if (!sOk) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; const i = TABS.findIndex(x => x[0] === view);
   if (i < 0 || Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 2) return; const n = TABS[i + (dx < 0 ? 1 : -1)]; if (n) go(n[0]); }, { passive: true });
-const _render = render; render = function () { _render(); countUp(); };
 /* 호환: :has()가 없는 브라우저용 클래스(왼쪽 메뉴 자리, 심사위원 가운데 정렬, 시트 열림 때 스크롤 잠금) */
 (() => { const app = document.getElementById("app"), layer = document.getElementById("layer"); if (!app || typeof MutationObserver !== "function") return;
   const sync = () => { const w = app.querySelector(":scope>.wrap"); app.classList.toggle("has-wrap", !!w); app.classList.toggle("has-judge", !!(w && w.classList.contains("judge-shell"))); document.documentElement.classList.toggle("sheet-lock", !!(layer && layer.querySelector(".sheetbg"))); };

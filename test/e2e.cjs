@@ -150,6 +150,32 @@ const smallText = pg => pg.evaluate(() => [...document.querySelectorAll("#app *"
   { const pg = await ctx.newPage(); await pg.route(/jsdelivr/, r => r.abort()); await pg.goto(BASE, { waitUntil: "load" }); await pg.route(/data\/national\//, r => r.abort());
     await asAdmin(pg, "nation"); await pg.waitForSelector("[data-natretry]"); assert.ok((await pg.textContent("#view")).includes("불러오지 못했습니다"));
     await pg.unroute(/data\/national\//); await pg.click("[data-natretry]"); await pg.waitForSelector(".nat-t"); ok("전국 자료 실패 시 안내와 다시 불러오기"); await pg.close(); }
+  { /* 7차-2: 소개 화면의 모든 버튼·펼침을 실제로 눌러 결과가 바뀌는지. 업무 기록이 있는 브라우저(D.me 있음)도 같아야 함(인원 3/5/7명 단추가 기록 있는 브라우저에서 안 먹던 문제) */
+    for (const withRecords of [false, true]) {
+      const pg = await ctx.newPage(); await pg.route(/jsdelivr/, r => r.abort()); await pg.goto(BASE, { waitUntil: "load" });
+      await pg.evaluate(w => { localStorage.clear(); sessionStorage.clear(); if (w) { D.me = "s0"; save(); } }, withRecords);
+      const open = async () => { await pg.goto(BASE + "judge/", { waitUntil: "load" }); await pg.waitForSelector("#landingPreview"); };
+      await open(); const tag = withRecords ? "기록 있음" : "새 브라우저";
+      assert.equal(await pg.$$eval(".landing-head button", b => b.length), 0, tag + ": 소개 화면 위 '사업 소개' 단추 없음");
+      const seen = {};
+      for (const n of [5, 7, 3]) { await pg.click(`[data-previewcap="${n}"]`);
+        assert.equal(await pg.getAttribute(`[data-previewcap="${n}"]`, "aria-pressed"), "true", tag + ": " + n + "명 눌림");
+        seen[n] = (await pg.textContent("#landingPreview")).replace(/\s+/g, " "); }
+      assert.ok(seen[5] !== seen[3] && seen[7] !== seen[5], tag + ": 인원을 바꾸면 결과가 바뀜");
+      const det = await pg.$$("main.landing details"); assert.ok(det.length >= 4);
+      for (const d of det) { await (await d.$("summary")).click(); assert.ok(await d.evaluate(x => x.open), tag + ": 펼침");
+        const dup = await d.evaluate(x => { const t = x.querySelector("summary b")?.textContent.trim(); return [...x.querySelectorAll("h2,h3")].some(h => h.textContent.trim() === t); }); assert.ok(!dup, tag + ": 펼친 안에 같은 제목 반복 없음"); }
+      for (const k of ["evidence", "field", "handover", "lab", "geo"]) { await open();
+        await pg.evaluate(k => { const b = document.querySelector(`main.landing [data-entry="${k}"]`); const d = b && b.closest("details"); if (d) d.open = true; }, k);
+        await pg.click(`main.landing [data-entry="${k}"]`); await pg.waitForFunction(() => document.querySelector("#app h1")?.textContent !== "불러오는 중");
+        assert.equal(await pg.evaluate(() => view), k); const back = await pg.$('.back[data-go="judge"]'); assert.ok(back, tag + ": " + k + "에서 소개로 돌아가는 단추"); await back.click();
+        assert.ok(await pg.$("#landingPreview"), tag + ": " + k + " → 소개로 돌아옴"); }
+      for (const k of ["plan", "evaluation", "summary"]) { await open(); await pg.click(`main.landing [data-entry="${k}"]`); assert.ok(await pg.$(".judge-shell"), tag + ": " + k + "는 심사 화면 틀"); }
+      await open(); await pg.click("main.landing [data-tourstart]"); assert.ok(await pg.$(".judge-shell.view-tour"), tag + ": 60초 체험");
+      await open(); await pg.click('main.landing [data-quick="s0"]');
+      for (let i = 0; i < 8; i++) { const neg = await pg.$$eval("#app b, #app strong", xs => xs.map(x => x.textContent.trim()).filter(t => /^-\d/.test(t))); assert.deepEqual(neg, [], tag + ": 홈 숫자에 음수 없음"); await pg.waitForTimeout(100); }
+      await pg.close(); }
+    ok("소개 화면: 인원 3·5·7명(기록 있는 브라우저 포함), 모든 펼침, 근거·검증·배정 실험에서 소개로 돌아가기, 심사 화면 연결, 홈 숫자 음수 없음"); }
   { /* 7차: 사업비 화면은 심사위원에게 총액·비교·비용 구분 먼저, 나머지는 결과 숫자를 단 접기. 키보드로 열기 */
     const { pg } = await fresh(ctx); await pg.evaluate(() => { setJudge(true); view = "plan"; render(); });
     const folds = await pg.$$eval(".plan-fold", ds => ds.map(d => [d.open, d.querySelector(".pf-t").textContent, d.querySelector(".pf-v").textContent]));

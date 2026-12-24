@@ -1303,3 +1303,10 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
 .facts .fact b{white-space:nowrap}
 #view .facts>.card+.card{margin-top:0}
 @media (max-width:480px){.facts.f3.stack{grid-template-columns:1fr}.facts.f3.stack .fact{display:grid;grid-template-columns:6rem minmax(0,1fr);align-items:baseline;gap:4px 10px}}
+/* 두 칸 격자 안 카드는 gap으로 띄우므로 위 여백 없음(두 번째 카드가 12px 내려가던 문제: 배정 실험·현장 검증 순서) */
+#view .lab-layout>.card+.card,#view .field-steps>.card+.card,#view .ev-districts>.card+.card{margin-top:0}
+/* 소개 화면 간격: 30초 요약이 아래 구분선에 붙지 않게, 흐름 구역 아래 빈 공간을 다른 구역과 맞춤 */
+main.landing .landing-journey{margin-top:32px;padding-bottom:28px}
+main.landing .landing-review{margin-top:16px}
+/* 참여 정원 단추: 지금 정원(예: 90)이 끼면 7개라 6칸 격자에서 하나가 다음 줄에 혼자 남던 것 */
+.geo-controls{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))!important}
