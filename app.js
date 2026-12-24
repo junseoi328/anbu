@@ -49,10 +49,17 @@ function judgeData() {
     x.cases.push({ ...caseAsRecord(), id: "A-01", pid: "p1", t: Date.now() - 36e5, by: "s1", cat: "생필품", reason: "60초 체험 가상 사례 A-01", log: [] });
   return x;
 }
+/* 심사위원 화면은 기준 시각(그날 23시)으로 시계를 고정해 계산한다. 가상 기록이 오늘 0시 기준으로 만들어지므로
+   여는 날짜·시각(새벽·낮, 12월·1월·2월)과 관계없이 같은 숫자가 나온다. */
+const RealDate = Date; let JUDGE_DAY = 0;
+function judgeClock() { const d = new RealDate(); d.setHours(0, 0, 0, 0); const t0 = d.getTime(), now = t0 + 23 * 36e5;
+  class JudgeDate extends RealDate { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
+  return { t0, JudgeDate }; }
 function withJudge(fn) {
   if (JUDGE_ON) return fn();
-  const realD = D, realPlan = plan; D = judgeData(); plan = JUDGE_PLAN || { ...PLAN_DEFAULT }; JUDGE_ON = true;
-  try { return fn(); } finally { JUDGE_PLAN = plan; plan = realPlan; D = realD; JUDGE_ON = false; }
+  const { t0, JudgeDate } = judgeClock(); if (JUDGE_DAY !== t0) { JUDGE_BASE = null; JUDGE_DAY = t0; }
+  const realD = D, realPlan = plan; globalThis.Date = JudgeDate; JUDGE_ON = true;
+  try { D = judgeData(); plan = JUDGE_PLAN || { ...PLAN_DEFAULT }; return fn(); } finally { globalThis.Date = RealDate; JUDGE_PLAN = plan; plan = realPlan; D = realD; JUDGE_ON = false; }
 }
 function setJudge(on) { JUDGE = on; try { on ? sessionStorage.setItem("anbu_judge", "1") : sessionStorage.removeItem("anbu_judge"); } catch (e) {} }
 let selDay = 0;            // 방문 탭: 오늘에서 며칠 전
@@ -791,7 +798,7 @@ function supportHTML() {
   const L = (D.cases || []).filter(c => isAdmin() || person(c.pid).vid === D.me).sort((a, b) => b.t - a.t);
   const G = { open: L.filter(c => c.stage >= 0 && c.stage < 5), done: L.filter(c => c.stage === 5), fail: L.filter(c => c.stage < 0), all: L };
   return `<div class="title"><h1>지원 연계</h1><p>방문에서 발견한 복지 수요를 실제 지원과 사후 확인까지 추적합니다</p></div>
-    <div class="facts" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card fact"><b>${G.open.length}</b><small>진행 중</small></div><div class="card fact"><b>${G.done.length}</b><small>사후 확인 완료</small></div><div class="card fact"><b>${G.fail.length}</b><small>미지원 종결</small></div></div>
+    <div class="facts f3"><div class="card fact"><b>${G.open.length}</b><small>진행 중</small></div><div class="card fact"><b>${G.done.length}</b><small>사후 확인 완료</small></div><div class="card fact"><b>${G.fail.length}</b><small>미지원 종결</small></div></div>
     <div class="chips" style="margin:12px 0">${[["open", "진행 중"], ["done", "완료"], ["fail", "미지원"], ["all", "전체"]].map(([k, t]) => `<button class="chip ${supF === k ? "on" : ""}" data-supf="${k}">${t}</button>`).join("")}</div>
     <div class="list">${G[supF].map(c => { const p = person(c.pid), i = c.stage, o = RES.find(r => r.id === c.org);
       return `<div class="card sup"><div class="vh">${avatar(p)}<div class="info" style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="pill ${i < 0 ? "c-red" : SUPC[i]}">${i < 0 ? (c.failAt === 3 ? "수령 거절·미수령" : "미지원 종결") : SUPST[i]}</span>
@@ -924,6 +931,8 @@ function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
   if (view === "judge") setJudge(true);
+  /* 로그인 기록이 없는 사람이 사업비·성과·A4·60초 주소를 바로 열면(심사위원에게 보낸 링크) 첫 화면 대신 그 화면을 심사위원 모드로 연다. */
+  if (!JUDGE && JUDGE_VIEWS.includes(view) && (!D.me || !D.staff.some(s => s.id === D.me))) setJudge(true);
   if (JUDGE && JUDGE_VIEWS.includes(view)) { app.innerHTML = judgeShellHTML(); document.getElementById("layer").innerHTML = ""; return; }
   if (!D.me || !D.staff.some(s => s.id === D.me) || view === "intro" || view === "judge") {
     if (view === "intro" || view === "judge") loginPick = null;
@@ -1012,11 +1021,11 @@ function onAppClick(e) {
     if (c.stage === 4) { const v = prompt("사후 확인 결과 (예: 지원받은 물품을 잘 쓰고 계심)"); if (!v || !v.trim()) return; if (looksPersonal(v)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; } const res = confirm("생활 문제가 해결됐나요?\n확인 = 해결, 취소 = 아직 미해결(다음 배분 검토 대상)"); const gap = c.reqAmt && c.givenAmt != null ? Math.max(0, c.reqAmt - c.givenAmt) : 0; let gr = "";
       let gk = "", ea;
       if (res && gap) { const pick = prompt(`요청액보다 ${fmtWon(gap)} 적게 지원했는데 해결로 기록합니다. 남은 금액은 어떻게 됐나요?\n1 = 외부 자원(가족·이웃·다른 기관)으로 채움\n2 = 본인 동의로 요청 금액 조정\n3 = 본인이 추가 지원을 원치 않음`); gk = { 1: "ext", 2: "adjust", 3: "decline" }[String(pick || "").trim()] || ""; if (!gk) { toast("남은 금액의 처리 방식을 골라야 해결로 기록할 수 있어요"); return; }
-        if (gk === "ext") { const a = prompt("외부 자원으로 채운 금액(원, 현물 환산). 모르면 비워 두세요", gap); if (a === null) return; const n = Math.round(+String(a).replace(/[^0-9]/g, "")); ea = a.trim() && Number.isFinite(n) && n >= 0 && n <= 1e8 ? n : undefined; }
+        if (gk === "ext") { const a = prompt("외부 자원으로 채운 금액(원, 현물 환산). 모르면 비워 두세요", gap); if (a === null) return; if (!a.trim()) ea = undefined; else { const n = parseWon(a); if (n == null) { toast("금액은 0 이상의 숫자로 넣어 주세요(예: 20000)"); return; } ea = n; } }
         gr = prompt("제공처나 사유를 짧게 적어 주세요 (선택)", GAP_KINDS[gk]) || GAP_KINDS[gk]; if (looksPersonal(gr)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; } }
       c.follow = v.trim(); c.resolved = res; c.gapReason = gr ? gr.trim() : ""; c.gapKind = gk || undefined; c.extAmt = gk === "ext" ? ea : undefined; }
-    if(c.stage===0){const a=prompt("필요한 지원 금액(원). 현물이면 환산액, 모르면 비워 두세요",c.reqAmt||"");if(a===null)return;const n=Math.round(+String(a).replace(/[^0-9]/g,""));c.reqAmt=n>0&&n<=1e8?n:0;}
-    if(c.stage===2){if(!c.org||!confirm("모의 제공을 실제로 확인했다는 가상 기록을 남길까요?"))return;if(c.reqAmt){const num=x=>{const n=Math.round(+String(x).replace(/[^0-9]/g,""));return Number.isFinite(n)&&n>=0&&n<=1e8?n:null;};const a=prompt("사업비로 지출한 금액(원)",c.reqAmt);if(a===null)return;const f=num(a);if(f==null){toast("금액을 숫자로 넣어 주세요");return;}const b=prompt("협력기관 현물 가치(원, 환산액). 없으면 0","0");if(b===null)return;const ik=num(b);if(ik==null){toast("금액을 숫자로 넣어 주세요");return;}c.fundAmt=f;c.inkindAmt=ik;c.givenAmt=f+ik;}c.given=Date.now();} if(c.stage===3){if(!c.given||!confirm("모의 수령 확인을 기록할까요?"))return;c.received=Date.now();}
+    if(c.stage===0){const a=prompt("필요한 지원 금액(원). 현물이면 환산액, 모르면 비워 두세요",c.reqAmt||"");if(a===null)return;const n=String(a).trim()===""?0:parseWon(a);if(n==null){toast("금액은 0 이상의 숫자로 넣어 주세요(예: 80000)");return;}c.reqAmt=n;}
+    if(c.stage===2){if(!c.org||!confirm("모의 제공을 실제로 확인했다는 가상 기록을 남길까요?"))return;if(c.reqAmt){const num=x=>parseWon(x);const a=prompt("사업비로 지출한 금액(원)",c.reqAmt);if(a===null)return;const f=num(a);if(f==null){toast("금액은 0 이상의 숫자로 넣어 주세요(예: 60000)");return;}const b=prompt("협력기관 현물 가치(원, 환산액). 없으면 0","0");if(b===null)return;const ik=num(b);if(ik==null){toast("금액을 숫자로 넣어 주세요");return;}c.fundAmt=f;c.inkindAmt=ik;c.givenAmt=f+ik;}c.given=Date.now();} if(c.stage===3){if(!c.given||!confirm("모의 수령 확인을 기록할까요?"))return;c.received=Date.now();}
     supStep(c); return; }
   if (d.supfail) { if (!isAdmin()) return; const c = (D.cases || []).find(x => x.id === d.supfail); const v = c && c.stage>=0 && c.stage<=3 && prompt(c.stage===3?"수령하지 못한 사유 (예: 본인이 받지 않겠다고 함, 부재로 전달 못 함). 제공 기록은 그대로 남습니다.":"지원하지 못한 사유 (예: 대기 인원 초과, 본인 거절)"); if (!v || !v.trim()) return; if (looksPersonal(v)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; } c.altSolved = c.stage < 3 && confirm("가족·이웃·다른 기관 등 다른 자원으로 이미 해결됐나요?\n확인 = 해결됨(다음 배분의 미충족 수요에서 제외), 취소 = 아직 지원이 필요함"); c.failAt = c.stage; c.stage = -1; c.fail = v.trim(); c.log.push({ t: Date.now(), s: -1, by: D.me }); addLog(`${person(c.pid).name} 지원 미지원 종결: ${c.fail}`); save(); render(); toast("미지원 사유를 남겼어요"); return; }
   if (d.org) { if(!isAdmin())return; const [cid, rid] = d.org.split("|"), c = (D.cases || []).find(x => x.id === cid); if (!c || c.stage !== 1 || !RES.some(r=>r.id===rid&&r.cat===c.cat&&r.avail)) return; c.org = rid; c.plan = today0() + 3 * DAY; closeSheet(); supStep(c); return; }

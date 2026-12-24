@@ -1228,3 +1228,12 @@ ol.nat-demand small{display:block;font-size:13px;line-height:1.5;color:var(--sub
  .landing-link small,.landing-link .land-chevron{display:none}
  .landing-link{min-height:56px}
 }
+/* 심사위원 화면: 접어 둔 설명과 예산 변경안 단서 */
+.judge-more{margin:12px 0;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 14px;background:var(--card,#fff)}
+.judge-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+.judge-more>summary small{font-weight:400;color:var(--sub)}
+.judge-more.inline{border:0;padding:0;margin:6px 0;background:none}
+.judge-more.inline>summary{min-height:32px;font-weight:500;font-size:.875rem;color:var(--sub)}
+.bp-caveat{border-left:3px solid var(--ball-ink);padding:8px 12px;margin:10px 0;background:var(--fill);font-size:.9rem;line-height:1.6}
+.facts.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:480px){.facts.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
