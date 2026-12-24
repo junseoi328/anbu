@@ -6,27 +6,27 @@ const CASE_NODES = {
     ["원래 담당 박선영에게 그대로 두기", "call", { owner: "박선영", late: 5, log: "본인 요청 발견 → 원래 담당 유지, 5시간 뒤 확인(기한 4시간 초과)" }]] },
   call: { stage: "직접 확인", text: "담당자가 A-01에게 전화합니다. 어떤 상황으로 진행할까요?", opts: [
     ["통화 연결됨", "need", { contact: "직접 통화", log: "직접 통화로 안부 확인" }],
-    ["응답 없음", "noanswer", { log: "전화 응답 없음 — 사건은 열린 채 유지" }]] },
+    ["응답 없음", "noanswer", { log: "전화 응답 없음. 사건은 열린 채 유지" }]] },
   noanswer: { stage: "직접 확인", text: "응답이 없습니다. 이웃 신호나 문자 확인은 직접 확인을 대신하지 않습니다.", opts: [
     ["당일 방문", "need", { contact: "직접 방문", log: "당일 방문으로 직접 확인" }],
-    ["다음 날 다시 전화", "retry", { late: 24, log: "다음 날 다시 전화하기로 함 — 연락 시도일 뿐, 직접 확인은 아직 아님" }]] },
+    ["다음 날 다시 전화", "retry", { late: 24, log: "다음 날 다시 전화하기로 함. 연락 시도일 뿐, 직접 확인은 아직 아님" }]] },
   /* 연락 시도와 연락 성공은 다른 사건이다: 다시 건 전화가 연결됐는지 따로 고른다 */
   retry: { stage: "직접 확인", text: "다음 날 다시 전화했습니다. 결과를 고르세요.", opts: [
-    ["통화 연결됨", "need", { contact: "다음 날 통화", log: "다음 날 통화 연결 — 직접 확인(목표 시간 초과로 기록)" }],
-    ["다시 응답 없음 → 집으로 방문", "visit", { log: "다시 응답 없음 — 직접 확인 미완료 유지, 방문으로 넘김" }],
-    ["본인이 더 연락받기를 원치 않는다고 문자로 알림", "end", { nocontact: "본인이 추가 연락을 원치 않음(문자)", log: "본인이 추가 연락을 원치 않음 — 직접 확인 미완료, 강요하지 않고 기관 관리자에게 공유" }]] },
+    ["통화 연결됨", "need", { contact: "다음 날 통화", log: "다음 날 통화 연결. 직접 확인(목표 시간 초과로 기록)" }],
+    ["다시 응답 없음 → 집으로 방문", "visit", { log: "다시 응답 없음. 직접 확인 미완료 유지, 방문으로 넘김" }],
+    ["본인이 더 연락받기를 원치 않는다고 문자로 알림", "end", { nocontact: "본인이 추가 연락을 원치 않음(문자)", log: "본인이 추가 연락을 원치 않음. 직접 확인 미완료, 강요하지 않고 기관 관리자에게 공유" }]] },
   visit: { stage: "직접 확인", text: "집으로 찾아갔습니다.", opts: [
     ["만나서 확인함", "need", { contact: "직접 방문(이틀째)", log: "직접 방문으로 확인" }],
-    ["방문했으나 부재 → 기관에 추가 확인 요청", "end", { escalate: "방문 부재 · 기관 관리자에게 추가 확인 요청", log: "방문했으나 부재 — 직접 확인 미완료, 기관에 추가 확인 요청(이웃·관리사무소 확인은 기관 판단)" }]] },
+    ["방문했으나 부재 → 기관에 추가 확인 요청", "end", { escalate: "방문 부재 · 기관 관리자에게 추가 확인 요청", log: "방문했으나 부재. 직접 확인 미완료, 기관에 추가 확인 요청(이웃·관리사무소 확인은 기관 판단)" }]] },
   need: { stage: "생활 수요", text: "대화에서 생필품이 떨어졌고 난방비가 부담된다는 이야기를 들었습니다.", opts: [
     ["생필품 지원 요청 등록(8만 원)", "resource", { need: "생필품", req: 80000, log: "지원 요청: 생필품 8만 원" }],
-    ["지원 필요 없음으로 기록", "follow", { need: "없음(본인 판단 존중)", log: "지원 필요 없음 — 1주 후 안부만 확인" }]] },
+    ["지원 필요 없음으로 기록", "follow", { need: "없음(본인 판단 존중)", log: "지원 필요 없음. 1주 후 안부만 확인" }]] },
   resource: { stage: "자원 연결", text: "남은 생활지원 사업비는 6만 원, 요청 물품은 8만 원입니다. 협력 푸드뱅크에는 재고가 있습니다(가상).", opts: [
     ["푸드뱅크 현물 연계", "give", { resource: "협력기관 현물(사업비 0원)", given: 80000, fund: 0, inkind: 80000, log: "협력 푸드뱅크 현물 연계(사업비 0원, 현물 8만 원)" }],
     ["사업비 6만 원 지급 + 부족분 대기", "give", { resource: "사업비 6만 원, 2만 원 부족", given: 60000, fund: 60000, inkind: 0, unmet: "생필품 2만 원 부족", log: "사업비 6만 원 지급 결정, 부족분 미충족 수요로 기록" }]] },
   give: { stage: "제공·수령", text: "물품을 전달하러 갑니다. 어떤 상황으로 진행할까요?", opts: [
     ["본인 수령 확인", "follow", { received: "본인 수령 확인", got: true, log: "본인 수령 확인 기록" }],
-    ["수령 거절(본인이 원치 않음)", "end", { received: "수령 거절", log: "수령 거절 — 미지원 사유 기록, 강요하지 않음(다음 배분 추천에서 제외)" }],
+    ["수령 거절(본인이 원치 않음)", "end", { received: "수령 거절", log: "수령 거절. 미지원 사유 기록, 강요하지 않음(다음 배분 추천에서 제외)" }],
     ["정보공유 동의 철회", "follow", { received: "담당자 직접 전달·수령", got: true, consent: "정보공유 철회: 협력기관 공유 중단, 돌봄은 계속", log: "정보공유 동의 철회 기록 → 협력기관에 추가 정보 전달 안 함, 담당자가 직접 전달" }]] },
   follow: { stage: "후속 확인", text: "1주 뒤 후속 확인 전화를 합니다.", opts: [
     ["해결됨", "end", { follow: "해결 확인", resolved: true, log: "후속 확인: 해결" }],
@@ -35,9 +35,9 @@ const CASE_NODES = {
 let caseState = { node: "start", r: {}, log: [] };
 /* 금액이 덜 채워진 채 '해결'을 고르면 남은 금액을 어떻게 처리했는지가 함께 기록된다(사유 없는 해결 금지). */
 const CASE_GAP_OPTS = [
-  ["해결됨: 남은 2만 원은 다른 자원(이웃 나눔)으로 채움", "end", { follow: "해결 확인", resolved: true, gap: "다른 자원으로 채움", gk: "ext", ext: 20000, log: "후속 확인: 해결 — 부족분 2만 원은 다른 자원으로 채움" }],
-  ["해결됨: 본인과 요청을 6만 원으로 조정", "end", { follow: "해결 확인", resolved: true, gap: "요청 조정(본인 동의)", gk: "adjust", log: "후속 확인: 해결 — 본인 동의로 요청을 6만 원으로 조정" }],
-  ["해결됨: 본인이 추가 지원을 원치 않음", "end", { follow: "해결 확인", resolved: true, gap: "본인이 추가 지원 원치 않음", gk: "decline", log: "후속 확인: 해결 — 본인이 추가 지원을 원치 않음(기록)" }],
+  ["해결됨: 남은 2만 원은 다른 자원(이웃 나눔)으로 채움", "end", { follow: "해결 확인", resolved: true, gap: "다른 자원으로 채움", gk: "ext", ext: 20000, log: "후속 확인: 해결. 부족분 2만 원은 다른 자원으로 채움" }],
+  ["해결됨: 본인과 요청을 6만 원으로 조정", "end", { follow: "해결 확인", resolved: true, gap: "요청 조정(본인 동의)", gk: "adjust", log: "후속 확인: 해결. 본인 동의로 요청을 6만 원으로 조정" }],
+  ["해결됨: 본인이 추가 지원을 원치 않음", "end", { follow: "해결 확인", resolved: true, gap: "본인이 추가 지원 원치 않음", gk: "decline", log: "후속 확인: 해결. 본인이 추가 지원을 원치 않음(기록)" }],
   ["여전히 부족", "end", { follow: "미해결", resolved: false, unmet: "생필품 지속 부족", log: "후속 확인: 미해결 → 다음 배분 검토로 넘김" }]];
 function caseOpts(node) { const n = CASE_NODES[node], r = caseState.r; if (!n) return []; return node === "follow" && r.req && r.given != null && r.given < r.req && r.received !== "수령 거절" ? CASE_GAP_OPTS : n.opts; }
 function caseChoose(i) {
@@ -70,7 +70,7 @@ function caseResultHTML() {
   const r = caseState.r, open = [], x = caseMoney(caseAsRecord()), refused = r.received === "수령 거절";
   /* 보고·남은 업무·지표가 같은 계산(caseMoney)의 최종 남은 수요를 쓴다. 최초 부족액(요청-지급)과 최종 남은 수요는 따로 적는다. */
   const carry = x.state === "unsolved" || (x.need != null && x.need > 0);
-  if (!r.contact) open.push(r.nocontact ? "직접 확인(본인이 연락을 원치 않음 — 기관이 방법 판단)" : r.escalate ? "직접 확인(기관 추가 확인 요청 중)" : "직접 확인");
+  if (!r.contact) open.push(r.nocontact ? "직접 확인(본인이 연락을 원치 않음, 기관이 방법 판단)" : r.escalate ? "직접 확인(기관 추가 확인 요청 중)" : "직접 확인");
   if (r.need === "생필품" && !r.received) open.push("지원 제공");
   if (r.received && !refused && !r.follow) open.push("후속 확인");
   if (refused) open.push("거절 사유 재확인(강요하지 않음) · 생활 문제 해결 여부는 확인 전");
@@ -83,7 +83,7 @@ function caseResultHTML() {
    <table class="scn-cmp"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
    <h3>남은 업무</h3>${open.length ? `<ul>${open.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>남은 업무 없음</p>`}
    ${caseIndicatorsHTML()}
-   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${refused ? `<li>수령 거절: 최초 부족액 ${r.req && r.given != null ? fmtWon(Math.max(0, r.req - r.given)) : "해당 없음"}(기록용) · 실제 지출 0원(전달되지 않음) · 최종 남은 수요 0원 → 본인이 원치 않아 다음 배분 추천에서 제외 · 생활 문제 해결 여부는 확인 전</li>` : r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 사업비·현물 ${fmtWon(r.given)}${r.ext ? ` + 외부 자원 ${fmtWon(r.ext)}` : ""} · 남은 금액 처리: ${esc(r.gap)} · 최종 남은 수요 ${x.need == null ? "미기록" : fmtWon(x.need)}</li>` : carry ? (r.unmet || ["생활 수요"]).map(u => `<li>미충족 수요: ${esc(u)}${x.need != null ? " · 최종 남은 수요 " + fmtWon(x.need) : " · 금액 재확인 필요"} → 다음 배분 계획 검토</li>`).join("") : ""}${!r.contact ? `<li>직접 확인 미완료${r.nocontact || r.escalate ? ": " + esc(r.nocontact || r.escalate) : ""} — 연락 시도는 확인으로 세지 않음</li>` : ""}</ul>
+   <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: 발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}</li><li>지원: ${esc(r.received || "없음")}</li>${refused ? `<li>수령 거절: 최초 부족액 ${r.req && r.given != null ? fmtWon(Math.max(0, r.req - r.given)) : "해당 없음"}(기록용) · 실제 지출 0원(전달되지 않음) · 최종 남은 수요 0원 → 본인이 원치 않아 다음 배분 추천에서 제외 · 생활 문제 해결 여부는 확인 전</li>` : r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 사업비·현물 ${fmtWon(r.given)}${r.ext ? ` + 외부 자원 ${fmtWon(r.ext)}` : ""} · 남은 금액 처리: ${esc(r.gap)} · 최종 남은 수요 ${x.need == null ? "미기록" : fmtWon(x.need)}</li>` : carry ? (r.unmet || ["생활 수요"]).map(u => `<li>미충족 수요: ${esc(u)}${x.need != null ? " · 최종 남은 수요 " + fmtWon(x.need) : " · 금액 재확인 필요"} → 다음 배분 계획 검토</li>`).join("") : ""}${!r.contact ? `<li>직접 확인 미완료${r.nocontact || r.escalate ? ": " + esc(r.nocontact || r.escalate) : ""}. 연락 시도는 확인으로 세지 않음</li>` : ""}</ul>
    <p class="note">가상 사례의 선택 결과입니다. 실제 현장 검증 전이며 실제 성과가 아닙니다.</p>
    <h3>다음으로 볼 것</h3><div class="case-next"><button class="btn pri" data-go="plan">사업비·배분 설계</button><button class="btn" data-go="evaluation">성과 검증과 한계</button><button class="btn" data-go="summary">A4 사업 요약</button></div><button class="btn sm" data-casereset>다른 선택으로 다시</button></div>`;
 }

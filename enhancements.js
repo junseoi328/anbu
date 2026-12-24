@@ -38,8 +38,8 @@ const TOUR=[
  ["평가","기관은 직접 연락 성공률, 대응 소요 시간, 수령 확인율, 미충족 수요를 확인합니다. 배분금은 미충족 분야를 판단하는 근거로 사용합니다.","가상 시연 결과는 실제 성과가 아닙니다. 시범 실증으로 검증합니다."]
 ];
 function tourHTML(){
- return `<h1 class="sr-only">60초 사업 체험</h1>${caseSimHTML()}<details class="judge-more tour-about"><summary>체험 안내와 사업 시나리오</summary><p class="pre-field" role="note"><b>현장 검증 전</b> · 가상 사례로 사업 구조를 보여주는 시연입니다. 실제 기관 운영 결과가 아닙니다.</p>${scnBar()}</details>
- <div class="card"><p class="note">현재 시나리오: ${esc(plan.scope)} ${plan.participants}명 · ${plan.months}개월 · 총 ${fmtWon(calculatePlan(plan).total)}${calculatePlan(plan).total===calculatePlan(PLAN_DEFAULT).total&&plan.participants===PLAN_DEFAULT.participants?' (대표안과 같음)':` (대표안은 ${PLAN_DEFAULT.participants}명·${PLAN_DEFAULT.months}개월·${fmtWon(calculatePlan(PLAN_DEFAULT).total)})`}. 목표(장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 확인 80% 이상, 기록 누락 5% 이하)는 제안 목표이며 관측값이 아닙니다.</p><div class="row"><button class="btn" data-go="evaluation">성과 지표</button><button class="btn" data-go="summary">사업 요약</button></div></div>`;
+ return `<h1 class="sr-only">60초 사업 체험</h1>${caseSimHTML()}<details class="judge-more tour-about"><summary>체험 안내와 사업 시나리오</summary><p class="pre-field" role="note"><b>시연용 화면</b> 가상 사례로 만든 화면입니다. 실제 기관에서 운영한 결과는 아닙니다.</p>${scnBar()}</details>
+ <div class="card"><p class="note">현재 시나리오: ${esc(plan.scope)} ${plan.participants}명 · ${plan.months}개월 · 총 ${fmtWon(calculatePlan(plan).total)}${calculatePlan(plan).total===calculatePlan(PLAN_DEFAULT).total&&plan.participants===PLAN_DEFAULT.participants?' (기본안)':` (대표안은 ${PLAN_DEFAULT.participants}명·${PLAN_DEFAULT.months}개월·${fmtWon(calculatePlan(PLAN_DEFAULT).total)})`}. 목표(장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 확인 80% 이상, 기록 누락 5% 이하)는 사업을 한 뒤 확인할 목표이고, 아직 잰 값이 아닙니다.</p><div class="row"><button class="btn" data-go="evaluation">성과 지표</button><button class="btn" data-go="summary">사업 요약</button></div></div>`;
 }
 function intakeHTML(){
  if(!isAdmin())return '<div class="empty">관리자만 이용할 수 있습니다.</div>';

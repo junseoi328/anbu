@@ -54,7 +54,7 @@ function saveScenario(){if(JUDGE_ON)return true;SCN.cur=plan;try{localStorage.se
 const scnName=p=>`${p.scope} ${p.participants}명 · ${p.months}개월 · 인력 ${p.staff}명`;
 function scnMetrics(p){const v=calculatePlan(p),w=workloadPlan({...p,callShare:p.callShare/100});return [["참여 정원",p.participants+"명"],["기간",p.months+"개월"],["총 사업비",fmtWon(v.total)],["1인당",fmtWon(v.per)],["주당 확인 업무",Math.round(w.weeklyHours)+"시간"],["필요 인력",w.requiredStaff+"명"],["투입 인력 가동률(여유 포함)",utilText(p)],["정원 0명 동",v.rows.filter(r=>!r.slots).length+"개"]];}
 function scenarioHTML(){const cur=scnMetrics(plan),cmp=scnCmp!=null&&SCN.saved[scnCmp]?scnMetrics(SCN.saved[scnCmp].plan):null;
- return `<div class="sec" id="pl-scn"><h2>시나리오</h2><small>모든 설계 화면이 같은 값 사용</small></div><div class="card scn"><p><b>${esc(scnName(plan))}</b> — 정원 배분·업무 배정·사업 요약에 그대로 반영됩니다.</p>
+ return `<div class="sec" id="pl-scn"><h2>시나리오</h2><small>모든 설계 화면이 같은 값 사용</small></div><div class="card scn"><p><b>${esc(scnName(plan))}</b>: 정원 배분·업무 배정·사업 요약에 그대로 반영됩니다.</p>
  <div class="row"><button class="btn sm" data-scnsave>현재 시나리오 저장</button><button class="btn sm" data-planreset>대표안(90명)으로</button></div>
  ${SCN.saved.length?`<ul class="scn-list">${SCN.saved.map((r,i)=>`<li><span><b>${esc(r.name)}</b></span><span class="row"><button class="btn sm" data-scnload="${i}">불러오기</button><button class="btn sm" data-scndup="${i}">복제</button><button class="btn sm" data-scncmp="${i}" aria-pressed="${scnCmp===i}">현재와 비교</button><button class="btn sm" data-scndel="${i}" aria-label="${esc(r.name)} 삭제">삭제</button></span></li>`).join("")}</ul>`:`<p class="note">저장한 시나리오가 없습니다. 조건을 바꾼 뒤 저장하면 비교할 수 있어요.</p>`}
  ${cmp?`<div class="tblw" tabindex="0" role="region" aria-label="시나리오 비교"><table class="scn-cmp"><thead><tr><th>항목</th><th>현재</th><th>${esc(SCN.saved[scnCmp].name)}</th></tr></thead><tbody>${cur.map((r,i)=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${cmp[i][1]}${cmp[i][1]!==r[1]?" ●":""}</td></tr>`).join("")}</tbody></table></div><p class="note">● 표시는 현재와 다른 값입니다.</p>`:""}</div>`;}
@@ -83,7 +83,7 @@ function planChecks(p){
  if(need>cap+1e-9){
   const nMax=p.visitsPerWeek&&perC?Math.floor(cap/(r*p.visitsPerWeek*perC)):0;staffAlt.push({k:"participants",t:`참여 인원을 ${nMax}명으로 줄이기`,cost:`${p.participants-nMax}명은 다음 차수로 미룸`});
   const V=(p.visitMin+p.travelMin+5)/60,C=(p.callMin+5)/60,target=cap/(r*p.participants*p.visitsPerWeek),csNeed=V>C?(V-target)/(V-C):2;
-  if(csNeed<=1)staffAlt.push({k:"callShare",t:`전화 확인 비중을 ${Math.ceil(Math.max(0,csNeed)*100)}%로 높이기`,cost:"직접 대면 확인이 줄어듦 — 본인 요청·장기 공백은 방문 유지 필요"});
+  if(csNeed<=1)staffAlt.push({k:"callShare",t:`전화 확인 비중을 ${Math.ceil(Math.max(0,csNeed)*100)}%로 높이기`,cost:"직접 대면 확인이 줄어듦. 본인 요청·장기 공백은 방문 유지 필요"});
   const vMax=Math.floor(cap/(r*p.participants*perC)*10)/10;if(vMax>=1)staffAlt.push({k:"visitsPerWeek",t:`1인 주당 확인을 ${vMax}회로 줄이기`,cost:"확인 간격이 길어짐"});
   staffAlt.push({k:"staff",t:`인력 ${reserveStaff-p.staff}명 추가(협력기관 봉사자·생활지원사)`,cost:"협약에 인력 제공 조건 명시 필요"});
  }
@@ -129,13 +129,13 @@ function costSplitHTML(p,c){
  ${row("실제 총사업비",'<span class="nat-miss">산출 불가</span>',"위 미확보 항목이 있어 신규 배분금보다 큽니다")}
  </tbody></table></div>
  <p class="note">추가 연락·방문 교통비 ${fmtWon(contactCost)}은 6개월 방문 약 ${fmtNum(visits)}회(1인 주 ${p.visitsPerWeek}회 중 방문 ${100-p.callShare}%) 기준 1회 약 ${fmtWon(visits?Math.round(contactCost/visits):0)}입니다. 기존 기관 교통비에 더하는 추가분 가정이며, 단독 신규 사업이면 부족합니다.</p>
- <p class="note">예산 한도 ${fmtWon(p.cap)}은 이 제안이 스스로 정한 시범사업 한도이며 공모전의 공식 배분사업비 상한이 아닙니다. 기관 협력(인력 ${p.staff}명 제공)이 확보되지 않으면 소규모 시범안(50명)으로 시작하거나, 조정 인력비를 신규 배분금에 넣어 다시 계산해야 합니다.</p>`;
+ <p class="note">예산 한도 ${fmtWon(p.cap)}은 이 제안이 스스로 정한 시범사업 한도이며 공모전의 공식 배분사업비 상한이 아닙니다. 기관 협력(인력 ${p.staff}명 제공)이 확보되지 않으면 소규모 시범안(50명)으로 시작하거나, 조정 인력비를 신규 배분금에 넣어 다시 계산해야 합니다. 현장 협력이 정해지기 전에는 실제 대상자 없이 가상 사례와 현장 검증 화면의 시험 도구로 소규모 모의 검증부터 합니다.</p>`;
 }
 function workloadHTML(p){
  const w=workloadPlan({...p,callShare:p.callShare/100}),inp=(id,label,val,min,max,unit)=>`<label>${label} (${unit})<input type="number" inputmode="numeric" id="plan-${id}" min="${min}" max="${max}" value="${val}"></label>`;
  return `<div class="sec" id="pl-work"><h2>확인 업무량과 필요 인력</h2><small>기존 기관 인력 부담 계산</small></div><div class="card"><div class="plan-inputs">${inp("visitsPerWeek","1인 주당 확인",p.visitsPerWeek,0,7,"회")}${inp("callShare","그중 전화 비중",p.callShare,0,100,"%")}${inp("visitMin","방문 1회",p.visitMin,5,180,"분")}${inp("callMin","통화 1회",p.callMin,1,60,"분")}${inp("travelMin","방문 이동",p.travelMin,0,120,"분")}${inp("staff","투입 인력(기존 생활지원사 포함·가정)",p.staff,0,100,"명")}${inp("staffHoursPerWeek","1인 주당 투입",p.staffHoursPerWeek,1,52,"시간")}${inp("reservePct","결원·휴가 여유",p.reservePct,0,50,"%")}${inp("meetingHours","1인 월 사례회의",p.meetingHours,0,20,"시간")}<button class="btn pri" data-plancalc>다시 계산</button></div>
  <div class="ev-districts"><div><span>주당 확인 업무</span><strong>${fmtNum(Math.round(w.weeklyHours))}<small>시간</small></strong><span>${fmtNum(w.weeklyContacts)}회 · 1회 평균 ${w.perContactMin.toFixed(0)}분(기록 5분 포함)</span></div><div><span>필요 인력</span><strong>${Number.isFinite(w.requiredStaff)?fmtNum(w.requiredStaff):"계산 불가"}<small>명</small></strong><span>${p.months}개월 총 ${fmtNum(Math.round(w.totalHours))}시간</span></div></div>
- ${(c=>`<p class="${c.staffShort?"plan-short":"note"}" role="status">결원·휴가 여유 ${p.reservePct}%를 넣으면 주당 ${fmtNum(Math.round(c.need))}시간, 필요 인력 ${Number.isFinite(c.reserveStaff)?c.reserveStaff:"—"}명 · 투입 인력 가동률 ${utilText(p)}${c.staffShort?" — 여유가 부족합니다.":""}</p>${c.staffAlt.length?`<ul class="alt-list" aria-label="인력 부족 대안">${c.staffAlt.map(a=>`<li><b>${esc(a.t)}</b><small>${esc(a.cost)}</small></li>`).join("")}</ul>`:""}`)(planChecks(p))}<p class="${w.shortfall?"plan-short":"note"}" role="status">${w.shortfall?`투입 가능 인력 ${p.staff}명으로는 주당 약 ${fmtNum(Math.round(w.gapHours))}시간이 모자랍니다. 확인 횟수·전화 비중을 조정하거나, 기존 생활지원사 배치·자원봉사 협력을 협약 조건으로 명시해야 합니다.`:(planChecks(p).staffShort?`결원·휴가 여유 없이 계산하면 ${p.staff}명 안에서 처리할 수 있지만, 여유를 넣으면 위 대안 중 하나가 필요합니다.`:`투입 가능 인력 ${p.staff}명 안에서 처리할 수 있는 업무량입니다. 결원·휴가 대체 인력은 별도로 계획해야 합니다.`)}</p><p class="note">이 시간은 기존 기관이 이미 맡고 있는 정기 안부 업무를 포함한 총량입니다. 배분 사업비의 '추가 조정 인력'은 이 중 일부만 보충한다는 가정이며, 실제 인건비 단가·근무 형태는 기관 협의로 확정해야 합니다.</p></div>`;
+ ${(c=>`<p class="${c.staffShort?"plan-short":"note"}" role="status">결원·휴가 여유 ${p.reservePct}%를 넣으면 주당 ${fmtNum(Math.round(c.need))}시간, 필요 인력 ${Number.isFinite(c.reserveStaff)?c.reserveStaff:"—"}명 · 투입 인력 가동률 ${utilText(p)}${c.staffShort?", 여유가 부족합니다.":""}</p>${c.staffAlt.length?`<ul class="alt-list" aria-label="인력 부족 대안">${c.staffAlt.map(a=>`<li><b>${esc(a.t)}</b><small>${esc(a.cost)}</small></li>`).join("")}</ul>`:""}`)(planChecks(p))}<p class="${w.shortfall?"plan-short":"note"}" role="status">${w.shortfall?`투입 가능 인력 ${p.staff}명으로는 주당 약 ${fmtNum(Math.round(w.gapHours))}시간이 모자랍니다. 확인 횟수·전화 비중을 조정하거나, 기존 생활지원사 배치·자원봉사 협력을 협약 조건으로 명시해야 합니다.`:(planChecks(p).staffShort?`결원·휴가 여유 없이 계산하면 ${p.staff}명 안에서 처리할 수 있지만, 여유를 넣으면 위 대안 중 하나가 필요합니다.`:`투입 가능 인력 ${p.staff}명 안에서 처리할 수 있는 업무량입니다. 결원·휴가 대체 인력은 별도로 계획해야 합니다.`)}</p><p class="note">이 시간은 기존 기관이 이미 맡고 있는 정기 안부 업무를 포함한 총량입니다. 배분 사업비의 '추가 조정 인력'은 이 중 일부만 보충한다는 가정이며, 실제 인건비 단가·근무 형태는 기관 협의로 확정해야 합니다.</p></div>`;
 }
 
 /* 대표안·비교안: 같은 단가로 예산·인력·가동률을 한 표에. 기관 제공(인력·공간)은 사업비에 넣지 않는다. */
@@ -172,7 +172,7 @@ const KPI_PROPOSAL=[
  {name:"최초 대응시간",target:"30% 상대 단축",definition:"확인 신호 생성부터 최초 담당자 조치 기록까지 경과시간 중앙값. 미대응 건수 함께 보고. 직접 확인까지의 시간과 분리.",method:"시범 시작·종료 각 4주"},
  {name:"지원을 받은 비율",target:"80% 이상",definition:"실제 수령 확인된 고유 지원요청 ÷ 평가기간에 발생한 유효한 지원요청(미충족·대기 포함). 취소 건은 별도 공개.",method:"기간 전체 지원요청과 종료 시점 상태"},
  {name:"계획 확인 기록 누락률",target:"5% 이하",definition:"예정된 확인 건 중 결과(만남·통화·부재)가 기한 내 기록되지 않은 건 ÷ 유효 예정건. 해당 기록이 없으면 산출 불가.",method:"실제 일정을 사전 등록하고 기록과 대조"},
- {name:"이용 만족도·접근성",target:"관측·개선",definition:"선택 채널별 응답률, 전화나 방문 방식 이용 가능 여부, 참여자의 부담·지원 체감. 비응답 및 중도 이탈을 별도 표기.",method:"동의한 참여자·실무자 사전·사후 설문"}
+ {name:"이용 만족도·접근성",target:"확인하고 개선",definition:"선택 채널별 응답률, 전화나 방문 방식 이용 가능 여부, 참여자의 부담·지원 체감. 비응답 및 중도 이탈을 별도 표기.",method:"동의한 참여자·실무자 사전·사후 설문"}
 ];
 function evalStats(js){
  const now=Date.now(),from=now-30*864e5,rs=D.R.filter(r=>r.t>=from&&r.t<=now),attempts=rs.filter(attempt),success=attempts.filter(direct).length;
@@ -193,7 +193,7 @@ function evaluationHTML(js){
  <div class="card"><h3>실증 설계의 한계</h3><p>전후 비교는 계절·기관 인력·대상 이탈 영향이 있습니다. 가능하면 기관별 유사 대상 비교를 추가하되 돌봄 필요가 있는 참여자에게 지원을 보류하지 않습니다. 소수 동·민감 사례는 개별 식별되지 않도록 집계만 공개합니다.</p><p class="note">고독사 감소, 응급구조, 의료적 효과는 이 시범 서비스에서 입증되지 않았습니다.</p></div>`,actions=`
  <div class="row"><button class="btn" style="flex:1" data-exporteval>평가 지표 CSV</button><button class="btn pri" style="flex:1" data-go="plan">사업 설계 보기</button></div>`;
  /* 심사위원 화면: 핵심 지원 지표·환류 표·예산 변경안을 먼저, 나머지 가상 지표와 산식·한계는 접어 둔다(내용은 그대로). */
- if(J)return `<div class="title"><h1>사업 효과 검증</h1><p>가상 기록 계산 · 실제 사업 효과는 아직 측정하지 않았습니다. 기초선·실측값이 없어 목표 달성률과 예방 효과는 표시하지 않습니다.</p></div>${caseBox}${unmet}
+ if(J)return `<div class="title"><h1>사업 효과 검증</h1><p>가상 기록 계산 · 실제 사업 효과는 아직 측정하지 않았습니다. 기초선·실측값이 없어 목표 달성률과 예방 효과는 표시하지 않습니다.</p></div>${unmet}${caseBox}
  <details class="judge-more"><summary>연락·확인·대응시간 가상 지표 <small>실제 운영 성과 아님</small></summary>${synth}${note}${med}</details>
  <details class="judge-more"><summary>검증할 제안 목표·산식과 한계 <small>5개 목표 · 아직 미측정</small></summary>${titleHero.slice(titleHero.indexOf('<div class="card ev-hero">'))}${goals}</details>${actions}`;
  return titleHero+synth+caseBox+note+med+unmet+goals+actions;
