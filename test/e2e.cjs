@@ -6,9 +6,9 @@ await p.goto(U+'#intro');await p.waitForTimeout(900);
 log('대표 사례 시작 위치',await p.evaluate(()=>Math.round(document.getElementById('landingCase').getBoundingClientRect().top)+'px'));
 await p.click('.landing-primary');await p.waitForTimeout(400);log('첫 선택 버튼 위치',await p.evaluate(()=>Math.round(document.querySelector('[data-casechoose]').getBoundingClientRect().top)+'px'));
 const c=async w=>{await p.locator('button:visible',{hasText:w}).first().click();await p.waitForTimeout(100)};
-for(const w of['대체 담당','응답 없음','다음 날 다시 전화','다시 응답 없음','부재'])await c(w);let t=await p.innerText('.case-end');log('미확인 사건을 완료로 안 셈',t.includes('아직 어르신을 만나지 못했습니다')&&!t.includes('목표 시간 안'));
-await c('다르게 선택');for(const w of['대체 담당','통화 연결됨','생필품 지원','사업비 6만'])await c(w);await p.screenshot({path:require('os').tmpdir()+'/t1.png'});await c('수령 거절');await c('반품이 안 돼');t=await p.innerText('.case-end');log('거절: 산 물품 지출 6만 원 유지·해결 확인 전',/구매·지출\s*60,000원/.test(t)&&/생활 문제\s*확인 전/.test(t));await p.screenshot({path:require('os').tmpdir()+'/t2.png',fullPage:true});
-await c('이 지원에 드는');log('체험→사업비',await p.evaluate(()=>view==='plan'));await c('다음:');await c('다음:');log('사업비→성과→요약',await p.evaluate(()=>view==='summary'));
+for(const w of['대체 담당','응답 없음','다음 날 다시 전화','다시 응답 없음','부재'])await c(w);let t=await p.innerText('.case-end');log('미확인 사건을 완료로 안 셈',t.includes('아직 어르신과 직접 연락되지 않았습니다')&&!t.includes('목표 시간 이내'));
+await c('다르게 선택');for(const w of['대체 담당','통화 연결됨','생필품 지원','사업비 6만'])await c(w);await p.screenshot({path:require('os').tmpdir()+'/t1.png'});await c('수령 거절');await c('기관 보관');t=await p.innerText('.case-end');log('거절: 산 물품 지출 6만 원 유지·해결 확인 전',/구매·지출\s*60,000원/.test(t)&&/생활 문제\s*확인 전/.test(t));await p.screenshot({path:require('os').tmpdir()+'/t2.png',fullPage:true});
+await c('사업비 구성');log('체험→사업비',await p.evaluate(()=>view==='plan'));await c('다음:');await c('다음:');log('사업비→성과→요약',await p.evaluate(()=>view==='summary'));
 await p.reload();await p.waitForTimeout(500);log('새로고침 뒤 심사위원 화면 유지',await p.evaluate(()=>JUDGE&&view==='summary'));
 // 업무 화면
 await p.evaluate(()=>{setJudge(false);D.me='s0';save();go('home')});const pid=await p.evaluate(()=>D.P.find(x=>judge(x).st==='bad').id);

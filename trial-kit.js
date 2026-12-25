@@ -19,7 +19,7 @@ function trialLoad() { try { const x = JSON.parse(localStorage.getItem(TRIAL_KEY
 let TRIAL = trialLoad(), trialCur = null;
 /* 교차 설계 이전(v1) 기록은 지우지 않고 개수만 알린다 */
 const TRIAL_V1 = (() => { try { const x = JSON.parse(localStorage.getItem("anbu_trial_v1") || "null"); return Array.isArray(x) ? x.length : 0; } catch (e) { return 0; } })();
-function trialSave() { try { localStorage.setItem(TRIAL_KEY, JSON.stringify(TRIAL)); return true; } catch (e) { toast("시험 기록을 저장하지 못했어요"); return false; } }
+function trialSave() { try { localStorage.setItem(TRIAL_KEY, JSON.stringify(TRIAL)); return true; } catch (e) { toast("시험 기록을 저장하지 못했습니다"); return false; } }
 const clampInt = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null; };
 /* 참가자 첫 시험은 방식·세트를 무작위로, 두 번째는 나머지 방식·세트로(교차) */
 function trialAssign(code, rnd = Math.random) {
@@ -47,8 +47,8 @@ function trialPairs() {
 function trialHTML() {
   const f = (x, d = 1) => x == null ? "측정 전" : x.toFixed(d), A = trialStats("기존 방식"), B = trialStats("안부 출석부"), P = trialPairs(), orgs = new Set(TRIAL.map(s => s.org)).size, ppl = new Set(TRIAL.map(s => s.code)).size;
   const cur = trialCur, set = cur && TRIAL_SETS[cur.set], c = cur && cur.i < set.length ? set[cur.i] : null;
-  return `<div class="title"><h1>가상 사례 시험 도구</h1><p>실무자 교차 시험 · 미리 넣어 둔 결과 없음 · 이 기기에만 저장</p></div>
-  <p class="pre-field" role="note"><b>현장 검증 전</b> 아래 표는 이 기기에서 실제로 입력한 시험만 셉니다. 실제 개인정보나 실제 대상자 사례를 입력하지 마세요.</p>
+  return `<div class="title"><h1>가상 사례 시험 도구</h1><p>실무자 교차 시험. 기록은 이 기기에만 저장됩니다</p></div>
+  <p class="pre-field" role="note"><b>현장 검증 전</b> 아래 표는 이 기기에서 입력한 시험만 집계합니다. 실제 개인정보나 대상자 사례는 입력하지 마세요.</p>
   ${!cur ? `<section class="card"><h2>시험 시작</h2><p class="note">같은 참가자가 두 방식을 한 번씩 합니다. 첫 시험의 방식과 사례 세트(A·B)는 무작위로 정하고, 두 번째 시험은 나머지 방식·세트로 자동 배정됩니다.</p>
     <label class="f">참가자 코드(익명, 영문·숫자 8자 이내)<input id="tr-code" maxlength="8" autocomplete="off" placeholder="예: P01"></label>
     <label class="f">기관 코드(익명, 영문·숫자 8자 이내)<input id="tr-org" maxlength="8" autocomplete="off" placeholder="예: ORG1"></label>
@@ -64,29 +64,29 @@ function trialHTML() {
     <button class="btn pri block" data-trialfinish>시험 마치기</button></section>`}
   <div class="sec"><h2>시험 결과</h2><small>기관 ${orgs}곳 · 참가자 ${ppl}명 · 입력된 기록만</small></div>
   <div class="tblw" tabindex="0" role="region" aria-label="방식별 시험 결과"><table class="scn-cmp"><thead><tr><th>지표</th><th>기존 방식</th><th>안부 출석부</th></tr></thead><tbody>
-   ${[["시작한 시험", A.started, B.started], ["끝낸 시험(이탈)", `${A.finished}(${A.dropout})`, `${B.finished}(${B.dropout})`], ["측정한 사례(미측정)", `${A.cases}(${A.missing})`, `${B.cases}(${B.missing})`], ["사례당 처리 시간 중앙값(초)", f(A.medSec, 0), f(B.medSec, 0)], ["사례당 잘못된 조치 평균", f(A.err), f(B.err)], ["사례당 누락(판정표 미수행) 평균", f(A.omit), f(B.omit)], ["지원 전달 항목을 해낸 비율", A.tag("지원전달"), B.tag("지원전달")], ["인계 항목을 해낸 비율", A.tag("인계"), B.tag("인계")], ["판단을 바꾼 사례", A.cases ? A.changed : "측정 전", B.cases ? B.changed : "측정 전"], ["사용성 평균(1~5)", f(A.usab), f(B.usab)]].map(r => `<tr><th scope="row">${r[0]}</th><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("")}
+   ${[["시작한 시험", A.started, B.started], ["끝낸 시험(이탈)", `${A.finished}(${A.dropout})`, `${B.finished}(${B.dropout})`], ["측정한 사례(미측정)", `${A.cases}(${A.missing})`, `${B.cases}(${B.missing})`], ["사례당 처리 시간 중앙값(초)", f(A.medSec, 0), f(B.medSec, 0)], ["사례당 잘못된 조치 평균", f(A.err), f(B.err)], ["사례당 누락(판정표 미수행) 평균", f(A.omit), f(B.omit)], ["지원 전달 항목 수행률", A.tag("지원전달"), B.tag("지원전달")], ["인계 항목 수행률", A.tag("인계"), B.tag("인계")], ["판단을 바꾼 사례", A.cases ? A.changed : "측정 전", B.cases ? B.changed : "측정 전"], ["사용성 평균(1~5)", f(A.usab), f(B.usab)]].map(r => `<tr><th scope="row">${r[0]}</th><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("")}
   </tbody></table></div>
   <h3>참가자별 대응 비교</h3>${P.length ? `<div class="tblw" tabindex="0" role="region" aria-label="참가자별 비교"><table class="scn-cmp"><thead><tr><th>참가자</th><th>먼저 한 방식</th><th>처리 시간 차이(초, 안부−기존)</th><th>누락 차이</th></tr></thead><tbody>${P.map(p => `<tr><th scope="row">${esc(p.code)}</th><td>${p.first}</td><td class="n">${p.dSec == null ? "측정 전" : p.dSec}</td><td class="n">${p.dOmit}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">두 방식을 모두 마친 참가자가 아직 없습니다(측정 전).</p>`}
-  ${TRIAL_V1 ? `<p class="note">이전 형식(교차 설계 전) 시험 기록 ${TRIAL_V1}건은 지우지 않고 이 기기에 그대로 두었습니다. 위 집계에는 포함하지 않습니다.</p>` : ""}<p class="note">방식별 5명 미만이면 차이를 효과로 해석하지 않습니다. 유의확률·신뢰구간은 계산하지 않습니다. 순서 효과를 줄이려고 방식 순서를 무작위로 배정합니다.</p>
-  <div class="row"><button class="btn" data-trialcsv ${TRIAL.length ? "" : "disabled"}>시험 기록 CSV</button><button class="btn" data-trialclear ${TRIAL.length ? "" : "disabled"}>이 기기 시험 기록 지우기</button></div>`;
+  ${TRIAL_V1 ? `<p class="note">이전 형식(교차 설계 전) 시험 기록 ${TRIAL_V1}건은 이 기기에 보관하며 위 집계에서 제외했습니다.</p>` : ""}<p class="note">방식별 참가자가 5명 미만이면 차이를 효과로 해석하지 않습니다. 통계적 유의성은 검정하지 않으며, 순서 효과를 줄이기 위해 방식 순서를 무작위로 배정합니다.</p>
+  <div class="row"><button class="btn" data-trialcsv ${TRIAL.length ? "" : "disabled"}>시험 기록 CSV</button><button class="btn" data-trialclear ${TRIAL.length ? "" : "disabled"}>이 기기 시험 기록 삭제</button></div>`;
 }
 function handleTrial(d) {
   if (d.trialstart !== undefined) { const code = (document.getElementById("tr-code")?.value || "").trim().toUpperCase(), org = (document.getElementById("tr-org")?.value || "").trim().toUpperCase(), role = document.getElementById("tr-role")?.value;
-    if (!/^[A-Z0-9-]{1,8}$/.test(code) || !/^[A-Z0-9-]{1,8}$/.test(org)) { toast("참가자·기관 코드는 영문·숫자 8자 이내로 적어 주세요"); return true; }
+    if (!/^[A-Z0-9-]{1,8}$/.test(code) || !/^[A-Z0-9-]{1,8}$/.test(org)) { toast("참가자·기관 코드는 영문·숫자 8자 이내로 입력해 주세요"); return true; }
     if (!["사회복지사", "생활지원사", "기타 실무자"].includes(role)) return true;
-    const asg = trialAssign(code); if (!asg) { toast("이 참가자는 두 방식을 모두 시험했어요"); return true; }
-    trialCur = { id: "T" + Date.now(), code, org, role, ...asg, at: Date.now(), i: 0, t0: 0, cases: [], finished: false }; TRIAL.push(trialCur); trialSave(); render(); toast(`${asg.arm} · 세트 ${asg.set}로 배정됐어요`); return true; }
+    const asg = trialAssign(code); if (!asg) { toast("이 참가자는 두 방식의 시험을 모두 마쳤습니다"); return true; }
+    trialCur = { id: "T" + Date.now(), code, org, role, ...asg, at: Date.now(), i: 0, t0: 0, cases: [], finished: false }; TRIAL.push(trialCur); trialSave(); render(); toast(`${asg.arm} · 세트 ${asg.set}로 배정했습니다`); return true; }
   if (!trialCur) { if (d.trialcsv !== undefined) { exportRows("안부출석부_가상사례시험.csv", [["시험ID", "참가자 코드", "기관 코드", "역할", "순서", "방식", "세트", "사례", "처리 시간(초)", "잘못된 조치", "누락", "지원 전달 누락", "인계 누락", "미충족 수요 누락", "빠진 판정 항목", "판단 변경", "끝냄", "사용성 평균", "피드백(동의)"], ...TRIAL.flatMap(s => (s.cases.length ? s.cases : [{}]).map(c => [s.id, s.code, s.org, s.role, s.order, s.arm, s.set, c.id || "", c.sec ?? "미측정", c.err ?? "", c.omit ?? "", ...["지원전달", "인계", "미충족"].map(t => Array.isArray(c.miss) ? c.miss.filter(i => (TRIAL_TAGS[c.id] || [])[i] === t).length : ""), Array.isArray(c.miss) ? c.miss.map(i => ((TRIAL_SETS[c.id[0]] || []).find(x => x[0] === c.id) || [, , []])[2][i]).filter(Boolean).join(" / ") : "", c.changed ? "예" : "", s.finished ? "예" : "이탈", Array.isArray(s.usability) ? mean(s.usability).toFixed(2) : "", s.feedback || ""]))]); return true; }
-    if (d.trialclear !== undefined) { okSheet("시험 기록을 모두 지울까요?", "이 기기에 저장된 시험 기록이 사라집니다. 필요하면 CSV로 먼저 내려받아 주세요.", () => { TRIAL = []; trialSave(); render(); }, { ok: "모두 지우기", danger: true }); return true; } return false; }
+    if (d.trialclear !== undefined) { okSheet("시험 기록 삭제", "이 기기에 저장된 시험 기록을 모두 삭제합니다. 필요하면 CSV로 먼저 내려받으세요.", () => { TRIAL = []; trialSave(); render(); }, { ok: "모두 삭제", danger: true }); return true; } return false; }
   const cur = trialCur, set = TRIAL_SETS[cur.set], c = set[cur.i];
   if (d.trialgo !== undefined && c && !cur.t0) { cur.t0 = Date.now(); render(); return true; }
   if (d.trialdone !== undefined && c && cur.t0) { const hit = c[2].map((_, i) => !!document.getElementById("tr-r" + i)?.checked), done = hit.filter(Boolean).length, miss = hit.map((h, i) => h ? null : i).filter(i => i != null);
     cur.cases.push({ id: c[0], sec: Math.round((Date.now() - cur.t0) / 1000), err: clampInt(document.getElementById("tr-err")?.value, 0, 20) ?? 0, omit: c[2].length - done, miss, changed: !!document.getElementById("tr-chg")?.checked }); cur.i++; cur.t0 = 0; trialSave(); render(); return true; }
   if (d.trialskip !== undefined && c) { cur.cases.push({ id: c[0], sec: null }); cur.i++; cur.t0 = 0; trialSave(); render(); return true; }
   if (d.trialfinish !== undefined && !c) { const fb = (document.getElementById("tr-fb")?.value || "").trim().slice(0, 200);
-    if (fb && !document.getElementById("tr-fbok")?.checked) { toast("피드백은 참가자 동의를 체크해야 저장돼요"); return true; }
-    if (fb && typeof looksPersonal === "function" && looksPersonal(fb)) { toast("피드백에 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return true; }
-    cur.usability = TRIAL_ITEMS.map((_, i) => clampInt(document.getElementById("tr-u" + i)?.value, 1, 5) ?? 3); cur.feedback = fb; cur.finished = true; trialCur = null; trialSave(); render(); toast("시험을 마쳤어요"); return true; }
-  if (d.trialquit !== undefined) { trialCur = null; trialSave(); render(); toast("중단한 시험은 이탈로 집계돼요"); return true; }
+    if (fb && !document.getElementById("tr-fbok")?.checked) { toast("피드백을 저장하려면 참가자 동의가 필요합니다"); return true; }
+    if (fb && typeof looksPersonal === "function" && looksPersonal(fb)) { toast("피드백에 전화번호, 주민번호, 이메일, 주소를 입력할 수 없습니다"); return true; }
+    cur.usability = TRIAL_ITEMS.map((_, i) => clampInt(document.getElementById("tr-u" + i)?.value, 1, 5) ?? 3); cur.feedback = fb; cur.finished = true; trialCur = null; trialSave(); render(); toast("시험을 마쳤습니다"); return true; }
+  if (d.trialquit !== undefined) { trialCur = null; trialSave(); render(); toast("중단한 시험은 이탈로 집계합니다"); return true; }
   return false;
 }

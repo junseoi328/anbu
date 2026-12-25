@@ -1464,3 +1464,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:c
 #layer:has(.sheetbg) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));z-index:60}
 .nw{display:inline-block;max-width:100%;overflow-wrap:anywhere}.summary-table tbody tr:last-child>*{border-bottom:0}
 @media(max-width:639px){.ev-districts.bp-sum{grid-template-columns:1fr;gap:0}.ev-districts.bp-sum>div{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;background:none;border-radius:0;padding:10px 0;border-bottom:1px solid var(--line)}.ev-districts.bp-sum>div:last-child{border-bottom:0}.ev-districts.bp-sum strong{font-size:1.125rem;margin:0}}
+/* 분야별 표 아래 합계: 위 금액들이 어떻게 더해졌는지 한 줄로 */
+.need-sum{border-top:1px solid var(--ll);margin:4px 0 10px;padding-top:12px;font-size:.9375rem;color:var(--lm)}
+.need-sum b{display:block;margin-bottom:2px;font-size:1.0625rem;color:var(--ink)}

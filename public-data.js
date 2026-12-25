@@ -19,7 +19,7 @@ const PUBLIC_DATA = Object.freeze({
     title: "공공데이터포털 · 동별 독거노인 현황",
     url: "https://www.data.go.kr/data/15090750/fileData.do",
     date: "2025-12-31", published: "2026-01-16", name: "인천 서구(2025년 행정구역 기준)",
-    portal: "2026년 7월 구가 나뉜 뒤 포털에는 '인천광역시 서해구' 자료로 올라와 있습니다.",
+    portal: "2026년 7월 행정구역 개편 이후 포털의 자료명은 '인천광역시 서해구'입니다.",
     total: { elderly: 93707, alone: 24523, centenarian: 29 },
     // 공개 미리보기 전체 24개 동, 합계가 공식 서구 행과 일치.
     labelFix: { checkedWith: "행정안전부 주민등록 인구통계 2025-12-31 행정동별 65세 이상", rows: [["신현원창동", "석남1동"], ["석남1동", "석남2동"], ["석남2동", "석남3동"], ["석남3동", "신현원창동"]], note: "[원자료 표기, 바로잡은 동]. 각 행의 노인수·독거노인·100세 이상 값은 바꾸지 않음" },
@@ -56,7 +56,7 @@ const PUBLIC_DATA = Object.freeze({
     title: "보건복지부 2023년 노인실태조사 결과 발표(2024-10-17)",
     url: "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156655081",
     metrics:{respondents:10078, smartphone2020:56.4,smartphone2023:76.6,digitalDifficulty2023:67.2,alone2023:32.8, difficultyAlone:73.9,difficultyCouple:48.1},
-    note: "조사 기준 가구 형태 및 건강·사회관계의 전국 집계자료입니다. 인구총조사와 모집단·정의가 달라 수치를 합산하지 않습니다.",
+    note: "전국 표본조사로 인구총조사와 모집단이 다릅니다.",
   },
   directory: [
     { name: "인천광역시 노인맞춤돌봄서비스", type: "공공서비스 안내", desc: "서비스 내용·대상·신청 경로 확인", url: "https://www.incheon.go.kr/welfare/WE010304" },

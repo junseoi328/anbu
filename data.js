@@ -154,7 +154,7 @@ refreshDemoDates(D);
 function save() {
   if (D && D.judgeDemo) return true; /* 심사위원 체험용 고정 가상 기록은 저장하지 않는다 */
   try { localStorage.setItem(KEY, JSON.stringify(D)); saveFailed = false; return true; }
-  catch (e) { if (!saveFailed && typeof toast === "function") toast("이 기기에 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요."); saveFailed = true; return false; }
+  catch (e) { if (!saveFailed && typeof toast === "function") toast("이 기기에 저장하지 못했습니다. 저장 공간을 확인하고 다시 시도해 주세요."); saveFailed = true; return false; }
 }
 function resetData() { const me = D.me; D = seedData(); D.me = me; try { localStorage.removeItem(KEY); } catch (e) {} save(); }
 
@@ -182,12 +182,12 @@ function judge(p) {
   const trigger=selfHelp||openSignals[0];
   const ended=p.consents?.program===false;
   let st="ok",why="";
-  if(selfHelp){st="bad";why="본인이 도움을 요청했습니다. 사람이 직접 확인하고 필요한 조치를 판단하세요."+(paused?" (일시 중지 기간이어도 본인 요청은 확인합니다)":"")+(ended?" (사업 참여 종료 후에도 본인 요청은 확인합니다)":"");}
+  if(selfHelp){st="bad";why="본인이 도움을 요청했습니다. 직접 확인하고 필요한 조치를 결정하세요."+(paused?" (일시 중지 기간이어도 본인 요청은 확인합니다)":"")+(ended?" (사업 참여 종료 후에도 본인 요청은 확인합니다)":"");}
   else if(ended){st="off";why="사업 참여 동의를 철회해 정기 안부 확인을 종료했습니다. 본인 도움 요청은 계속 받습니다.";}
   else if(paused){st="pause";why=pz.reason+"으로 서비스 일시 중지 중입니다. 본인 도움 요청은 계속 확인합니다.";}
   else if(days>=R.badDays){st="bad";why=days+"일째 직접 확인이 없습니다. 대체 담당자를 포함해 우선 확인하세요.";}
-  else if(trigger){st="warn";why="이웃의 재확인 요청이 있습니다. 제3자 신호는 직접 확인을 대신하지 않습니다.";}
-  else if(missing){st="hold";why="담당자의 최근 "+R.holdDays+"일 방문·통화 시도 기록이 없습니다. 기록 누락과 실제 미확인을 함께 확인하세요.";}
+  else if(trigger){st="warn";why="이웃의 재확인 요청이 있습니다. 담당자의 직접 확인이 필요합니다.";}
+  else if(missing){st="hold";why="담당자의 최근 "+R.holdDays+"일 방문·통화 시도 기록이 없습니다. 기록 누락인지 미확인인지 확인하세요.";}
   else if(!last||days>=R.warnDays||run>=R.warnMiss||fl){st="warn";why=!last?"신규 등록 후 직접 확인이 아직 없습니다.":run>=R.warnMiss?"연속 "+run+"회 부재입니다.":fl?"최근 연락에서 살핌 항목이 기록되었습니다.":days+"일째 직접 확인이 없습니다.";}
   if(missing && st==="bad")why+=" 담당자 기록도 누락되어 대체 담당자 확인이 필요합니다.";
   const visitedToday=!!last&&last.t>=today0();

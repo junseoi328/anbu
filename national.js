@@ -7,7 +7,7 @@ const NAT_INCHEON="28";
 function natParse(t){const [h,...ls]=t.trim().split(/\r?\n/);const k=h.split(",");return ls.map(l=>{const v=l.split(",");const o={};k.forEach((n,i)=>o[n]=v[i]);return o;});}
 function natLoad(){if(NAT.status!=="idle")return;NAT.status="loading";
  if(typeof fetch!=="function"){NAT.status="fail";return;}
- const get=f=>fetch("data/national/"+f+"?v=20261225-54").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
+ const get=f=>fetch("data/national/"+f+"?v=20261225-55").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
  Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv"),get("sido-trend-2016-2026.csv"),get("dong-incheon-2026-11.csv"),get("blsa-sido-2025.csv")]).then(([a,b,c,t,d,bl])=>{NAT.blsa=bl;NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.trend=t;NAT.dongInc=d;NAT.status="ok";if(view==="nation"||view==="natsum")render();})
  .catch(()=>{NAT.status="fail";if(view==="nation"||view==="natsum")render();});}
 const natN=v=>v===""||v==null?null:Number(v);
@@ -65,7 +65,7 @@ function natCompareHTML(){
   <div class="nat-scroll" role="region" aria-label="지표 순위" tabindex="0"><table class="nat-t nat-w nat-rank"><thead><tr><th scope="col">순위</th><th scope="col">시군구(2025)</th><th scope="col">${I.l}</th><th scope="col"><span class="sr-only">비교</span></th></tr></thead><tbody>
   ${top.map(x=>{const k=natKey(x.r),on=NAT.picks.includes(k);return `<tr><td>${rank.get(k)}</td><th scope="row">${esc(natName(x.r))}</th><td>${natFmt(x.v,I.u)}</td><td><button class="chip nat-pickbtn${on?" on":""}" data-natpick="${esc(k)}" aria-pressed="${on}" aria-label="${esc(natName(x.r))} 비교${on?"에서 빼기":"에 담기"}">${on?"담음":"담기"}</button></td></tr>`;}).join("")||`<tr><td colspan="4">${natMiss}</td></tr>`}
   </tbody></table></div>
-  <p class="note">${list.length}곳 중 위 10곳. 다른 지역은 아래 시설 표나 시도 선택으로 찾아 담을 수 있습니다. 여러 지표를 합친 점수는 만들지 않았습니다(가중치를 정할 근거가 아직 없음).</p>
+  <p class="note">${list.length}곳 중 위 10곳. 다른 지역은 아래 시설 표나 시도 선택으로 찾아 담을 수 있습니다. 여러 지표를 합산한 점수는 가중치 근거가 없어 제공하지 않습니다.</p>
   <h3 class="nat-h3">나란히 비교 ${picked.length}/3</h3>
   ${picked.length?`<div class="nat-scroll" role="region" aria-label="선택 지역 비교" tabindex="0"><table class="nat-t nat-w nat-cmp"><thead><tr><th scope="col">지표</th>${picked.map(r=>`<th scope="col">${esc(natName(r))}</th>`).join("")}<th scope="col">전국</th></tr></thead><tbody>
    <tr><th scope="row">65세 이상(2025-12)</th>${picked.map(r=>`<td>${fmtNum(+r.age65p_20251231)}</td>`).join("")}<td>${fmtNum(nat.age65p_20251231)}</td></tr>
@@ -77,11 +77,11 @@ function natCompareHTML(){
 /* ── 지역 사업비 간이 설계(시군구 단위까지만) ───────────────────────── */
 function natPlanHTML(){
  const r=NAT.wsgg.find(x=>natKey(x)===NAT.picks[0]);
- if(!r)return `<section class="card" id="nat-plan"><div class="lab-heading"><h2>이 지역으로 사업비·인력 계산</h2></div><p class="note">비교에 지역을 담으면, 그 첫 지역으로 참여 인원·사업비·필요 인력을 계산합니다.</p></section>`;
+ if(!r)return `<section class="card" id="nat-plan"><div class="lab-heading"><h2>이 지역으로 사업비·인력 계산</h2></div><p class="note">비교에 담은 첫 지역을 기준으로 참여 인원, 사업비, 필요 인력을 계산합니다.</p></section>`;
  const n=Math.max(1,Math.min(100000,NAT.pn|0)),pp={...plan,participants:n},v=calculatePlan(pp),c=planChecks(pp),p26=natPop26(r);
  const inc=r.sido_2025==="인천"&&/서구/.test(r.sgg_2025);
  return `<section class="card" id="nat-plan">
-  <div class="lab-heading"><h2>${esc(natName(r))}로 사업비·인력 계산</h2><p>단가·확인 횟수·인력 가정은 사업비 설계실의 현재 값을 그대로 씁니다. 실제 견적이 아닌 제안 가정입니다.</p></div>
+  <div class="lab-heading"><h2>${esc(natName(r))}로 사업비·인력 계산</h2><p>단가, 확인 횟수, 인력은 사업비 설계의 현재 가정을 적용합니다.</p></div>
   <label class="nat-pick">참여 인원 (명)<input type="number" inputmode="numeric" min="1" max="100000" id="nat-pn" value="${n}" aria-describedby="nat-pn-note"></label>
   <div class="row-actions"><button class="btn" data-natpn>다시 계산</button></div>
   <p class="note" id="nat-pn-note">65세 이상 ${fmtNum(+r.age65p_20251231)}명(2025-12) 대비 ${(n/+r.age65p_20251231*100).toFixed(2)}%${p26?` · 2026-11 기준 ${fmtNum(p26.p65)}명`:" · 2026-11 값은 개편 전 구라 대응 미확보"}.</p>
@@ -131,16 +131,16 @@ function natBlsa(sido25){const b=NAT.blsa||[];return b.find(x=>x.sido_2025===sid
 function natBlsaFor(code){return natBlsa(code==="12"?"광주+전남":Object.keys(NAT_SIDO25).find(k=>NAT_SIDO25[k]===code));}
 function natDemandRows(code,nm){const b=natBlsaFor(code),inc=code===NAT_INCHEON;
  return [
-  ["전체 독거노인",inc?"일부 확보":"미확보",inc?"인천 옛 서구 24개 동 24,523명(2025-12-31, 인천시 집계). 다른 구·군은 미확보":"지역 값 미확보. 전국 독거노인비율 24.1%(2025)만 참고","65세 이상 1인 세대(주민등록)를 독거노인으로 쓰지 않습니다"],
-  ["저소득 독거노인","미확보","공식 지역 통계 없음",b?`관련 지표일 뿐: 65세 이상 기초생활보장 일반수급자 ${fmtNum(+b.recipients_65p)}명(${esc(b.sido_2025)}, 2025-12 말, 65세 이상의 ${(+b.rate_65p_pct).toFixed(1)}%). 혼자 사는지 알 수 없고 신청하지 않은 저소득 노인은 빠집니다`:"수급자 수를 저소득 독거노인으로 쓰지 않습니다"],
-  ["기존 돌봄서비스 이용","일부 확보","노인맞춤돌봄 지역 값 미확보. 전국 약 55만 명(2025-12 실적), 57.6만 명(2026 계획). 재가시설 이용 현원은 아래 시설 표","재가시설 현원은 노인맞춤돌봄 이용자가 아닙니다"],
-  ["미충족 수요","미확보","공식 통계 없음","독거노인 − 이용자 같은 뺄셈으로 만들지 않습니다(대상·기준일·중복이 다름)"],
-  ["참여 희망자","미확보","공식 통계 없음. 사업 모집 때 기관이 직접 셉니다","고령인구·독거노인 수를 희망자로 보지 않습니다"],
-  ["기관 여력","일부 확보","재가시설 수·정원·현원·종사자(2025-12-31, 아래 시설 표)","정원 − 현원은 빈자리일 뿐 추가로 맡을 인력이 아닙니다. 기관 확인 필요"]];}
+  ["전체 독거노인",inc?"일부 확보":"미확보",inc?"인천 옛 서구 24개 동 24,523명(2025-12-31, 인천시 집계). 다른 구·군은 미확보":"지역 값 미확보. 전국 독거노인비율 24.1%(2025)만 참고","주민등록 1인 세대 수로 대체하지 않음"],
+  ["저소득 독거노인","미확보","공식 지역 통계 없음",b?`관련 지표: 65세 이상 기초생활보장 일반수급자 ${fmtNum(+b.recipients_65p)}명(${esc(b.sido_2025)}, 2025-12 말, 65세 이상의 ${(+b.rate_65p_pct).toFixed(1)}%). 혼자 사는지 알 수 없고 신청하지 않은 저소득 노인은 빠집니다`:"수급자 수로 대체하지 않음"],
+  ["기존 돌봄서비스 이용","일부 확보","노인맞춤돌봄 지역 값 미확보. 전국 약 55만 명(2025-12 실적), 57.6만 명(2026 계획). 재가시설 이용 현원은 아래 시설 표","재가시설 현원과 노인맞춤돌봄 이용자는 대상이 다름"],
+  ["미충족 수요","미확보","공식 통계 없음","대상과 기준일이 달라 독거노인 − 이용자로 산출하지 않음"],
+  ["참여 희망자","미확보","공식 통계 없음. 사업 모집 때 기관이 조사","고령인구나 독거노인 수로 대체하지 않음"],
+  ["기관 여력","일부 확보","재가시설 수·정원·현원·종사자(2025-12-31, 아래 시설 표)","정원 − 현원은 잔여 정원이며 추가 인력 여부는 기관 확인 필요"]];}
 function natDemandHTML(code,nm){const rows=natDemandRows(code,nm);
  return `<section class="card" id="nat-demand"><div class="lab-heading"><h2>돌봄 수요 변수 6가지</h2><p>${esc(nm)} 기준 · 확보 ${rows.filter(r=>r[1]!=="미확보").length}개, 미확보 ${rows.filter(r=>r[1]==="미확보").length}개</p></div>
   <ol class="nat-demand">${rows.map(([k,st,v,no],i)=>`<li><div class="nd-head"><b>${i+1}. ${k}</b><span class="nd-st ${st==="미확보"?"miss":"part"}">${st}</span></div><p>${v}</p><small>${no}</small></li>`).join("")}</ol>
-  <p class="note">독거노인이 많다고 미충족 수요도 그만큼 많다고 보지 않습니다. 미확보 변수는 값을 만들어 넣지 않고, 시범사업 모집·기관 확인으로 채울 항목입니다. 수급자 자료는 2025년 행정구역이라 전남광주는 옛 광주+전남 합계입니다.</p></section>`;}
+  <p class="note">미확보 항목은 시범사업 모집과 기관 확인으로 조사합니다. 수급자 자료는 2025년 행정구역이라 전남광주는 옛 광주+전남 합계입니다.</p></section>`;}
 
 /* ── 시도 고령인구 추이(2016~2025 연말, 2026은 11월 말) ───────── */
 function natTrendHTML(nm){
@@ -154,7 +154,7 @@ function natTrendHTML(nm){
   <div class="nat-total"><div><small>${f.year}년 말</small><strong>${fmtNum(+f.age65p)}명</strong></div><div><small>2026년 11월 말</small><strong>${fmtNum(+l.age65p)}명</strong></div></div>
   <p class="note">${t.length-1}년 11개월 사이 ${up>=0?"+":""}${up.toFixed(1)}% · 고령비율 ${(+f.share65).toFixed(1)}% → ${(+l.share65).toFixed(1)}%.${joined?" 2016~2025년 값은 옛 광주광역시와 전라남도를 더해 이은 값입니다(2026 통합 전).":""}</p>
   <ol class="nat-trend" aria-label="${esc(nm)} 연도별 65세 이상 인구">${bars}</ol>
-  <p class="note">마지막 막대(26)는 11월 말 값이라 연말 값과 바로 비교할 때 주의가 필요합니다.</p>
+  <p class="note">마지막 막대(26)는 11월 말 값으로 연말 값과 기준 시점이 다릅니다.</p>
  </section>`;
 }
 /* ── 인천 읍면동(2026-11) 65세 이상 비례 정원 배분 ───────── */
@@ -175,7 +175,7 @@ function natDongHTML(r,n){
   <p class="note">2026-11 읍면동 65세 이상 인구로 나눴습니다. 동별 독거노인 수는 서구 24개 동만 있어 여기서는 65세 이상 인구를 씁니다. 배분 방식은 사업비 설계실 설정을 따릅니다. 정원 0명 동 ${zero}곳.</p>
   <div class="nat-scroll" role="region" aria-label="읍면동 정원" tabindex="0"><table class="nat-t nat-w nat-dong"><thead><tr><th scope="col">읍면동</th><th scope="col">65세 이상</th><th scope="col">정원</th></tr></thead><tbody>
   ${top.map(x=>`<tr><th scope="row">${esc(x.name)}${x.note?`<span class="nat-tag">${esc(x.note)}</span>`:""}</th><td>${fmtNum(x.alone)}</td><td>${x.slots}명</td></tr>`).join("")}
-  </tbody></table></div><p class="note">정원이 많은 8곳만 보였습니다. 전체 목록은 아래 버튼으로 받을 수 있습니다.</p>
+  </tbody></table></div><p class="note">정원이 많은 8곳만 표시합니다. 전체 목록은 아래 버튼으로 내려받을 수 있습니다.</p>
   <div class="row-actions"><button class="btn" data-natdongcsv>읍면동 정원 CSV 저장</button></div>`;
 }
 function nationHTML(){
@@ -190,7 +190,7 @@ function nationHTML(){
  <section class="card nat-head">
   <div class="nat-total"><div><small>전국 65세 이상</small><strong>${fmtNum(all.p65)}명</strong></div><div><small>전국 고령비율</small><strong>${all.share.toFixed(2)}%</strong></div></div>
   <label class="nat-pick">시도<select data-natsido aria-label="시도 선택">${sidos.map(([c,n])=>`<option value="${c}"${c===NAT.sido?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
-  <p class="note">전국 값만 있는 자료: 독거노인비율 24.1%(2025년, e-나라지표), 장기요양 인정자 1,235,045명(2025년). 지역 값으로 바꿔 쓰지 않았습니다.</p>
+  <p class="note">전국 값만 공개된 자료: 독거노인비율 24.1%(2025년, e-나라지표), 장기요양 인정자 1,235,045명(2025년).</p>
  </section>
  <nav class="chips nat-jump" aria-label="이 화면의 순서">${[["nat-pop","고령인구"],["nat-trend","10년 추이"],["nat-demand","수요 변수"],["nat-fac","시설"],["nat-compare","지역 비교"],["nat-plan","사업비"]].map(([k,l],i)=>`<button class="chip" data-natjump="${k}">${i+1}. ${l}</button>`).join("")}</nav>
  <section class="card" id="nat-pop">
@@ -212,7 +212,7 @@ function nationHTML(){
   <li><b>인천</b> 읍면동 162곳 65세 이상(2026-11)으로 구별 동 정원 배분(아래 사업비 계산). 독거노인 기준 배분과 돌봄 공백 지도는 서구 24개 동만 됩니다.</li></ul>
   ${isInc?`<div class="row-actions"><button class="btn" data-go="geo">서구 독거노인 정원 배분</button><button class="btn" data-go="caremap">돌봄 공백 지도</button></div>`:`<p class="note">${esc(nm)}의 동별 배분에는 읍면동 고령인구 자료가 필요합니다(미확보).</p>`}
  </section>
- <p class="note">출처: 행정안전부 주민등록 인구통계(연령별 인구, 2026-11), 보건복지부 「2026 노인복지시설 현황」(2025-12-31), 보건복지부 「2025년 국민기초생활보장 수급자 현황」(2025-12 말, 시도). 등록 기준이라 실제 거주와 다를 수 있습니다. 개인 위험도나 지원 자격 판단에 쓰지 않습니다.</p>`;
+ <p class="note">출처: 행정안전부 주민등록 인구통계(연령별 인구, 2026-11), 보건복지부 「2026 노인복지시설 현황」(2025-12-31), 보건복지부 「2025년 국민기초생활보장 수급자 현황」(2025-12 말, 시도). 등록 기준이라 실제 거주와 다를 수 있습니다.</p>`;
 }
 document.addEventListener("change",e=>{if(!e.target.closest)return;const s=e.target.closest("[data-natsido]");if(s){NAT.sido=s.value;render();return;}const i=e.target.closest("[data-natind]");if(i&&NAT_IND[i.value]){NAT.ind=i.value;render();}});
 function handleNation(d){if(d.natsort){NAT.sort=d.natsort;render();return true;}if(d.natwtab){NAT.wtab=d.natwtab;render();return true;}
@@ -224,6 +224,6 @@ function handleNation(d){if(d.natsort){NAT.sort=d.natsort;render();return true;}
  if(d.natclear!==undefined){NAT.picks=[];render();return true;}
  if(d.natexport!==undefined){natExport();return true;}
  if(d.natsummary!==undefined){go("natsum");return true;}
- if(d.natpn!==undefined){const v=Number(document.getElementById("nat-pn")?.value);if(!Number.isFinite(v)||v<1||v>100000){toast("참여 인원은 1~100,000명으로 넣어 주세요");return true;}NAT.pn=Math.round(v);render();return true;}
+ if(d.natpn!==undefined){const v=Number(document.getElementById("nat-pn")?.value);if(!Number.isFinite(v)||v<1||v>100000){toast("참여 인원은 1~100,000명으로 입력해 주세요");return true;}NAT.pn=Math.round(v);render();return true;}
  return false;}
 function natsumHTML(){if(NAT.status!=="ok"){natLoad();return `<p class="note" role="status">${NAT.status==="fail"?"전국 자료를 불러오지 못했습니다.":"전국 자료를 불러오는 중입니다."}</p>${NAT.status==="fail"?`<div class="row-actions"><button class="btn" data-natretry>다시 불러오기</button></div>`:""}`;}return natSummaryHTML();}
