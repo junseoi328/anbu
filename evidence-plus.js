@@ -9,6 +9,8 @@ const EVIDENCE_PLUS=Object.freeze({
  integrated:{title:"지역사회 통합돌봄 전국 시행",agency:"보건복지부",date:"2026-03-27",url:"https://www.korea.kr/news/policyNewsView.do?newsId=148961536",lawUrl:"https://www.law.go.kr/LSW/lsInfoP.do?efYd=20260327&lsiSeq=265469",municipalities:229,note:"통합지원 신청·판정 및 서비스 연계는 지방자치단체와 권한 있는 수행기관이 담당."},
  /* 원문 대조 2026-12-25: 신규 신청자 68,715명(표의 열 이름은 연계확정)에게 연계된 서비스 232,083건. 제공이 끝났거나 본인이 받은 건수가 아니다. 자료: 보건복지부 */
  linkage:{people:68715,services:232083,from:"2026-03-27",to:"2026-08-31",title:"2027년도 예산안 위원회별 분석[보건복지위원회·성평등가족위원회]",agency:"국회예산정책처",date:"2026-10-30",pages:"106~107쪽",url:"https://www.nabo.go.kr/ko/report/analysisView.do?idx=9511&key=2509250001"},
+ /* 제안자가 동료와 만든 동아리 운영 웹앱 STROKE의 2026년 가을학기 집계(2026-12-25에 합계만 셈, 이름은 옮기지 않음). 안부 출석부의 실적이 아니다 */
+ maker:{people:76,trainings:189,records:1755,award:"2026 K-AWARDS 대학부 금상",field:"디지털 경험 디자인",host:"한국디지털에이전시협회"},
  handover:{title:"노인맞춤돌봄 전담사회복지사의 업무적응에 관한 연구",authors:"김지혜 외",journal:"산업융합연구 22(8)",year:2024,pages:"45쪽",n:4,url:"https://koreascience.or.kr/article/JAKO202427057610190.page"},
  care:{title:"노인맞춤돌봄서비스 공식 정책",agency:"보건복지부",url:"https://www.mohw.go.kr/menu.es?mid=a10712010400",note:"대상 선정과 서비스 제공은 권한 있는 기관에서 수행합니다."},
  emergency:{title:"노인맞춤돌봄·응급안전안심 현장 점검",agency:"보건복지부",published:"2026-05-08",url:"https://www.mohw.go.kr/gallery.es?act=view&bid=0003&list_no=380062&mid=a10607030000&tag=",care:576000,safety:300000,note:"이용 규모는 2026년 5월 보건복지부 발표 기준입니다. 두 서비스를 함께 이용하는 인원은 발표에 나와 있지 않습니다."}

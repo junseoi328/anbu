@@ -1467,3 +1467,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:c
 /* 분야별 표 아래 합계: 위 금액들이 어떻게 더해졌는지 한 줄로 */
 .need-sum{border-top:1px solid var(--ll);margin:4px 0 10px;padding-top:12px;font-size:.9375rem;color:var(--lm)}
 .need-sum b{display:block;margin-bottom:2px;font-size:1.0625rem;color:var(--ink)}
+
+/* v57: 제안자가 만들어 운영한 서비스. 제목과 표는 통합돌봄 표(.landing-gap4)와 같은 모양 */
+.landing-maker{margin-top:24px;padding-bottom:28px;display:grid;grid-template:"h h" "p p" "n f" "t t" "s s"/auto minmax(0,1fr);gap:0 24px}
+.landing-maker h2{grid-area:h}.landing-maker p{grid-area:p}.landing-maker table{grid-area:t;margin:16px 0 12px}.landing-maker small{grid-area:s}
+.landing-maker tbody th{font-weight:400;color:var(--lm)}.landing-maker :is(th,td){width:50%;vertical-align:top;line-height:1.5;word-break:keep-all}.landing-maker :is(th,td):first-child{padding-right:16px}
+.maker-nums{grid-area:n;display:grid;gap:14px;align-content:center;margin:0}.maker-nums dt{font-size:14px;color:var(--lm)}.maker-nums dd{margin:0;font-size:24px;line-height:1.35;font-weight:800;letter-spacing:-.02em;color:var(--li);font-variant-numeric:tabular-nums}
+.landing-maker figure{grid-area:f;justify-self:end;width:100%;max-width:210px;margin:16px 0 0}.landing-maker img{display:block;width:100%;height:auto;border:1px solid var(--ll);border-radius:12px}.landing-maker figcaption{margin-top:6px;font-size:13px;color:var(--lm)}
+@media (min-width:640px){.landing-maker{grid-template:"h f" "p f" "n f" "t f" "s f"/minmax(0,1fr) 240px;gap:0 40px}.maker-nums{display:flex;gap:32px;margin-top:16px}.landing-maker figure{max-width:none;margin:6px 0 0}}
+@media (min-width:900px){.landing-maker{margin:36px 0 20px;padding:32px 36px;grid-template-columns:minmax(0,1fr) 296px;gap:0 clamp(32px,5vw,72px)}.landing-maker h2{margin-bottom:12px}.landing-maker small{margin-top:0}}

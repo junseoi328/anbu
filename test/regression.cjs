@@ -401,6 +401,12 @@ ok("심사위원 모드: #judge는 기존 업무 기록이 있어도 사업 소�
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`); const end = run(`caseResultHTML()`);
   assert.ok(end.includes('data-go="plan"') && end.includes('data-go="evaluation"'));
 });
+ok("첫 화면 제안자 구역: STROKE의 동아리 기록을 안부 출석부의 실적으로 읽히지 않게 구분하고 학교 이름은 넣지 않음", () => {
+  const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`), i = h.indexOf("landing-maker"), m = h.slice(i, h.indexOf("</section>", i));
+  assert.ok(i > 0 && ["76명", "189회", "1,755건", "대학부 금상", "별도로 만든 서비스이며 사업 실적은 아직 없습니다", "예시 데이터"].every(t => m.includes(t)));
+  assert.ok(!/KAIST/.test(h) && !h.replace(m, "").includes("STROKE"), "제안자 구역 밖에는 쓰지 않음");
+  const src = m.match(/<img src="([^"]+)"/)[1]; assert.ok(require("fs").statSync(require("path").join(process.argv[2] || ".", src)).size < 60000 && /alt="STROKE 홈 화면/.test(m));
+});
 ok("첫 화면: 기존 사업 비교·통계 근거·확장 계획은 접고, 확장은 이번 제안 범위 밖으로 표시 · 업무 필터 2×2용 표시", () => {
   const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`);
   assert.ok((h.match(/class="landing-more"/g) || []).length === 3 && h.includes("기존 사업과 무엇이 다른가") && h.includes("이번 제안의 대상은 재가 독거노인입니다"));

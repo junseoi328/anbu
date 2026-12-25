@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261225-56", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261225-57", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -222,6 +222,12 @@ function loginHTML() {
         <p class="case-note">수령 거절, 연락 실패, 일부 지원도 체험에서 선택할 수 있습니다.</p></section>
     </div>
     ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구의 독거노인. 전국 조사에서 독거노인의 ${EVIDENCE_PLUS.survey.difficulty[0]}%가 생활에 어려움이 있다고 답했습니다(2023년)</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스에 본인 수령과 사후 확인 기록을 추가합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월 제안 기준. ${pctEvidence(v.direct,v.total)}를 직접 생활지원에 씁니다</dd></div></dl>`;})()}
+    <section class="landing-gap4 landing-maker" aria-labelledby="makerT"><h2 id="makerT">STROKE를 만들어<br><em>한 학기 운영</em>했습니다</h2>
+      <p>대학 테니스 동아리의 출석과 운영 규칙을 관리하는 웹앱입니다. 안부 출석부 제안자가 동료와 함께 만들었고, 2026 <span class="nw">K-AWARDS</span> 대학부 금상을 받았습니다.</p>
+      <dl class="maker-nums"><div><dt>부원</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.people)}명</dd></div><div><dt>훈련</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.trainings)}회</dd></div><div><dt>출석 기록</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.records)}건</dd></div></dl>
+      <figure><img src="stroke.webp" width="720" height="1052" loading="lazy" alt="STROKE 홈 화면. 불참 신청, 출석 체크, 경고와 벌금 단추 아래에 이번 학기 출석 시간 28시간, 경고 0건, 면제권 1개가 표시됩니다"><figcaption>STROKE 화면(예시 데이터)</figcaption></figure>
+      <table><thead><tr><th scope="col">동아리에서 겪은 일</th><th scope="col">안부 출석부에 넣은 기능</th></tr></thead><tbody>${[["엑셀 수식이 깨져 다른 사람에게 경고가 감","확인할 이유를 함께 표시하고 담당자가 결정"],["시험이나 부상으로 쉬는 부원이 계속 생김","입원 등으로 쉬는 기간을 일시 중지로 기록"],["운영진이 바뀌면 처음부터 다시 배움","담당이 바뀌어도 첫 발견과 조치 기록을 유지"]].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
+      <small>2026년 가을학기 동아리 기록입니다. 안부 출석부는 별도로 만든 서비스이며 사업 실적은 아직 없습니다. <span class="nw">K-AWARDS는</span> ${EVIDENCE_PLUS.maker.host}가 주최하며, 수상 분야는 ${EVIDENCE_PLUS.maker.field}입니다.</small></section>
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">자료 더 보기</h2></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄, 응급안전안심, 통합돌봄과 비교</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-gap" aria-label="기존 사업과 무엇이 다른가">
