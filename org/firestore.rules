@@ -93,15 +93,18 @@ service cloud.firestore {
       function n() { return request.resource.data; }
       function staffOk(uid) { return get(/databases/$(db)/documents/members/$(uid)).data.org == org && get(/databases/$(db)/documents/members/$(uid)).data.active == true; }
       function shape() {
-        return n().keys().hasOnly(['elder', 'cat', 'assignee', 'stage', 'dates', 'req', 'dec', 'spent', 'refund', 'reason', 'result', 'proof', 'rev', 'by', 'at'])
+        return n().keys().hasOnly(['elder', 'cat', 'assignee', 'stage', 'dates', 'req', 'dec', 'spent', 'refund', 'state', 'result', 'proof', 'rev', 'by', 'at'])
           && n().keys().hasAll(['elder', 'cat', 'assignee', 'stage', 'dates', 'rev', 'by', 'at'])
           && code(n().elder) && n().cat in ['식사·식료품', '생필품', '난방·냉방', '주거환경', '이동 지원', '정서·사회참여', '보건·의료복지 연계', '기타']
           && n().stage in [-1, 0, 1, 2, 3, 4] && n().dates.keys().hasOnly(['req', 'dec', 'give', 'recv', 'follow', 'end'])
           && day(n().dates.get('req', 'x')) && day(n().dates.get('dec', '')) && day(n().dates.get('give', '')) && day(n().dates.get('recv', '')) && day(n().dates.get('follow', '')) && day(n().dates.get('end', ''))
           && won(n().get('req', null)) && won(n().get('dec', null)) && won(n().get('spent', null)) && won(n().get('refund', null))
           && (n().get('refund', null) == null || (n().get('spent', null) != null && n().refund <= n().spent))
-          && text(n().get('reason', '')) && n().get('result', '') in ['', '해결', '미해결'] && n().get('proof', false) is bool
-          && (n().get('result', '') == '' || n().stage == 4) && (n().stage != -1 || n().get('reason', '').size() > 0)
+          && n().get('result', '') in ['', '해결', '미해결'] && n().get('proof', false) is bool
+          && (n().get('result', '') == '' || n().stage == 4) && (n().stage != -1 || n().dates.get('end', '') != '')
+          /* 처리상태는 정해진 낱말만: 끝낸 것, 다시 할 것, 그 밖에는 비움 */
+          && (n().stage == -1 ? n().get('state', '') in ['본인거절', '지원불가', '취소확정', '변경확정'] : n().stage >= 3 ? n().get('state', '') == '' : n().get('state', '') in ['', '연락실패', '일시중단', '전달지연'])
+          && !(n().stage == 2 && n().get('state', '') == '전달지연')
           && n().by == request.auth.uid && n().at == request.time;
       }
       function logged() { return existsAfter(/databases/$(db)/documents/orgs/$(org)/logs/$(id + '_' + string(n().rev))); }

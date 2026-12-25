@@ -102,5 +102,5 @@ function workloadPlan(p) {
   const weeklyHours = n * vpw * perContact / 60, shw = num(x.staffHoursPerWeek, 0, 80), staff = num(x.staff, 0, 1e5);
   const requiredStaff = shw > 0 ? Math.ceil(weeklyHours / shw) : (weeklyHours > 0 ? Infinity : 0);
   const weeks = num(x.months, 0, 120) * 52 / 12;
-  return { weeklyContacts: n * vpw, perContactMin: perContact, weeklyHours, totalHours: weeklyHours * weeks, requiredStaff, staff, shortfall: requiredStaff > staff, gapHours: Math.max(0, weeklyHours - staff * shw) };
+  return { weeklyContacts: n * vpw, perContactMin: perContact, weeklyHours, recordHours: n * vpw * num(x.recordMin, 0, 120) / 60, totalHours: weeklyHours * weeks, requiredStaff, staff, shortfall: requiredStaff > staff, gapHours: Math.max(0, weeklyHours - staff * shw) };
 }

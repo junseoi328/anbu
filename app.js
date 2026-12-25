@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261225-52", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261225-53", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -201,17 +201,17 @@ function loginHTML() {
         <div class="landing-ctas"><button class="landing-primary" data-tourstart><span>60초 사업 체험</span><span aria-hidden="true">→</span></button><button class="landing-second" data-quick="s0">현장 업무 둘러보기</button></div>
       </section>
       <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T">통합돌봄이 연결한 23만 건,<br>몇 건이 도착했을까요?</h2>
-        <ol>${[["서비스 연결","232,083건"],["전달","?"],["본인 수령","?"],["문제 해결","?"]].map(([t,v],i)=>`<li${i?' class="blank"':""}><span>${t}</span><b>${i?'<span aria-hidden="true">?</span><span class="sr-only">이 통계로는 알 수 없음</span>':v}</b></li>`).join("")}</ol>
-        <p>이 통계로는 알 수 없습니다. <strong>안부 출석부는 뒤의 세 칸까지 기록하자는 제안입니다.</strong></p><small>통합돌봄 신규 신청자 연계 건수, 2026년 3월 27일~8월 31일. 국회예산정책처 분석(<a href="https://mobile.newsis.com/view/NISX20261104_0003855076" target="_blank" rel="noopener">뉴시스 2026.11.5</a>)</small></section>
+        <ol>${[["서비스 연계",fmtNum(EVIDENCE_PLUS.linkage.services)+"건"],["전달","?"],["본인 수령","?"],["문제 해결","?"]].map(([t,v],i)=>`<li${i?' class="blank"':""}><span>${t}</span><b>${i?'<span aria-hidden="true">?</span><span class="sr-only">이 통계로는 알 수 없음</span>':v}</b></li>`).join("")}</ol>
+        <p>공개된 숫자는 연계한 건수까지입니다. 얼마나 도착했는지, 빠진 것이 있는지는 이 통계로 알 수 없습니다. <strong>안부 출석부는 뒤의 세 칸까지 기록하자는 제안입니다.</strong></p><small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수, 2026년 3월 27일~8월 31일. 보건복지부 자료, <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}</small></section>
       <section class="landing-demo landing-case" id="landingCase" aria-labelledby="landingCaseT"><div class="preview-head"><div><h2 id="landingCaseT">쌀이 떨어졌다는 말 한마디가 끝까지 가는 길</h2><p>가상 사례 · 요청 8만 원</p></div></div>
         <ol class="case-flow">${[["안부 확인","통화 중 생필품이 떨어졌다고 들음"],["지원 결정","사업비 6만 원 + 이웃 나눔 2만 원"],["본인 수령","어르신이 직접 받으셨는지 확인"],["사후 확인","일주일 뒤 문제가 풀렸는지 확인"]].map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
         <p class="case-note">거절하거나, 연락이 안 되거나, 일부만 지원되는 경우도 체험에서 고를 수 있습니다.</p></section>
     </div>
-    ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구 독거노인. 담당이 바뀌어도 확인 기록과 지원 결과가 이어져야 합니다</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스는 그대로 두고, 그 사이에서 빠지는 일을 끝까지 기록합니다</dd></div><div><dt>배분금은 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명 · ${PLAN_DEFAULT.months}개월. ${pctEvidence(v.direct,v.total)}는 직접 생활지원에 씁니다(제안 기준)</dd></div></dl>`;})()}
+    ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구 독거노인. 담당이 바뀌어도 확인 기록과 지원 결과가 이어져야 합니다</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스는 그대로 두고, 그 사이에서 빠지는 일을 끝까지 기록합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명 · ${PLAN_DEFAULT.months}개월. ${pctEvidence(v.direct,v.total)}는 직접 생활지원에 씁니다(제안 기준)</dd></div></dl>`;})()}
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">자료 더 보기</h2></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄·응급안전안심·통합돌봄과의 관계</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-gap" aria-label="기존 사업과 무엇이 다른가">
-      <dl class="gap-list"><div><dt>끊길 수 있다고 본 곳(면담으로 확인할 가설)</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않는 경우</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>기부금 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
+      <dl class="gap-list"><div><dt>끊길 수 있다고 본 곳(면담으로 확인할 가설)</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않는 경우</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>지원 재원 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
     </details>
     <details class="landing-more"><summary><span><b>공식 통계 근거</b><small>지역 독거노인·생활상 어려움</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-context" aria-labelledby="landingFactsTitle">
@@ -438,7 +438,7 @@ function personSheet(pid) {
       <button class="btn pri block" id="ps-save">저장</button>` : `<p>담당 ${esc(staff(p.vid).name)} · 주 ${p.perWeek}회</p>`}
       ${p.hist.length ? `<p class="note">${p.hist.map(h => `${md(h.t)} 담당 변경: ${esc(staff(h.from).name)} → ${esc(staff(h.to).name)}`).join("<br>")}</p>` : ""}
     </div>
-    ${(D.cases || []).some(c => c.pid === p.id) ? `<div class="sec"><h2>복지 지원</h2></div><div class="card">${D.cases.filter(c => c.pid === p.id).map(c => `<p><b>${esc(c.cat)}</b> <span class="pill ${c.stage < 0 ? "c-red" : SUPC[c.stage]}">${c.stage < 0 ? "미지원 종결" : SUPST[c.stage]}</span> <span class="mute">${md(c.t)} 발견</span></p>`).join("")}</div>` : ""}
+    ${(D.cases || []).some(c => c.pid === p.id) ? `<div class="sec"><h2>복지 지원</h2></div><div class="card">${D.cases.filter(c => c.pid === p.id).map(c => `<p><b>${esc(c.cat)}</b> <span class="pill ${c.stage < 0 ? "c-red" : SUPC[c.stage]}">${c.stage < 0 ? (c.voided ? "취소" : "미지원 종결") : SUPST[c.stage]}</span> <span class="mute">${md(c.t)} 발견</span></p>`).join("")}</div>` : ""}
     ${timelineHTML(p)}
     <div class="sec"><h2>동네 안부 지킴이</h2><small>가게·경비실·이웃</small></div>
     <div class="card">${(p.nbr || []).length ? p.nbr.map(n => `<p><b>${esc(n.name)}</b> <span class="mute">${esc(n.rel)}</span></p>`).join("") : `<p class="mute">아직 없어요. 어르신이 자주 들르는 가게나 이웃을 등록하면 방문 사이 빈 날을 메워 줘요.</p>`}
@@ -589,13 +589,13 @@ function reportHTML(js) {
       <div><b>${tm.open.n}건</b><span>확인 대기 중${tm.open.n ? ` · 최장 ${hours(tm.open.max)}` : ""}</span></div>
       <div><b>${cnt("nbr")}</b><span>동네 지킴이 참고</span></div><div><b>${cnt("self")}</b><span>본인 자기보고</span></div>
     </div>
-    ${(() => { const cs = (D.cases || []).filter(c => c.t >= from), n0 = js.length, opn = cs.filter(c => c.stage >= 0 && c.stage < 5);
+    ${(() => { const all = (D.cases || []).filter(c => c.t >= from), cs = all.filter(c => !c.voided), off = all.length - cs.length, n0 = js.length, opn = cs.filter(c => c.stage >= 0 && c.stage < 5);
       const M = [["대상자", "등록 대상자", n0 + "명", "현재 등록된 돌봄 대상자"], ["안부 확인", "연락 성공률", pct(cnt("meet") + cnt("call"), cnt("meet") + cnt("call") + cnt("miss")), "(만남+통화) ÷ (만남+통화+부재), 기간 내"],
         ["안부 확인", "우선 확인 필요 비율", pct(js.filter(j => j.st === "bad").length, n0), "우선 확인 필요 대상자 ÷ 등록 대상자, 현재"], ["안부 확인", "기록 확인 필요 비율", pct(js.filter(j => j.st === "hold").length, n0), "담당자 기록이 끊긴 대상자 ÷ 등록 대상자, 현재"],
         ["신호 대응", "확인 필요 신호", al.length + "건", "기간 내 자동으로 생긴 신호"], ["신호 대응", "직접 확인 완료율", pct(dn.length, al.length), "직접 연락 완료 신호 ÷ 유효 발생 신호"],
         ["신호 대응", "발견 → 첫 조치(중앙값)", hours(tm.act.med), `조치 기록이 있는 ${tm.act.n}/${tm.n}건`], ["신호 대응", "발견 → 직접 확인(중앙값)", hours(tm.conf.med), `직접 확인을 마친 ${tm.conf.n}/${tm.n}건. 미완료는 넣지 않음`], ["신호 대응", "확인 대기 중", tm.open.n ? `${tm.open.n}건 · ${hours(tm.open.med)}` : "없음", "아직 직접 확인하지 못한 사건이 지금까지 기다린 시간의 중앙값"],
-        ["복지 지원", "신규 복지 수요", cs.length + "건", "기간 내 발견된 지원 요청"], ["복지 지원", "기관 연계율", pct(cs.filter(c => c.stage >= 2).length, cs.length), "기관 연계 이상 ÷ 지원 요청"],
-        ...(k => [["복지 지원", "수령 확인율(전체 요청 대비)", pctEvidence(k.got, k.n), "수령 확인까지 끝난 요청 ÷ 지원 요청"], ["복지 지원", "생활 문제 해결률", k.known ? pctEvidence(k.solved, k.known) : "측정 전", "해결 ÷ (해결 + 미해결)" + (k.noResult ? `. 결과 미기록 ${k.noResult}건은 분모에서 뺌` : "")], ["복지 지원", "사후 확인 결과 기록률", k.followed ? pctEvidence(k.known, k.followed) : "측정 전", "해결 여부가 적힌 건 ÷ 사후 확인한 건"], ["복지 지원", "실제 미해결(추가 지원 필요)", k.unresolvedN + "건", "미지원·미수령·사후 미해결. 다른 자원으로 해결된 건 제외"]])(supportKPI(cs)), ["복지 지원", "사후 확인 이행률", pct(cs.filter(c => c.stage === 5).length, cs.filter(c => c.stage >= 4).length), "사후 확인 완료 ÷ 수령 확인 이상"],
+        ["복지 지원", "신규 복지 수요", cs.length + "건", "기간 내 발견된 지원 요청" + (off ? `. 취소 ${off}건은 뺌` : "")], ["복지 지원", "기관 연계율", pct(cs.filter(c => c.stage >= 2).length, cs.length), "기관 연계 이상 ÷ 지원 요청"],
+        ...(k => [["복지 지원", "수령 확인율", pctEvidence(k.got, k.n), "본인 수령을 확인한 요청 ÷ 유효 요청(대기와 거절도 넣음)"], ["복지 지원", "생활 문제 해결률", k.known ? pctEvidence(k.solved, k.known) : "측정 전", "해결 ÷ (해결 + 미해결)" + (k.noResult ? `. 결과 미기록 ${k.noResult}건은 분모에서 뺌` : "")], ["복지 지원", "사후 확인 결과 기록률", k.followed ? pctEvidence(k.known, k.followed) : "측정 전", "해결 여부가 적힌 건 ÷ 사후 확인한 건"], ["복지 지원", "실제 미해결(추가 지원 필요)", k.unresolvedN + "건", "미지원·미수령·사후 미해결. 다른 자원으로 해결된 건 제외"]])(supportKPI(cs)), ["복지 지원", "사후 확인 이행률", pct(cs.filter(c => c.stage === 5).length, cs.filter(c => c.stage >= 4).length), "사후 확인 완료 ÷ 수령 확인 이상"],
         ["복지 지원", "미해결 지원", opn.length + "건", "진행 중인 요청 (미지원 종결 제외)"], ["지역 공동체", "동네 지킴이 확인", cnt("nbr") + "건", "기간 내 지킴이가 누른 확인"]];
       const un = NEEDS.map(k => [k, cs.filter(c => c.cat === k && (c.stage < 4)).length]).filter(x => x[1]);
       window.__agg = [["기간", `${md(from)}~${md(Date.now())}`, "", "체험 데이터(가명), 실제 운영 성과 아님"], ...M.map(m => [m[0], m[1], m[2], m[3]]), ...un.map(([k, v]) => ["미충족 수요", k, v + "건", "수령 확인 전이거나 미지원 종결"])];
@@ -773,7 +773,44 @@ function paySave(id, fix) {
   if (fix) { c.log.push({ t: Date.now(), s: c.stage, by: D.me, what: "금액 기록 보완", note }); addLog(`${person(c.pid).name} 지원(${c.cat}) 금액 기록 보완`); save(); render(); toast("금액을 기록했어요"); }
   else { c.given = Date.now(); supStep(c, note); }
 }
-function supStep(c, note) { c.stage++; c.log.push({ t: Date.now(), s: c.stage, by: D.me, note: note || undefined }); addLog(`${person(c.pid).name} 지원(${c.cat}): ${SUPST[c.stage]}`); save(); render(); toast(SUPST[c.stage]); }
+/* 지원하지 못한 까닭은 고르게 한다. 적은 글을 읽고 거절인지 짐작하면 "기관이 거절"도 본인 거절로 셀 수 있다. again은 요청을 그대로 두고 다시 할 일로 남긴다 */
+const SUPWHY = { nocontact: ["연락이 안 됨", "again"], pause: ["본인 사정으로 잠시 멈춤", "again"], late: ["제공이 늦어짐", "again"], refuse: ["본인이 원치 않음", "end"], alt: ["다른 자원으로 이미 해결됨", "end"], unable: ["정원·예산·조건 때문에 못 함", "end"], void: ["취소(중복이거나 다른 지원으로 바꿈)", "end"] };
+const payF = (id, t, h, v = "", a = 'inputmode="numeric"') => `<label class="pay-f"><span>${t}</span><input id="${id}" type="text" ${a} autocomplete="off" value="${esc(v)}"><small>${h}</small></label>`, NO_PERSONAL = "공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요";
+function failSheet(c) {
+  const given = c.stage === 3, opt = (k, l) => `<optgroup label="${l}">${Object.entries(SUPWHY).filter(([x, w]) => w[1] === k && !(given && ["late", "alt"].includes(x))).map(([x, w]) => `<option value="${x}">${w[0]}</option>`).join("")}</optgroup>`;
+  openSheet(`<h3>${given ? "수령 거절·미수령" : "지원하지 못함"}</h3><div class="sub">${esc(person(c.pid).name)} · ${esc(c.cat)} · 가상 기록</div>
+    <label class="pay-f"><span>이유</span><select id="whyCode"><option value="">고르세요</option>${opt("again", "다시 해야 함(요청은 그대로 둠)")}${opt("end", "여기서 끝냄")}</select></label>
+    ${payF("whyNote", "메모(선택)", "이름, 연락처, 병명은 적지 마세요", "", 'maxlength="60"')}
+    ${c.stage >= 2 ? `<div id="whyPay" hidden>${payF("whySpent", "이미 물품을 사는 데 쓴 사업비(원)", "사지 않았으면 0. 받지 않으셔도 산 돈은 지출로 남습니다", c.fundAmt ?? (given ? "" : 0))}${payF("whyRefund", "반품·환불받은 금액(원)", "없으면 0", 0)}</div>` : ""}
+    <button class="btn pri block" data-failsave="${c.id}">저장</button><button class="btn block" data-close style="margin-top:8px">닫기</button>`);
+  const sel = document.getElementById("whyCode"), pay = document.getElementById("whyPay"); if (sel && pay) sel.onchange = () => { pay.hidden = SUPWHY[sel.value]?.[1] !== "end"; };
+}
+function failSave(id) {
+  const c = (D.cases || []).find(x => x.id === id), val = k => (document.getElementById(k)?.value || "").trim(), code = val("whyCode"), w = SUPWHY[code], memo = val("whyNote"); let paid = "";
+  if (!c || !isAdmin() || !(c.stage >= 0 && c.stage <= 3)) return;
+  if (!w) { toast("이유를 골라 주세요"); return; } if (looksPersonal(memo)) { toast(NO_PERSONAL); return; }
+  if (w[1] === "again") { c.hold = code; c.log.push({ t: Date.now(), s: c.stage, by: D.me, what: w[0], note: memo || undefined }); addLog(`${person(c.pid).name} 지원(${c.cat}): ${w[0]}`); closeSheet(); save(); render(); toast("다시 할 일로 남겼어요. 요청은 그대로 있습니다"); return; }
+  if (c.stage >= 2) { const sp = parseWon(val("whySpent")), rf = parseWon(val("whyRefund") || "0"); if (sp == null) { toast("쓴 사업비를 숫자로 넣어야 종결할 수 있어요. 없으면 0을 넣어 주세요"); return; } if (rf == null || rf > sp) { toast("환불액은 0원부터 지출액까지만 넣을 수 있어요"); return; } c.spentAmt = sp; c.refundAmt = rf; if (sp) paid = `지출 ${fmtWon(sp)}, 환불 ${fmtWon(rf)}`; }
+  c.failAt = c.stage; c.stage = -1; c.refused = code === "refuse"; c.altSolved = code === "alt"; c.voided = code === "void"; delete c.hold; c.fail = w[0] + (memo ? ", " + memo : "");
+  c.log.push({ t: Date.now(), s: -1, by: D.me, what: c.voided ? "취소" : undefined, note: [c.fail, paid].filter(Boolean).join(" · ") }); addLog(`${person(c.pid).name} 지원 종결: ${c.fail}`); closeSheet(); save(); render(); toast("이유를 남기고 종결했어요");
+}
+function followSheet(c) {
+  const gap = c.reqAmt && c.givenAmt != null ? Math.max(0, c.reqAmt - c.givenAmt) : 0;
+  openSheet(`<h3>사후 확인 기록</h3><div class="sub">${esc(person(c.pid).name)} · ${esc(c.cat)} · 가상 기록</div>
+    <label class="pay-f"><span>생활 문제가 풀렸나요?</span><select id="folRes"><option value="">고르세요</option><option value="1">해결</option><option value="0">미해결</option></select><small>미해결이면 다음 배분에서 다시 봅니다</small></label>
+    ${payF("folNote", "확인한 내용", "예: 받은 물품을 잘 쓰고 계심", "", 'maxlength="80"')}
+    ${gap ? `<div id="folGapBox" hidden><label class="pay-f"><span>모자란 ${fmtWon(gap)}은 어떻게 됐나요?</span><select id="folGap"><option value="">고르세요</option><option value="ext">가족·이웃·다른 기관이 채움</option><option value="adjust">본인 동의로 요청 금액을 줄임</option><option value="decline">본인이 더 원치 않음</option></select></label>${payF("folExt", "다른 곳에서 채운 금액(원)", "물품이면 환산액. 모르면 비워 두세요", gap)}</div>` : ""}
+    <button class="btn pri block" data-followsave="${c.id}">저장</button><button class="btn block" data-close style="margin-top:8px">닫기</button>`);
+  const res = document.getElementById("folRes"), box = document.getElementById("folGapBox"); if (res && box) res.onchange = () => { box.hidden = res.value !== "1"; };
+}
+function followSave(id) {
+  const c = (D.cases || []).find(x => x.id === id), val = k => (document.getElementById(k)?.value || "").trim(); if (!c || !isAdmin() || c.stage !== 4) return;
+  const gap = c.reqAmt && c.givenAmt != null ? Math.max(0, c.reqAmt - c.givenAmt) : 0, r = val("folRes"), memo = val("folNote"), kind = r === "1" && gap ? val("folGap") : "", ext = val("folExt");
+  if (!["1", "0"].includes(r)) { toast("풀렸는지 골라 주세요"); return; } if (!memo) { toast("확인한 내용을 적어 주세요"); return; } if (looksPersonal(memo)) { toast(NO_PERSONAL); return; }
+  if (r === "1" && gap && !GAP_KINDS[kind]) { toast("남은 금액의 처리 방식을 골라야 해결로 기록할 수 있어요"); return; } if (kind === "ext" && ext && parseWon(ext) == null) { toast("금액은 0 이상의 숫자로 넣어 주세요(예: 20000)"); return; }
+  c.follow = memo; c.resolved = r === "1"; c.gapKind = kind || undefined; c.gapReason = kind ? GAP_KINDS[kind] : ""; c.extAmt = kind === "ext" && ext ? parseWon(ext) : undefined; closeSheet(); supStep(c, `${c.resolved ? "해결" : "미해결"} · ${memo}`);
+}
+function supStep(c, note) { c.stage++; delete c.hold; c.log.push({ t: Date.now(), s: c.stage, by: D.me, note: note || undefined }); addLog(`${person(c.pid).name} 지원(${c.cat}): ${SUPST[c.stage]}`); save(); render(); toast(SUPST[c.stage]); }
 function orgSheet(c) {
   const L=RES.filter(r=>r.cat===c.cat);
   openSheet(`<h3>지원기관 후보</h3><div class="sub">${esc(c.cat)} · 담당자가 검토해 직접 고릅니다. 모두 가상 예시 기관이고, 고르면 모의 연계로 기록됩니다.</div>
@@ -787,14 +824,14 @@ function supportHTML() {
     <div class="facts f3"><div class="card fact"><b>${G.open.length}</b><small>진행 중</small></div><div class="card fact"><b>${G.done.length}</b><small>사후 확인 완료</small></div><div class="card fact"><b>${G.fail.length}</b><small>미지원 종결</small></div></div>
     <div class="chips" style="margin:12px 0;flex-wrap:wrap">${[["open", "진행 중"], ["recv", "수령 확인 대기"], ["follow", "사후 확인 대기"], ["done", "완료"], ["fail", "미지원"], ["all", "전체"]].map(([k, t]) => `<button class="chip ${supF === k ? "on" : ""}" data-supf="${k}" aria-pressed="${supF === k}">${t} ${G[k].length}</button>`).join("")}</div>
     <div class="list">${G[supF].map(c => { const p = person(c.pid), i = c.stage, o = RES.find(r => r.id === c.org);
-      return `<div class="card sup"><div class="vh">${avatar(p)}<div class="info" style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="pill ${i < 0 ? "c-red" : SUPC[i]}">${i < 0 ? (c.failAt === 3 ? "수령 거절·미수령" : "미지원 종결") : SUPST[i]}</span>
+      return `<div class="card sup"><div class="vh">${avatar(p)}<div class="info" style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="pill ${i < 0 ? "c-red" : SUPC[i]}">${i < 0 ? (c.voided ? "취소" : c.failAt === 3 ? "수령 거절·미수령" : "미지원 종결") : SUPST[i]}</span>${c.hold ? ` <span class="pill c-orange">${SUPWHY[c.hold][0]}, 다시 확인</span>` : ""}
         <div class="meta">${esc(c.cat)} · ${md(c.t)} 발견 · ${esc(staff(c.by).name)}${i >= 0 && i < 5 ? ` · ${Math.floor((Date.now() - c.t) / DAY)}일째` : ""}<br>${esc(c.reason)}${o ? `<br>연계: ${esc(o.name)}${c.plan ? ` · 예정 ${md(c.plan)}` : ""}` : ""}${c.given ? ` · 제공 ${md(c.given)}` : ""}${c.reqAmt ? `<br>요청 ${fmtWon(c.reqAmt)}${c.stage >= 4 && c.givenAmt != null && c.givenAmt < c.reqAmt ? ` · 부족 ${fmtWon(c.reqAmt - c.givenAmt)}` : ""}` : ""}${c.gapReason ? `<br>남은 금액 처리: ${esc(c.gapReason)}` : ""}${c.follow ? `<br>사후 확인: ${esc(c.follow)}` : ""}${c.fail ? `<br>${c.failAt === 3 ? "미수령" : "미지원"} 사유: ${esc(c.fail)}` : ""}</div></div></div>
         ${i >= 0 ? `<div class="steps" style="grid-template-columns:repeat(6,minmax(0,1fr))">${SUPST.map((t, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>` : ""}
         ${payHTML(c)}${c.amtWhy ? `<p class="note">금액 미기록 사유: ${esc(c.amtWhy)}</p>` : ""}
         ${isAdmin() && caseMoney(c).net == null ? `<div class="row"><button class="btn sm" data-payfix="${c.id}">빠진 금액 기록</button></div>` : ""}
         ${isAdmin() && c.stage === 5 && typeof c.resolved !== "boolean" ? `<div class="row" style="gap:6px"><span class="note">생활 문제가 풀렸나요?</span><button class="btn sm" data-supres="${c.id}|1">해결</button><button class="btn sm" data-supres="${c.id}|0">미해결</button></div>` : ""}
         <details class="sup-log"><summary>처리 이력 ${c.log.length}건</summary><ol>${c.log.map(l => `<li><time>${md(l.t)} ${hm(l.t)}</time><span><b>${l.what || (l.s < 0 ? "미지원 종결" : SUPST[l.s])}</b> · ${esc(staff(l.by)?.name || "기록 없음")}${l.note ? `<br>${esc(l.note)}` : ""}</span></li>`).join("")}</ol></details>
-        ${isAdmin() && i >= 0 && i < 5 ? `<div class="row" style="gap:6px"><button class="btn sm tint c-blue" data-supnext="${c.id}">${["검토 완료", "지원기관 고르기", "지원 제공 기록", "본인 수령 확인", "사후 확인 기록"][i]}</button>${i <= 2 ? `<button class="btn sm" data-supfail="${c.id}">미지원 종결</button>` : i === 3 ? `<button class="btn sm" data-supfail="${c.id}">수령 거절·미수령</button>` : ""}</div>` : ""}</div>`; }).join("") || `<div class="empty">${{ recv: "수령 확인을 기다리는 지원이 없습니다. 물품을 전달하고 '지원 제공'을 기록하면 여기에 나옵니다.", follow: "사후 확인을 기다리는 지원이 없습니다. 본인 수령을 확인하면 여기에 나옵니다.", done: "아직 사후 확인까지 끝난 지원이 없습니다.", fail: "미지원으로 끝난 요청이 없습니다." }[supF] || "지원 요청이 없습니다. 안부 체크에서 '복지 수요'를 고르면 여기로 옵니다."}</div>`}</div>
+        ${isAdmin() && i >= 0 && i < 5 ? `<div class="row" style="gap:6px"><button class="btn sm tint c-blue" data-supnext="${c.id}">${["검토 완료", "지원기관 고르기", "지원 제공 기록", "본인 수령 확인", "사후 확인 기록"][i]}</button>${i <= 2 ? `<button class="btn sm" data-supfail="${c.id}">지원하지 못함</button>` : i === 3 ? `<button class="btn sm" data-supfail="${c.id}">수령 거절·미수령</button>` : ""}</div>` : ""}</div>`; }).join("") || `<div class="empty">${{ recv: "수령 확인을 기다리는 지원이 없습니다. 물품을 전달하고 '지원 제공'을 기록하면 여기에 나옵니다.", follow: "사후 확인을 기다리는 지원이 없습니다. 본인 수령을 확인하면 여기에 나옵니다.", done: "아직 사후 확인까지 끝난 지원이 없습니다.", fail: "미지원으로 끝난 요청이 없습니다." }[supF] || "지원 요청이 없습니다. 안부 체크에서 '복지 수요'를 고르면 여기로 옵니다."}</div>`}</div>
     <p class="note">체험판의 지원기관은 모두 가상 예시이고, 기관 연계는 실제로 전송되지 않는 모의 연계입니다. 지원 자격은 앱이 정하지 않고 담당자가 검토합니다. 수령 확인과 사후 확인을 기록해야 완료됩니다.</p>${isAdmin()?unmetNeedsHTML(L):""}`;
 }
 /* 화면 및 운영 기능 */
@@ -1012,22 +1049,13 @@ function onAppClick(e) {
   if (d.supres) { const [id, v] = d.supres.split("|"), c = (D.cases || []).find(x => x.id === id); if (!c || !isAdmin() || c.stage !== 5 || typeof c.resolved === "boolean") return; c.resolved = v === "1"; c.log.push({ t: Date.now(), s: 5, by: D.me, what: "해결 여부 기록", note: c.resolved ? "해결" : "미해결" }); save(); render(); toast("해결 여부를 기록했어요"); return; }
   if (d.supnext) { if (!isAdmin()) return; const c = (D.cases || []).find(x => x.id === d.supnext); if (!c || c.stage < 0 || c.stage >= 5) return;
     let note = ""; if (c.stage === 1) { orgSheet(c); return; } if (c.stage === 2) { if (c.org) paySheet(c); return; }
-    if (c.stage === 4) { const v = prompt("사후 확인 결과 (예: 지원받은 물품을 잘 쓰고 계심)"); if (!v || !v.trim()) return; if (looksPersonal(v)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; } const res = confirm("생활 문제가 해결됐나요?\n확인 = 해결, 취소 = 아직 미해결(다음 배분 검토 대상)"); const gap = c.reqAmt && c.givenAmt != null ? Math.max(0, c.reqAmt - c.givenAmt) : 0; let gr = "";
-      let gk = "", ea;
-      if (res && gap) { const pick = prompt(`요청액보다 ${fmtWon(gap)} 적게 지원했는데 해결로 기록합니다. 남은 금액은 어떻게 됐나요?\n1 = 외부 자원(가족·이웃·다른 기관)으로 채움\n2 = 본인 동의로 요청 금액 조정\n3 = 본인이 추가 지원을 원치 않음`); gk = { 1: "ext", 2: "adjust", 3: "decline" }[String(pick || "").trim()] || ""; if (!gk) { toast("남은 금액의 처리 방식을 골라야 해결로 기록할 수 있어요"); return; }
-        if (gk === "ext") { const a = prompt("외부 자원으로 채운 금액(원, 현물 환산). 모르면 비워 두세요", gap); if (a === null) return; if (!a.trim()) ea = undefined; else { const n = parseWon(a); if (n == null) { toast("금액은 0 이상의 숫자로 넣어 주세요(예: 20000)"); return; } ea = n; } }
-        gr = prompt("제공처나 사유를 짧게 적어 주세요 (선택)", GAP_KINDS[gk]) || GAP_KINDS[gk]; if (looksPersonal(gr)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; } }
-      c.follow = v.trim(); c.resolved = res; c.gapReason = gr ? gr.trim() : ""; c.gapKind = gk || undefined; c.extAmt = gk === "ext" ? ea : undefined; note = `${res ? "해결" : "미해결"} · ${c.follow}`; }
+    if (c.stage === 4) { followSheet(c); return; }
     if(c.stage===0){const a=prompt("필요한 지원 금액(원). 현물이면 환산액, 모르면 비워 두세요",c.reqAmt||"");if(a===null)return;const n=String(a).trim()===""?0:parseWon(a);if(n==null){toast("금액은 0 이상의 숫자로 넣어 주세요(예: 80000)");return;}c.reqAmt=n;note=n?"요청 "+fmtWon(n):"요청 금액 미기록";}
     if(c.stage===3){if(!c.given||!confirm("모의 수령 확인을 기록할까요?"))return;c.received=Date.now();}
     supStep(c, note); return; }
-  if (d.supfail) { if (!isAdmin()) return; const c = (D.cases || []).find(x => x.id === d.supfail); const v = c && c.stage>=0 && c.stage<=3 && prompt(c.stage===3?"수령하지 못한 사유 (예: 본인이 받지 않겠다고 함, 부재로 전달 못 함). 제공 기록은 그대로 남습니다.":"지원하지 못한 사유 (예: 대기 인원 초과, 본인 거절)"); if (!v || !v.trim()) return; if (looksPersonal(v)) { toast("공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요"); return; } let sp, rf;
-    if (c.stage >= 2) { /* 받지 않았어도 이미 산 물품은 지출로 남는다 */
-      sp = c.stage === 3 && c.fundAmt != null ? c.fundAmt : parseWon(prompt("이미 물품을 사는 데 쓴 사업비(원). 사지 않았으면 0", "0") ?? "");
-      if (sp == null) { toast("쓴 사업비를 숫자로 넣어야 종결할 수 있어요. 없으면 0을 넣어 주세요"); return; }
-      rf = sp ? parseWon(prompt(`${fmtWon(sp)} 중 반품·환불받은 금액(원). 없으면 0`, "0") ?? "") : 0;
-      if (rf == null || rf > sp) { toast("환불액은 0원부터 지출액까지만 넣을 수 있어요"); return; } }
-    c.altSolved = c.stage < 3 && confirm("가족·이웃·다른 기관 등 다른 자원으로 이미 해결됐나요?\n확인 = 해결됨(다음 배분의 미충족 수요에서 제외), 취소 = 아직 지원이 필요함"); if (sp != null) { c.spentAmt = sp; c.refundAmt = rf; } c.failAt = c.stage; c.stage = -1; c.fail = v.trim(); c.log.push({ t: Date.now(), s: -1, by: D.me, note: c.fail + (sp ? ` · 지출 ${fmtWon(sp)}, 환불 ${fmtWon(rf)}` : "") }); addLog(`${person(c.pid).name} 지원 미지원 종결: ${c.fail}`); save(); render(); toast("미지원 사유를 남겼어요"); return; }
+  if (d.supfail) { const c = (D.cases || []).find(x => x.id === d.supfail); if (c && isAdmin() && c.stage >= 0 && c.stage <= 3) failSheet(c); return; }
+  if (d.failsave) { failSave(d.failsave); return; }
+  if (d.followsave) { followSave(d.followsave); return; }
   if (d.org) { if(!isAdmin())return; const [cid, rid] = d.org.split("|"), c = (D.cases || []).find(x => x.id === cid); if (!c || c.stage !== 1 || !RES.some(r=>r.id===rid&&r.cat===c.cat&&r.avail)) return; if (c.reqAmt) { const a = prompt("사업비 지원 결정액(원). 현물만 연계하면 0", c.reqAmt); if (a === null) return; const n = parseWon(a); if (n == null) { toast("금액은 0 이상의 숫자로 넣어 주세요(예: 60000)"); return; } c.decideAmt = n; } c.org = rid; c.plan = today0() + 3 * DAY; closeSheet(); supStep(c, c.decideAmt != null ? "사업비 결정 " + fmtWon(c.decideAmt) : "결정 금액 미기록"); return; }
   if (d.act === "noti") { if (!("Notification" in window)) { toast("이 브라우저는 알림을 지원하지 않아요"); return; } Notification.requestPermission().then(r => { toast(r === "granted" ? "확인 신호가 생기면 이 폰으로 알려 드려요" : "알림이 꺼져 있어요. 브라우저 설정에서 켜 주세요"); if (r === "granted") notify("안부 출석부 알림이 켜졌어요", "이제 위험 신호가 생기면 바로 알려 드립니다"); render(); }); return; }
   if (d.act === "addacc") { if (isAdmin()) accSheet(); return; }

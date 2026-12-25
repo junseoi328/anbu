@@ -21,7 +21,7 @@ function regionHTML(){
  <button class="btn pri block" data-go="tour">사업 체험 시작</button>`;
 }
 function timelineHTML(p){
- const es=[...p.hist.map(h=>({t:h.t,label:"담당자 변경: "+staff(h.from).name+" → "+staff(h.to).name})),...(D.cases||[]).filter(c=>c.pid===p.id).flatMap(c=>(c.log||[]).map(l=>({t:l.t,label:c.cat+" · "+(l.s<0?"미지원":SUPST[l.s])}))),...Object.values(D.alerts).filter(a=>a.pid===p.id).flatMap(a=>[{t:a.at,label:"확인 신호 등록"},...(a.doneAt?[{t:a.doneAt,label:"직접 연락 완료"}]:[])])].sort((a,b)=>b.t-a.t).slice(0,8);
+ const es=[...p.hist.map(h=>({t:h.t,label:"담당자 변경: "+staff(h.from).name+" → "+staff(h.to).name})),...(D.cases||[]).filter(c=>c.pid===p.id).flatMap(c=>(c.log||[]).map(l=>({t:l.t,label:c.cat+" · "+(l.what||(l.s<0?"미지원":SUPST[l.s]))}))),...Object.values(D.alerts).filter(a=>a.pid===p.id).flatMap(a=>[{t:a.at,label:"확인 신호 등록"},...(a.doneAt?[{t:a.doneAt,label:"직접 연락 완료"}]:[])])].sort((a,b)=>b.t-a.t).slice(0,8);
  return `<div class="sec"><h2>돌봄 과정 이력</h2></div><div class="card"><div class="consents" role="group" aria-label="동의 상태 (모의)"><p class="note">동의는 항목마다 따로 관리합니다. 정보공유를 철회해도 돌봄은 계속되고, 사업 참여를 철회해도 본인 도움 요청은 받습니다.</p>${Object.entries(CONSENT_LABEL).map(([key,label])=>{const on=!!p.consents?.[key];return `<div class="consent-row"><span>${label}</span><b class="${on?"is-on":"is-off"}">${on?"동의":"미동의·철회"}</b>${isAdmin()?`<button class="btn sm" data-consent="${p.id}" data-ckey="${key}">${on?"철회 기록":"동의 기록"}</button>`:""}</div>`}).join("")}</div><div class="tl">${es.map(e=>`<div><time>${md(e.t)} ${hm(e.t)}</time><span style="flex:1">${esc(e.label)}</span></div>`).join("")||"아직 이력이 없습니다."}</div></div>`;
 }
 let tourStep=0,tourSimStage=0;
@@ -35,7 +35,7 @@ const TOUR=[
  ["발견","홀로 생활하는 가상 대상자 A-01이 도움 버튼을 누릅니다. 전화·방문 외에도 이웃의 재확인 요청과 본인 요청을 구분하여 기록합니다.","안부 데이터는 개인 추적이 아니라 사람이 확인할 근거입니다."],
  ["확인","담당자가 직접 통화하거나 방문합니다. 응답이 없으면 관리자 및 대체 담당자를 지정합니다. 기관 문의만으로는 완료할 수 없습니다.","확인 신호 → 책임자 → 목표시간 → 실제 확인"],
  ["지원","통화 중 식료품 부족을 발견했습니다. 지원 요청을 기록하고 적합한 기관을 검토한 뒤 제공 및 수령 결과를 기록합니다.","발견 → 검토 → 연계 → 제공 → 수령 → 사후 확인"],
- ["평가","기관은 직접 연락 성공률, 대응 소요 시간, 수령 확인율, 미충족 수요를 확인합니다. 배분금은 미충족 분야를 판단하는 근거로 사용합니다.","가상 시연 결과는 실제 성과가 아닙니다. 시범 실증으로 검증합니다."]
+ ["평가","기관은 직접 연락 성공률, 대응 소요 시간, 수령 확인율, 미충족 수요를 확인합니다. 다음 지원을 어느 분야에 쓸지 정할 때 이 숫자를 봅니다.","가상 시연 결과는 실제 성과가 아닙니다. 시범 실증으로 검증합니다."]
 ];
 function tourHTML(){
  return `<h1 class="sr-only">60초 사업 체험</h1>${caseSimHTML()}<details class="judge-more tour-about"><summary>이 체험에 대하여</summary><p class="pre-field" role="note"><b>시연용 화면</b> 가상 사례로 만든 화면입니다. 실제 기관에서 운영한 결과는 아닙니다.</p><p class="note">사업은 ${plan.participants}명 · ${plan.months}개월 · ${fmtWon(calculatePlan(plan).total)} 규모로 제안합니다. 목표(장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 확인 80% 이상, 기록 누락 5% 이하)는 사업을 한 뒤 확인할 목표이고, 아직 잰 값이 아닙니다.</p></details>`;

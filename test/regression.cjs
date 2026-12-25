@@ -327,9 +327,9 @@ ok("성과 검증·지원 결과·월간 보고·CSV가 같은 해결 건수를 
   const e = JSON.parse(run(`JSON.stringify(evalStats(D.P.map(judge)))`)), k = JSON.parse(run(`JSON.stringify(supportKPI((D.cases||[]).filter(c=>c.t>=Date.now()-30*864e5)))`));
   assert.equal(e.resolved, k.solved); assert.equal(e.followed, k.followed); assert.equal(k.noResult, 1);
   assert.equal(k.solved, 1, "해결로 기록된 1건만 해결"); assert.equal(k.followed, 3);
-  const html = run(`evaluationHTML(D.P.map(judge))`), pct = run(`fmtRate(${k.solved}/${k.known})`), old = run(`fmtRate(${k.solved}/${k.followed})`);
+  const html = run(`evaluationHTML(D.P.map(judge))`), pct = run(`fmtRate(${k.solved}/${k.known})`);
   assert.ok(html.includes("생활 문제 해결률") && html.includes("<dt>수령 확인율</dt>") && html.includes("결과가 나온 요청만 보면"));
-  const sol = [...html.matchAll(/<strong>([^<]+)<\/strong><small>(\d+)\/(\d+) · 사후 확인을 마친/g)][0]; assert.equal(sol[1], old);
+  const sol = [...html.matchAll(/<strong>([^<]+)<\/strong><small>(\d+)\/(\d+) · 결과가 확인된/g)][0]; assert.equal(sol[1], pct, "같은 화면의 해결률은 분모가 같아야 함");
   assert.ok(html.includes(`<dt>생활 문제 해결률</dt><dd><b>${pct}</b><small>결과가 확인된 ${k.known}건 중 ${k.solved}건 해결. 결과 미기록 1건`));
   run(`rp="30"`); const rep = run(`reportHTML(D.P.map(judge))`); assert.ok(rep.includes("생활 문제 해결률") && rep.includes(pct), "월간 보고도 같은 해결률");
   const agg = JSON.parse(run(`JSON.stringify(window.__agg)`)); assert.ok(agg.some(r => r[1] === "생활 문제 해결률" && r[2] === pct), "CSV 행도 같은 값");
@@ -368,7 +368,7 @@ ok("예전 브라우저 기록(금액·자금원 없음)은 임의 값으로 채
 console.log("5차 P1: 사업비 구분·다음 차수 예산·심사위원 모드");
 ok("사업비 구분: 신규 배분금·기관 제공 시간·견적 미확보를 나누고, 실제 총사업비는 만들지 않음, 한도는 자체 설정", () => {
   const { run } = boot(); run(`D.me="s0"`); const h = run(`planHTML()`);
-  assert.ok(h.includes("비용 구분") && h.includes("신규 배분금(이 산출표)") && h.includes("견적 미확보") && h.includes("산출 불가"));
+  assert.ok(h.includes("비용 구분") && h.includes("새로 신청할 사업비(이 산출표)") && h.includes("견적 미확보") && h.includes("산출 불가"));
   assert.ok(h.includes("공모전이 정한 상한이 아니라") && h.includes("계산상 운영 가능") && !/>운영 가능</.test(h));
   assert.ok(h.includes("약 2,340회") && h.includes("1회 약 692원"), "교통비 근거(90명·주 1회 방문·26주)");
 });
@@ -575,12 +575,26 @@ ok("지원 연계: 수령 뒤에는 미지원 종결이 없고, 제공 뒤 미�
   const { run } = boot(); run(`D.me="s0";supF="all"`);
   const h = run(`supportHTML()`), card = id => h.split('data-supnext="' + id + '"')[1]?.split('class="card sup"')[0] || "";
   assert.ok(!card("c3").includes("미지원 종결") && !card("c3").includes("data-supfail"), "수령 확인(c3)에는 종결 버튼 없음");
-  assert.ok(card("c0").includes("미지원 종결"));
-  run(`prompt=m=>/원\\)/.test(m)?"20000":"본인 거절"`); assert.equal(run(`D.cases.find(x=>x.id==="c3").stage`), 4);
-  run(`(()=>{const c=D.cases.find(x=>x.id==="c2");c.stage=3;c.given=Date.now();c.givenAmt=50000})()`);
-  run(`clickData({supfail:"c2"})`); const c2 = JSON.parse(run(`JSON.stringify(D.cases.find(x=>x.id==="c2"))`));
-  assert.equal(c2.stage, -1); assert.equal(c2.failAt, 3); assert.ok(c2.given && c2.givenAmt === 50000, "제공 기록 보존"); assert.equal(c2.spentAmt - c2.refundAmt, 0, "지출과 환불을 따로 남김");
-  run(`clickData({supfail:"c3"})`); assert.equal(run(`D.cases.find(x=>x.id==="c3").stage`), 4, "수령 뒤 종결 차단");
+  assert.ok(card("c0").includes("data-supfail"));
+  const set = o => run(Object.entries(o).map(([k, v]) => `document.getElementById("${k}").value=${JSON.stringify(v)}`).join(";")), at = id => JSON.parse(run(`JSON.stringify(D.cases.find(x=>x.id==="${id}"))`)), money = id => JSON.parse(run(`JSON.stringify(caseMoney(D.cases.find(x=>x.id==="${id}")))`));
+  assert.equal(at("c3").stage, 4); run(`(()=>{const c=D.cases.find(x=>x.id==="c2");c.stage=3;c.given=Date.now();c.givenAmt=50000})()`);
+  /* 연락이 안 된 것은 끝난 일이 아니다 */
+  set({ whyCode: "nocontact", whyNote: "두 번 전화" }); run(`clickData({supfail:"c2"});clickData({failsave:"c2"})`); assert.equal(at("c2").stage, 3, "연락 안 됨은 종결이 아님"); assert.equal(at("c2").hold, "nocontact"); assert.ok(run(`supportHTML()`).includes("연락이 안 됨, 다시 확인")); assert.equal(money("c2").state, "wait");
+  set({ whyCode: "" }); run(`clickData({failsave:"c2"})`); assert.equal(at("c2").stage, 3, "까닭을 안 고르면 저장 안 됨");
+  set({ whyCode: "refuse", whyNote: "", whySpent: "20000", whyRefund: "30000" }); run(`clickData({failsave:"c2"})`); assert.equal(at("c2").stage, 3, "환불이 지출보다 크면 저장 안 됨");
+  set({ whyRefund: "20000" }); run(`clickData({failsave:"c2"})`); const c2 = at("c2");
+  assert.equal(c2.stage, -1); assert.equal(c2.failAt, 3); assert.ok(c2.given && c2.givenAmt === 50000, "제공 기록 보존"); assert.equal(c2.spentAmt - c2.refundAmt, 0, "지출과 환불을 따로 남김"); assert.ok(money("c2").state === "refused" && !c2.hold);
+  run(`clickData({failsave:"c3"})`); assert.equal(at("c3").stage, 4, "수령 뒤 종결 차단");
+  /* 얼마 썼는지 적지 않은 건을 0원으로 채워 두지 않는다 */
+  run(`D.cases.push({id:"cu",pid:"p1",t:Date.now(),by:"s0",cat:"생필품",reason:"",stage:3,given:Date.now(),amtWhy:"영수증 대기",log:[]});clickData({supfail:"cu"})`); assert.ok(/id="whySpent"[^>]*value=""/.test(run(`document.getElementById("created").innerHTML`)), "지출 미기록을 0원으로 채움"); set({ whyCode: "refuse", whySpent: "", whyRefund: "" }); run(`clickData({failsave:"cu"})`); assert.equal(at("cu").stage, 3); run(`D.cases=D.cases.filter(c=>c.id!=="cu")`);
+  /* 글에 '거절'이 있어도 기관이 거절한 것은 본인 거절이 아니다. 도움은 아직 필요하다 */
+  run(`D.cases.find(x=>x.id==="c0").reqAmt=70000`); set({ whyCode: "unable", whyNote: "연계 기관이 거절함" }); run(`clickData({failsave:"c0"})`); assert.equal(money("c0").state, "fail"); assert.equal(money("c0").need, 70000, "기관이 거절한 요청의 수요가 사라짐");
+  run(`D.cases.push({id:"cz",pid:"p1",t:Date.now(),cat:"기타 생활지원",reason:"",stage:-1,fail:"기관 거절",reqAmt:10000,log:[]})`); assert.equal(money("cz").state, "fail", "예전 기록의 글을 읽고 짐작하지 않음");
+  /* 취소는 유효 요청에서 빼고 따로 센다 */
+  const n0 = JSON.parse(run(`JSON.stringify(supportKPI(D.cases))`)); set({ whyCode: "void", whyNote: "" }); run(`D.cases.push({id:"cv",pid:"p1",t:Date.now(),by:"s0",cat:"생필품",reason:"중복",stage:0,reqAmt:0,log:[]});clickData({failsave:"cv"})`); const n1 = JSON.parse(run(`JSON.stringify(supportKPI(D.cases))`)); assert.deepEqual([n1.n, n1.voidN, n1.recvAll], [n0.n, n0.voidN + 1, n0.recvAll]);
+  /* 사후 확인: 풀렸는지 고르지 않으면 저장하지 않는다 */
+  set({ folRes: "", folNote: "잘 쓰심", folGap: "", folExt: "" }); run(`clickData({supnext:"c3"});clickData({followsave:"c3"})`); assert.equal(at("c3").stage, 4); run(`D.cases.find(x=>x.id==="c3").reqAmt=D.cases.find(x=>x.id==="c3").givenAmt+5000`); set({ folRes: "1" }); run(`clickData({followsave:"c3"})`); assert.equal(at("c3").stage, 4, "모자란 금액의 처리를 안 고르면 해결로 못 남김");
+  set({ folGap: "ext", folExt: "5000" }); run(`clickData({followsave:"c3"})`); assert.ok(at("c3").stage === 5 && at("c3").resolved === true && at("c3").extAmt === 5000 && money("c3").need === 0);
   assert.ok(run(`supportHTML()`).includes("수령 거절·미수령"));
 });
 ok("지원 지표: 수령률·금액 충족률·해결률을 따로, 거절은 해결로 세지 않음, 다음 배분 검토는 승인 기록만", () => {
@@ -649,7 +663,7 @@ ok("수요 변수 6가지: 수급자는 관련 지표로만, 미확보는 값 �
 });
 ok("이전 버전 기록(금액 없음): 0원이 아니라 '미기록'으로 표시, 기록은 그대로", () => {
   const { run } = boot(); run(`D.me="s0";D.cases.forEach(c=>{delete c.reqAmt;delete c.givenAmt;delete c.gapReason})`);
-  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("미기록") && h.includes("0원으로 세지 않음") && /금액 기록률<\/dt><dd><b>0%<\/b><small>전체 \d+건 중 0건/.test(h));
+  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("미기록") && h.includes("0원으로 세지 않음") && /금액 기록률<\/dt><dd><b>0%<\/b><small>유효 요청 \d+건 중 0건/.test(h));
   assert.ok(!/<td class="n">0원<\/td>/.test(h), "금액 칸에 0원 없음"); assert.equal(run(`D.cases.length`), run(`seedData().cases.length`), "기록 수 그대로");
 });
 ok("8차: 수령 확인율 주지표는 전체 유효 요청 기준(목표 80%와 같은 산식), 결과 확정 기준은 보조", () => {
