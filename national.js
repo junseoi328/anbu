@@ -7,7 +7,7 @@ const NAT_INCHEON="28";
 function natParse(t){const [h,...ls]=t.trim().split(/\r?\n/);const k=h.split(",");return ls.map(l=>{const v=l.split(",");const o={};k.forEach((n,i)=>o[n]=v[i]);return o;});}
 function natLoad(){if(NAT.status!=="idle")return;NAT.status="loading";
  if(typeof fetch!=="function"){NAT.status="fail";return;}
- const get=f=>fetch("data/national/"+f+"?v=20261225-53").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
+ const get=f=>fetch("data/national/"+f+"?v=20261225-54").then(r=>{if(!r.ok)throw 0;return r.text();}).then(natParse);
  Promise.all([get("sgg-2026-11.csv"),get("welfare-sgg-2025.csv"),get("welfare-sido-2025.csv"),get("sido-trend-2016-2026.csv"),get("dong-incheon-2026-11.csv"),get("blsa-sido-2025.csv")]).then(([a,b,c,t,d,bl])=>{NAT.blsa=bl;NAT.rows=a;NAT.wsgg=b;NAT.wsido=c;NAT.trend=t;NAT.dongInc=d;NAT.status="ok";if(view==="nation"||view==="natsum")render();})
  .catch(()=>{NAT.status="fail";if(view==="nation"||view==="natsum")render();});}
 const natN=v=>v===""||v==null?null:Number(v);
@@ -190,7 +190,7 @@ function nationHTML(){
  <section class="card nat-head">
   <div class="nat-total"><div><small>전국 65세 이상</small><strong>${fmtNum(all.p65)}명</strong></div><div><small>전국 고령비율</small><strong>${all.share.toFixed(2)}%</strong></div></div>
   <label class="nat-pick">시도<select data-natsido aria-label="시도 선택">${sidos.map(([c,n])=>`<option value="${c}"${c===NAT.sido?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
-  <p class="note">전국 참고값(지역별 값 미확보): 독거노인비율 24.1%(2025, 전국) · 장기요양 인정자 1,235,045명(2025, 전국). 지역 값처럼 쓰지 않습니다.</p>
+  <p class="note">전국 값만 있는 자료: 독거노인비율 24.1%(2025년, e-나라지표), 장기요양 인정자 1,235,045명(2025년). 지역 값으로 바꿔 쓰지 않았습니다.</p>
  </section>
  <nav class="chips nat-jump" aria-label="이 화면의 순서">${[["nat-pop","고령인구"],["nat-trend","10년 추이"],["nat-demand","수요 변수"],["nat-fac","시설"],["nat-compare","지역 비교"],["nat-plan","사업비"]].map(([k,l],i)=>`<button class="chip" data-natjump="${k}">${i+1}. ${l}</button>`).join("")}</nav>
  <section class="card" id="nat-pop">

@@ -7,7 +7,7 @@ function summaryHTML(){
  <header class="summary-head"><p class="summary-kicker">독거노인 돌봄 배분사업 제안</p><h1>안부 출석부</h1><p class="summary-one">홀로 사는 어르신의 안부 확인에서 나온 어려움이 실제 지원, 본인 수령, 문제 해결까지 이어졌는지 끝까지 기록하는 돌봄 배분사업</p><button class="btn pri summary-print" data-print>인쇄 또는 PDF 저장</button></header>
  <section><h2>1. 문제</h2><ul>
   <li>인천 서구(현 서해구·검단구)에는 독거노인 <b>${fmtNum(t.alone)}명</b>이 삽니다(2025년 12월 31일, 공공데이터포털 ${esc(d0.id||"15090750")}). 2023년 노인실태조사에서 독거노인의 <b>${s.difficulty[0]}%</b>가 생활에 어려움이 있다고 답했습니다(노인부부 ${s.difficulty[1]}%).</li>
-  <li>안부 확인과 서비스 연계는 이미 여러 기관이 합니다. 통합돌봄은 2026년 3월 27일부터 8월 31일까지 신규 신청자 6만 8,715명에게 서비스 <b>23만 2,083건</b>을 연계했습니다. 공개된 숫자는 연계한 건수까지라, 어르신이 실제로 받았는지는 알 수 없습니다(국회예산정책처, 2027년도 예산안 분석 106~107쪽).</li>
+  <li>안부 확인과 서비스 연계는 이미 여러 기관이 합니다. 통합돌봄은 2026년 3월 27일부터 8월 31일까지 신규 신청자 6만&nbsp;8,715명에게 서비스 <b>23만&nbsp;2,083건</b>을 연계했습니다. 공개된 숫자는 연계한 건수까지라, 어르신이 실제로 받았는지는 알 수 없습니다(국회예산정책처, 2027년도 예산안 분석 106~107쪽).</li>
   <li>담당자가 바뀌면 기록도 끊기기 쉽습니다. 전담사회복지사 4명을 면접한 연구에는 동료가 해마다 바뀌고 한두 시간 서류로 인수인계를 받았다는 말이 나옵니다(김지혜 외, 2024, 45쪽). 수령 기록이 실제로 얼마나 빠지는지는 1단계에서 먼저 확인합니다.</li></ul></section>
  <section><h2>2. 기존 사업의 공백과 보완</h2><p>노인맞춤돌봄은 안부와 생활지원을, 응급안전안심은 위급 신호를, 통합돌봄은 서비스 연계와 모니터링을 맡습니다. 안부 출석부는 이를 대신하지 않고, 지원 한 건마다 본인이 받았는지와 문제가 풀렸는지 적는 일을 더합니다.</p>
   <table class="summary-table"><tbody>
@@ -25,7 +25,7 @@ function summaryHTML(){
   <tr><th scope="row">2단계 소규모 시범(4주)</th><td>협약 기관의 어르신 10~20명. 동의를 받고 실제 업무량과 기록 누락을 확인</td></tr>
   <tr><th scope="row">3단계 본사업</th><td>${fmtNum(p.participants)}명, ${p.months}개월. 첫 달 교육과 시작 전 측정, 이후 주 ${p.visitsPerWeek}회 전화나 방문, 마지막 달 재측정</td></tr>
   <tr><th scope="row">4단계 확산</th><td>채우지 못한 수요와 인력 부담을 공개하고, 다른 기관에서도 같은 방식이 통하는지 비교</td></tr></tbody></table>
-  <p>확인 업무는 주당 약 ${fmtNum(Math.round(w.weeklyHours))}시간입니다. 1인 주 ${p.staffHoursPerWeek}시간 기준으로 업무량을 ${p.reservePct}% 넉넉히 잡으면 ${c.reserveStaff}명, 인력의 ${p.reservePct}%가 실제로 빠지면 ${c.vacStaff}명이 필요해 ${p.staff}명으로 계획했습니다.</p></section>
+  <p>확인 업무는 주당 약 ${fmtNum(Math.round(w.weeklyHours))}시간입니다. 1인 주 ${p.staffHoursPerWeek}시간 기준으로 업무량을 ${p.reservePct}% 넉넉히 잡으면 ${c.reserveStaff}명, 인력의 ${p.reservePct}%&#8288;가 실제로 빠지면 ${c.vacStaff}명이 필요해 ${p.staff}명으로 계획했습니다.</p></section>
  <section><h2>5. 기대 효과와 측정</h2><p>지원이 어르신께 실제로 닿았는지, 문제가 풀렸는지를 숫자로 답할 수 있게 됩니다. 아래는 사업 뒤에 확인할 목표이고 지금은 모두 측정 전입니다. 같은 참여자의 시작 4주와 마지막 4주를 비교합니다.</p>
   <table class="summary-table"><tbody>
   <tr><th scope="row">장기 미확인 30% 감소</th><td>직접 확인이 5일 이상 끊긴 참여자 ÷ 그달 관찰 대상자</td></tr>
@@ -33,7 +33,7 @@ function summaryHTML(){
   <tr><th scope="row">수령 확인율 80% 이상</th><td>본인이 받은 것이 확인된 요청 ÷ 유효 요청(취소만 빼고 대기와 거절은 넣음)</td></tr>
   <tr><th scope="row">기록 누락률 5% 이하</th><td>기한 안에 결과가 적히지 않은 예정 확인 ÷ 전체 예정 확인</td></tr></tbody></table></section>
  <section><h2>6. 현재 상태와 남은 일</h2><ul>
-  <li>웹 시연을 만들어 공개했습니다(anbu-chulseokbu.web.app). 가입 없이 60초 체험으로 거절, 연락 안 됨, 일부 지원까지 눌러 볼 수 있습니다. 모두 가상 기록입니다.</li>
+  <li>웹 시연을 만들어 공개했습니다(<span class="nw">anbu-chulseokbu.web.app</span>). 가입 없이 60초 체험으로 거절, 연락 안 됨, 일부 지원까지 눌러 볼 수 있습니다. 모두 가상 기록입니다.</li>
   <li>기관 협약, 실무자 시험, 어르신 실증은 아직 하지 않았습니다(실무자 시험 0명). 협약 전에는 실제 개인정보를 받지 않습니다.</li>
   <li>협력 기관 2곳, 담당자 ${p.staff}명의 근무시간, 준비 6주의 비용, 서버를 맡을 사람은 아직 구하지 못한 전제입니다. 구하지 못하면 ${PLAN_PRESETS.find(x=>x.k==="small").p.participants}명 안으로 줄이거나 1단계에서 멈춥니다.</li>
   <li>실제 기관이 쓸 화면은 따로 만들었습니다. 기관 로그인, 권한, 바꾼 기록, 자료 파기를 모의 서버에서 시험했고 실제로 켠 적은 없습니다. 켜기 전에 협약, 개인정보 계약, 동의 절차와 기관 승인이 필요합니다.</li></ul></section>

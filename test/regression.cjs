@@ -9,7 +9,7 @@ function boot(opts = {}) {
   let DateC = Date; if (opts.now) { const fixed = new Date(opts.now).getTime(); DateC = class extends Date { constructor(...a) { a.length ? super(...a) : super(fixed); } static now() { return fixed; } }; }
   const c = vm.createContext({ console, Date: DateC, Math, JSON, localStorage: storage, sessionStorage: storage, location: { hash: "#home", protocol: "https:" }, history: { pushState() {}, replaceState() {} },
     document: { createElement() { const a = node("created"); a.click = () => downloads.push({ name: a.download, href: a.href }); return a; }, getElementById: node, addEventListener(t, f) { if (t === "click") (c.__click = f); }, querySelector() { return null; }, querySelectorAll() { return []; }, body: { appendChild() {} }, documentElement: { dataset: {}, classList: { toggle() {} } } },
-    addEventListener() {}, window: {}, navigator: {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, matchMedia() { return { matches: true }; }, confirm: () => true, prompt: () => null,
+    addEventListener() {}, window: {}, navigator: {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, matchMedia() { return { matches: true }; }, /* 브라우저 기본 창은 쓰지 않는다. 부르면 바로 드러나게 오류를 낸다 */ confirm() { throw new Error("confirm"); }, prompt() { throw new Error("prompt"); },
     Blob: class { constructor(parts) { this.text = parts.join(""); } }, URL: { createObjectURL: b => b, revokeObjectURL() {} } });
   for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","case-sim.js", "trial-kit.js", "field-review.js", "national.js","summary.js", "app.js"]) {
     let s = fs.readFileSync(dir + "/" + f, "utf8"); if (f === "app.js") s = s.replace(/\brender\(\);\s*$/, "");
@@ -25,6 +25,8 @@ const fresh = run => run(`var tp=D.P[0];D.R=D.R.filter(r=>r.pid!==tp.id);delete 
   D.R.push({id:"base",pid:tp.id,vid:tp.vid,t:ago(1)+10*36e5,kind:"meet",note:""});
   D.R.push({id:"keep",pid:"zz",vid:tp.vid,t:ago(0)+1,kind:"call",note:""});D.me="s0";`);
 
+/* 앱 안 묻는 창에 답하기: 돌려준 문장이 있으면 그 까닭으로 저장되지 않은 것 */
+const answer = (run, v = {}) => run(`okFn(k=>(${JSON.stringify(v)})[k]??"")`);
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log("  ✓ " + name); };
 
 console.log("P0-1 본인 도움 요청 우선순위");
@@ -369,7 +371,7 @@ console.log("5차 P1: 사업비 구분·다음 차수 예산·심사위원 모�
 ok("사업비 구분: 신규 배분금·기관 제공 시간·견적 미확보를 나누고, 실제 총사업비는 만들지 않음, 한도는 자체 설정", () => {
   const { run } = boot(); run(`D.me="s0"`); const h = run(`planHTML()`);
   assert.ok(h.includes("비용 구분") && h.includes("새로 신청할 사업비(이 산출표)") && h.includes("견적 미확보") && h.includes("산출 불가"));
-  assert.ok(h.includes("공모전이 정한 상한이 아니라") && h.includes("계산상 운영 가능") && !/>운영 가능</.test(h));
+  assert.ok(h.includes("이 제안에서 스스로 잡은 값") && h.includes("계산상 운영 가능") && !/>운영 가능</.test(h));
   assert.ok(h.includes("약 2,340회") && h.includes("1회 약 692원"), "교통비 근거(90명·주 1회 방문·26주)");
 });
 ok("다음 차수 예산안: 같은 총액을 분야별 (사업비 집행 + 남은 수요) 비중으로, 현물·외부 자원은 현금에 더하지 않음, 수정·승인 이력", () => {
@@ -377,14 +379,15 @@ ok("다음 차수 예산안: 같은 총액을 분야별 (사업비 집행 + 남�
   assert.ok(b.ok); assert.equal(b.budget, 7200000); assert.equal(b.reserve, 720000, "예비비 10%"); assert.equal(b.alloc.reduce((a, x) => a + x.next, 0) + b.reserve, 7200000);
   assert.ok(b.alloc.every(x => x.next >= b.floor) && b.floor === 324000, "분야별 최소 5%(324,000원)"); assert.ok(b.small, "20건 미만은 참고용");
   const h0 = run(`nextBudgetHTML(D.cases)`); assert.ok(h0.includes("참고용으로만 보여 주고 승인은 받지 않습니다") && !h0.includes("data-bpapprove"), "소표본: 승인 단추 없음, 20건 근거 설명");
-  run(`prompt=(m)=>m.startsWith("예비비")?"8,4":"작은 차수라 예비비를 줄임";handleEvidencePlus({bprule:""})`); const br = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
+  run(`handleEvidencePlus({bprule:""})`); assert.ok(answer(run, { ruRes: "40", ruFloor: "4", ruWhy: "이유" }).includes("30까지")); assert.ok(answer(run, { ruRes: "8", ruFloor: "4" }).includes("이유")); assert.equal(run(`D.budgetRule`), undefined, "고칠 점이 있으면 저장하지 않음");
+  assert.equal(answer(run, { ruRes: "8", ruFloor: "4", ruWhy: "작은 차수라 예비비를 줄임" }), undefined); const br = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
   assert.equal(br.reserve, 576000); assert.equal(br.alloc.reduce((a, x) => a + x.next, 0) + br.reserve, 7200000); assert.ok(run(`nextBudgetHTML(D.cases)`).includes("사유: 작은 차수라 예비비를 줄임"));
   run(`D.budgetRule=undefined;D.budgetHist=[]`);
   run(`for(let i=0;i<14;i++)D.cases.push({...D.cases[0],id:"x"+i})`);
   assert.equal(b.spent, 360000, "사업비 집행만(현물 5만·외부 4만 제외)");
-  run(`prompt=()=> "1000000";handleEvidencePlus({bpedit:"난방·냉방"})`); const b2 = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
+  run(`handleEvidencePlus({bpedit:"난방·냉방"})`); assert.ok(answer(run, { bpAmt: "백만" }).includes("숫자")); answer(run, { bpAmt: "1,000,000" }); const b2 = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
   assert.equal(b2.alloc.find(x => x.cat === "난방·냉방").next, 1000000); assert.equal(run(`D.budgetEdits.length`), 1);
-  run(`handleEvidencePlus({bpapprove:""})`); assert.equal(run(`D.budgetHist.length`), 1); assert.ok(run(`unmetNeedsHTML(D.cases)`).includes("변경안 승인"));
+  run(`handleEvidencePlus({bpapprove:""})`); assert.equal(run(`D.budgetHist.length`), 0, "묻는 동안에는 승인되지 않음"); answer(run); assert.equal(run(`D.budgetHist.length`), 1); assert.ok(run(`unmetNeedsHTML(D.cases)`).includes("변경안 승인"));
   const { run: r2 } = boot(); r2(`D.me="s0";D.cases.forEach(c=>{c.reqAmt=0;delete c.fundAmt})`); assert.equal(JSON.parse(r2(`JSON.stringify(nextBudgetPlan(D.cases))`)).ok, false);
   assert.ok(r2(`unmetNeedsHTML(D.cases)`).includes("변경안을 만들지 않습니다"));
 });
@@ -458,12 +461,12 @@ ok("심사위원 성과 화면: 예산 변경안 옆 표본 단서·합계, 분�
   assert.ok(h.includes("다음 차수안 합계 7,200,000원 · 총액과 같음")); assert.ok(!h.includes("이전 버전에서 만든 기록"), "고정 가상 기록에는 이전 버전 안내가 맞지 않음");
   assert.ok(h.includes("결과가 나오고 금액이 적힌") && h.includes("받은 것을 확인하고 사업비가 적힌"));
   assert.ok((h.match(/class="judge-more"/g) || []).length === 2 && h.includes("사업 뒤에 확인할 목표") && h.includes("실증 설계의 한계"), "접어도 내용은 남음");
-  assert.ok(h.indexOf("지원 결과 지표") < h.indexOf("연락·확인·대응시간 가상 지표"), "핵심 지표가 먼저");
+  assert.ok(h.indexOf("지원 결과 지표") < h.indexOf("연락과 대응 시간"), "핵심 지표가 먼저");
 });
 ok("가동률은 비교표·인력 계산·시나리오·A4 요약에서 같은 값(86.3%, 벤치마크 109.5%)", () => {
   const { run } = boot(); run(`D.me="s0";go("plan")`); const h = run(`document.getElementById("app").innerHTML`);
-  assert.ok(h.includes("투입 인력 가동률 86.3%") && h.includes("<td>86.3%</td>") && h.includes("<td>109.5%</td>"));
-  assert.ok(run(`JSON.stringify(scnMetrics(plan))`).includes("86.3%")); run(`go("summary")`); assert.ok(/7명, 인력의 15%가 실제로 빠지면 8명/.test(run(`document.getElementById("app").innerHTML`)));
+  assert.ok(h.includes("8명을 두면 가동률은 86.3%입니다.") && h.includes("<td>86.3%</td>") && h.includes("<td>109.5%</td>"));
+  assert.ok(run(`JSON.stringify(scnMetrics(plan))`).includes("86.3%")); run(`go("summary")`); assert.ok(/7명, 인력의 15%(&#8288;)?가 실제로 빠지면 8명/.test(run(`document.getElementById("app").innerHTML`)));
 });
 ok("로그인 기록 없이 #summary·#plan·#evaluation·#tour 주소를 바로 열면 그 화면을 심사위원 모드로", () => {
   for (const v of ["summary", "plan", "evaluation", "tour"]) { const { run } = boot(); run(`view="${v}";JUDGE=false;D.me=null;render()`); const h = run(`document.getElementById("app").innerHTML`); assert.ok(h.includes("judge-steps") && !h.includes("landing-ctas"), v); }
@@ -604,7 +607,7 @@ ok("지원 지표: 수령률·금액 충족률·해결률을 따로, 거절은 �
   const rows = JSON.parse(run(`JSON.stringify(nextNeedRows(D.cases))`)), heat = rows.find(r => r.cat === "난방·냉방");
   assert.equal(heat.need, 200000, "난방: 30만 원 요청 중 10만 원 수령, 사후 미해결"); assert.equal(rows.find(r => r.cat === "이동 지원").need, 0, "가족 동행으로 대체된 미지원은 남은 수요 아님");
   const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("수령을 해결로 세지 않습니다") && h.includes("어느 분을 지원할지는 앱이 정하지 않습니다"));
-  run(`confirm=()=>true`); run(`handleEvidencePlus({nextapprove:""})`); const nr = JSON.parse(run(`JSON.stringify(D.nextReview)`));
+  run(`handleEvidencePlus({nextapprove:""})`); answer(run); const nr = JSON.parse(run(`JSON.stringify(D.nextReview)`));
   assert.equal(nr.by, "s0"); assert.equal(nr.items[0], "난방·냉방");
   run(`D.me="s3";delete D.nextReview`); run(`handleEvidencePlus({nextapprove:""})`); assert.equal(run(`D.nextReview`), undefined, "관리자만 승인");
 });
@@ -686,8 +689,27 @@ ok("8차: 60초 체험을 다시 열면 이어서 하기와 새로 시작을 고
 });
 ok("대표안 수치가 현장 검증·전국 사업비·A4 요약까지 같음", () => {
   const { run } = boot(); run(`D.me="s0"`);
-  assert.ok(run(`fieldHTML()`).includes(`대표안 90명 목표`) && !run(`fieldHTML()`).includes("100명 목표"));
+  assert.ok(run(`fieldHTML()`).includes(`대표안 90명`) && !run(`fieldHTML()`).includes("100명 목표"));
   assert.equal(run(`NAT.pn`), 90);
   const a4 = run(`summaryHTML()`); assert.ok(a4.includes("8명으로 계획") && a4.includes("실무자 시험 0명"));
 });
+console.log("앱 안 묻는 창");
+ok("본인에게 확인한 것만 수령으로 세고, 들은 말은 다시 확인할 일로 남김", () => {
+  const { run } = boot(); run(`D.me="s0";D.cases.push({id:"rv",pid:"p1",t:Date.now(),by:"s0",cat:"기타",reason:"",stage:3,given:Date.now(),reqAmt:50000,fundAmt:50000,givenAmt:50000,log:[]})`);
+  const at = id => JSON.parse(run(`JSON.stringify(D.cases.find(x=>x.id==="${id}"))`)), got = () => run(`supportKPI(D.cases).got`), g0 = got();
+  run(`clickData({supnext:"rv"})`); assert.ok(answer(run).includes("골라")); assert.equal(at("rv").stage, 3, "고르지 않으면 그대로");
+  answer(run, { recvBy: "heard" }); assert.equal(at("rv").stage, 3); assert.equal(at("rv").hold, "heard"); assert.equal(got(), g0, "들은 말은 수령이 아님"); assert.ok(run(`supF="recv";supportHTML()`).includes("받았다는 말만 들음, 본인 확인 전, 다시 확인"));
+  run(`clickData({supnext:"rv"})`); answer(run, { recvBy: "visit" }); assert.equal(at("rv").stage, 4); assert.equal(at("rv").hold, undefined); assert.equal(got(), g0 + 1); assert.equal(at("rv").log.at(-1).note, "방문해서 본인에게 확인");
+});
+ok("금액·결정·이웃·동의·삭제·초기화는 답하기 전에는 바뀌지 않고, 잘못된 값은 까닭을 알림", () => {
+  const { run } = boot(); run(`D.me="s0"`); const at = id => JSON.parse(run(`JSON.stringify(D.cases.find(x=>x.id==="${id}"))`));
+  run(`clickData({supnext:"c0"})`); assert.equal(at("c0").stage, 0); assert.ok(answer(run, { reqAmt: "팔만" }).includes("숫자")); answer(run, { reqAmt: "80,000" }); assert.equal(at("c0").stage, 1); assert.equal(at("c0").reqAmt, 80000);
+  const rid = run(`RES.find(r=>r.cat===D.cases.find(x=>x.id==="c0").cat&&r.avail).id`); run(`clickData({org:"c0|${rid}"})`); assert.equal(at("c0").stage, 1); assert.ok(answer(run, { decAmt: "-1" }).includes("숫자")); answer(run, { decAmt: "60000" }); assert.equal(at("c0").stage, 2); assert.equal(at("c0").decideAmt, 60000); assert.equal(at("c0").org, rid);
+  run(`var np=D.P[0];np.consents={...np.consents,neighbor:true,program:true};np.nbr=[];clickData({nbradd:np.id})`); assert.ok(answer(run, { nbrName: "010-1234-5678" }).includes("전화번호")); assert.equal(run(`np.nbr.length`), 0); answer(run, { nbrName: "새벽반찬", nbrRel: "단골 가게" }); assert.equal(run(`np.nbr[0].rel`), "단골 가게");
+  run(`clickData({consent:np.id,ckey:"program"})`); assert.equal(run(`np.consents.program`), true, "묻는 동안 그대로"); answer(run); assert.equal(run(`!!np.consents.program`), false);
+  run(`D.staff.push({id:"sx",name:"임시",title:"봉사자",role:"vol",pin:"000000"});clickData({accdel:"sx"})`); assert.ok(run(`D.staff.some(s=>s.id==="sx")`)); answer(run); assert.ok(!run(`D.staff.some(s=>s.id==="sx")`));
+  run(`handleEvidencePlus({scnsave:""});handleEvidencePlus({scndel:"0"})`); assert.equal(run(`SCN.saved.length`), 1); answer(run); assert.equal(run(`SCN.saved.length`), 0);
+  run(`clickData({act:"reset"})`); assert.equal(at("c0").stage, 2); answer(run); assert.equal(at("c0").stage, 0, "예시 데이터로");
+});
+ok("브라우저 기본 창(prompt·confirm·alert)을 쓰지 않음", () => { for (const f of fs.readdirSync(dir).filter(x => /\.js$/.test(x))) assert.ok(!/(^|[^\w.$])(prompt|confirm|alert)\(/.test(fs.readFileSync(dir + "/" + f, "utf8")), f); });
 console.log(`PASS: regression ${n}건`);

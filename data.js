@@ -67,7 +67,7 @@ function seedData() {
     if (stage >= 1) add(1, t + 2 * 36e5, x.req ? "요청 " + won(x.req) : "요청 금액 미기록");
     if (stage >= 2) add(2, t + 20 * 36e5, "사업비 결정 " + won(x.dec ?? x.fund));
     if (stage >= 3) add(3, g, "지출 " + won(x.fund) + (x.ink ? " · 현물 " + won(x.ink) : ""));
-    if (stage >= 4) add(4, g + 18e5); if (stage >= 5) add(5, Math.min(x.given + 7 * DAY, ago(1)) + 15 * 36e5, (x.resolved ? "해결" : "미해결") + " · " + x.follow); return L; };
+    if (stage >= 4) add(4, g + 18e5, C.length % 2 ? "방문해서 본인에게 확인" : "본인과 통화"); if (stage >= 5) add(5, Math.min(x.given + 7 * DAY, ago(1)) + 15 * 36e5, (x.resolved ? "해결" : "미해결") + " · " + x.follow); return L; };
   mk(1, 3, "생필품", "생활 물품이 거의 떨어졌다고 하심", 0);
   mk(9, 1, "식사·식료품", "끼니를 거르는 날이 잦음", 1, { req: 120000 });
   mk(6, 2, "생필품", "세제·화장지 부족", 2, { org: "r1", plan: ago(-2), req: 50000, dec: 50000 });

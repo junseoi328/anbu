@@ -32,7 +32,7 @@ function careMapHTML() {
   const tone = v => !Number.isFinite(v) ? 1 : hi === lo ? .5 : .12 + .78 * (v - lo) / (hi - lo);
   const sel = M.dongs.find(d => d.name === careDong), rank = careRank(m), sum = k => M.dongs.reduce((a, d) => a + d[k], 0);
   const srcs = M.meta.sources;
-  return `<div class="title"><h1>돌봄 공백 지도</h1><p>인천 서해구·검단구 24개 행정동 · 실제 공개 집계 · 개인정보 없음</p></div>
+  return `<div class="title"><h1>돌봄 공백 지도</h1><p>인천 서해구와 검단구의 24개 행정동을 공개된 집계로 그렸습니다. 개인정보는 들어 있지 않습니다.</p></div>
   <div class="card"><div class="ev-districts"><div><span>65세 이상 (2026년 11월말)</span><strong>${fmtNum(sum("age65"))}<small>명</small></strong><span>주민등록 실측</span></div><div><span>독거노인 (2025-12-31)</span><strong>${fmtNum(sum("alone2025"))}<small>명</small></strong><span>추정 2026: ${fmtNum(sum("est2026"))}명</span></div></div>
   <div class="cm-metrics" role="group" aria-label="지도에 표시할 지표">${metrics.map(x => `<button class="chip${x.k === m.k ? " on" : ""}" data-cmetric="${esc(x.k)}" aria-pressed="${x.k === m.k}">${esc(x.label)}</button>`).join("")}</div>
   <p class="note"><b>${esc(m.label)}</b> · <span class="pill gray">${esc(m.tag)}</span> ${esc(m.note)}</p>
@@ -41,7 +41,7 @@ function careMapHTML() {
   ${sel ? careDongCard(sel) : `<p class="note">지도나 아래 순위에서 동을 누르면 상세 지표가 보입니다.</p>`}</div>
   <div class="sec"><h2>${esc(m.label)} 순위</h2></div><div class="card">${rank.map((r, i) => `<button class="ev-alloc cm-row${r.d.name === careDong ? " on" : ""}" data-cdong="${esc(r.d.name)}"><div><b>${i + 1}. ${esc(r.d.name)}</b><small>${esc(r.d.gu)} · 65세 이상 ${fmtNum(r.d.age65)}명</small></div><span>${careFmt(m, r.v)}</span><div class="region-bar"><i style="width:${(100 * tone(r.v)).toFixed(0)}%"></i></div></button>`).join("")}<p class="note">순위는 모집·방문 계획의 참고 자료입니다. 개인의 위험도나 지원 자격을 판단하지 않습니다.</p><button class="btn pri block" data-go="plan">이 자료로 시범사업 정원 배분</button></div>
   <div class="sec"><h2>지역 돌봄 거점</h2></div><div class="card">${careFacilityHTML()}</div>
-  <div class="sec"><h2>출처와 공개 데이터</h2></div><div class="card">${srcs.map(s => `<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a><br><small>${esc(s.date)} 기준 · ${esc(s.kind)} · ${esc(s.license)}${s.note ? " · " + esc(s.note) : ""}</small></p>`).join("")}
+  <div class="sec"><h2>출처와 공개 데이터</h2></div><div class="card">${srcs.map(s => `<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}&nbsp;↗</a><br><small>${esc(s.date)} 기준 · ${esc(s.kind)} · ${esc(s.license)}${s.note ? " · " + esc(s.note) : ""}</small></p>`).join("")}
   <p class="note">${esc(M.meta.estimate)}.</p><div class="row"><a class="btn" href="data/anbu-dongs-2026.csv" download>동별 지표 CSV</a><a class="btn" href="data/anbu-dongs-2026.jsonld" target="_blank" rel="noopener">동별 지표 (행정동 코드 포함)</a></div></div>`;
 }
 function careFacilityHTML() {

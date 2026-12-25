@@ -6,6 +6,7 @@ const PUBLIC_DATA = Object.freeze({
     url: "https://kosis.kr/metroindex/detailMetroIdct.do?graphTy=B&idctId=102&page=all",
     year: 2025, updated: "2026-10-22", years: [2021, 2022, 2023, 2024, 2025],
     definition: "65세 이상 1인 가구 ÷ 65세 이상 내국인 인구 × 100",
+    alt: { value: 24.1, url: "https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?stts_cd=423301&idx_cd=4233&freq=Y&period=N", definition: "65세 이상 1인 가구 ÷ 65세 이상 일반가구원 × 100" },
     regions: [
       { name: "전국", values: [21.2, 21.8, 22.5, 22.9, 23.2] },
       { name: "수도권", values: [18.4, 19.1, 19.9, 20.3, 20.7] },
@@ -18,6 +19,7 @@ const PUBLIC_DATA = Object.freeze({
     title: "공공데이터포털 · 동별 독거노인 현황",
     url: "https://www.data.go.kr/data/15090750/fileData.do",
     date: "2025-12-31", published: "2026-01-16", name: "인천 서구(2025년 행정구역 기준)",
+    portal: "2026년 7월 구가 나뉜 뒤 포털에는 '인천광역시 서해구' 자료로 올라와 있습니다.",
     total: { elderly: 93707, alone: 24523, centenarian: 29 },
     // 공개 미리보기 전체 24개 동, 합계가 공식 서구 행과 일치.
     labelFix: { checkedWith: "행정안전부 주민등록 인구통계 2025-12-31 행정동별 65세 이상", rows: [["신현원창동", "석남1동"], ["석남1동", "석남2동"], ["석남2동", "석남3동"], ["석남3동", "신현원창동"]], note: "[원자료 표기, 바로잡은 동]. 각 행의 노인수·독거노인·100세 이상 값은 바꾸지 않음" },

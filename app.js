@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261225-53", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261225-54", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -115,6 +115,19 @@ function openSheet(html) {
     if(e.shiftKey&&(active===first||active===dialog)){e.preventDefault();last.focus();}
     else if(!e.shiftKey&&(active===last||active===dialog)){e.preventDefault();first.focus();}
   });
+}
+/* 묻는 창. 브라우저 기본 창(prompt·confirm)은 메신저 안 브라우저나 홈 화면 앱에서 막히기도 하고 글자를 키울 수도 없어 앱 안 창으로 묻는다.
+   fn은 입력값을 읽는 함수를 받는다. 고칠 점이 있으면 그 문장을 돌려주고(창은 그대로 둠), 없으면 일을 끝낸다 */
+let okFn = null, okBack = null;
+function okSheet(title, note, fn, { ok = "확인", fields = "", back = null, danger } = {}) {
+  openSheet(`<h3>${title}</h3><div class="sub">${note}</div><form class="okform" autocomplete="off">${fields}<button class="btn ${danger ? "danger" : "pri"} block" data-okgo style="margin-top:14px">${ok}</button><button type="button" class="btn block" data-okno style="margin-top:8px">취소</button></form>`);
+  okFn = fn; okBack = back;
+  const f = document.querySelector("#layer .okform"); if (f) { f.onsubmit = e => e.preventDefault(); f.querySelector("input,select")?.focus({ preventScroll: true }); }
+}
+function okPress() {
+  const bg = document.querySelector("#layer .sheetbg"), err = okFn?.(k => (document.getElementById(k)?.value || "").trim());
+  if (err) { toast(err); return; }
+  if (bg?.isConnected) closeSheet(); /* fn이 다음 창을 열었으면 그 창을 둔다 */
 }
 
 /* ── 사진: 휴대폰 카메라나 앨범에서 고르면 작게 줄여(긴 변 480px) 이 브라우저에만 저장 ── */
@@ -209,14 +222,14 @@ function loginHTML() {
     </div>
     ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구 독거노인. 담당이 바뀌어도 확인 기록과 지원 결과가 이어져야 합니다</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스는 그대로 두고, 그 사이에서 빠지는 일을 끝까지 기록합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명 · ${PLAN_DEFAULT.months}개월. ${pctEvidence(v.direct,v.total)}는 직접 생활지원에 씁니다(제안 기준)</dd></div></dl>`;})()}
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">자료 더 보기</h2></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
-    <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄·응급안전안심·통합돌봄과의 관계</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
+    <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄, 응급안전안심, 통합돌봄과 비교</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-gap" aria-label="기존 사업과 무엇이 다른가">
-      <dl class="gap-list"><div><dt>끊길 수 있다고 본 곳(면담으로 확인할 가설)</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않는 경우</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>같은 사건의 최초 발견·최초 조치·담당 변경을 하나의 이력으로 유지</dd></div><div><dt>지원 재원 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
+      <dl class="gap-list"><div><dt>끊길 수 있다고 본 곳(면담으로 확인할 가설)</dt><dd>담당자가 바뀌거나 부재할 때 확인 기록과 후속 조치가 전달되지 않는 경우</dd></div><div><dt>안부 출석부가 더하는 것</dt><dd>누가 먼저 알았고 언제 움직였는지, 담당이 언제 바뀌었는지를 한 이력에 남김</dd></div><div><dt>지원 재원 사용의 확인</dt><dd>지원 제공과 본인 수령, 사후 확인을 나눠 기록하고 미지원 사유를 남김</dd></div></dl></section>
     </details>
     <details class="landing-more"><summary><span><b>공식 통계 근거</b><small>지역 독거노인·생활상 어려움</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-context" aria-labelledby="landingFactsTitle">
       <div class="landing-section-intro"><h2 id="landingFactsTitle">돌봄이 필요한 현실</h2><p>실제 공개 통계로 지역의 사업 수요를 검토합니다.</p></div>
-      <div class="landing-facts"><div class="land-stats"><div><strong>24,523<span>명</span></strong><small>2025년 인천 서구 독거노인(현 서해구·검단구)</small></div><div><strong>73.9<span>%</span></strong><small>2023년 독거노인 생활상 어려움 응답</small></div></div><p class="landing-source">공식 공개 집계 · 개인 위험도 판정에 사용하지 않습니다.</p><button class="plain-action" data-entry="geo">24개 동 실제 배분 비교 <span aria-hidden="true">→</span></button></div>
+      <div class="landing-facts"><div class="land-stats"><div><strong>24,523<span>명</span></strong><small>2025년 인천 서구 독거노인(현 서해구·검단구)</small></div><div><strong>73.9<span>%</span></strong><small>2023년 독거노인 생활상 어려움 응답</small></div></div><p class="landing-source">공개된 집계입니다. 개인의 위험을 판정하는 데 쓰지 않습니다.</p><button class="plain-action" data-entry="geo">24개 동 실제 배분 비교 <span aria-hidden="true">→</span></button></div>
     </section>
     </details>
     <details class="landing-more"><summary><span><b>향후 확장 계획</b><small>이번 제안 범위 밖 · 재가노인복지에 집중</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
@@ -309,7 +322,7 @@ const sig = due.filter(j => ["bad", "warn", "hold"].includes(j.st)).length, cs =
       <button data-go="lab"><span>${icon("visit")}</span><span><b>확인 일정 비교</b><small>같은 인력으로 배정 순서 비교</small></span><span aria-hidden="true">›</span></button>
       <button data-go="geo"><span>${icon("report")}</span><span><b>지역별 지원 정원 분석</b><small>지역별 동일 정원 배분 비교</small></span><span aria-hidden="true">›</span></button>
     </div></section>
-    <details class="home-research"><summary><span><b>사업 자료와 검증</b><small>공식 통계 · 예산 · 현장·성과 검증</small></span><span aria-hidden="true">⌄</span></summary><div class="workspace-list"><button data-go="evidence"><span>${icon("report")}</span><span><b>공공데이터 근거</b><small>공식 노인 통계</small></span><span aria-hidden="true">›</span></button><button data-go="caremap"><span>${icon("people")}</span><span><b>돌봄 공백 지도</b><small>2026년 11월 주민등록 · 24개 동</small></span><span aria-hidden="true">›</span></button><button data-go="region"><span>${icon("people")}</span><span><b>지역 24개 동</b><small>동별 인구 현황</small></span><span aria-hidden="true">›</span></button><button data-go="plan"><span>${icon("log")}</span><span><b>배분 계산</b><small>사업비와 정원 산출</small></span><span aria-hidden="true">›</span></button><button data-go="field"><span>${icon("check")}</span><span><b>현장 검증</b><small>실무 검증 계획</small></span><span aria-hidden="true">›</span></button>${isAdmin()?`<button data-go="evaluation"><span>${icon("report")}</span><span><b>성과 검증</b><small>평가 지표</small></span><span aria-hidden="true">›</span></button>`:""}</div></details>
+    <details class="home-research"><summary><span><b>사업 자료와 검증</b><small>공식 통계, 예산, 현장과 성과 검증</small></span><span aria-hidden="true">⌄</span></summary><div class="workspace-list"><button data-go="evidence"><span>${icon("report")}</span><span><b>공공데이터 근거</b><small>공식 노인 통계</small></span><span aria-hidden="true">›</span></button><button data-go="caremap"><span>${icon("people")}</span><span><b>돌봄 공백 지도</b><small>2026년 11월 주민등록 · 24개 동</small></span><span aria-hidden="true">›</span></button><button data-go="region"><span>${icon("people")}</span><span><b>지역 24개 동</b><small>동별 인구 현황</small></span><span aria-hidden="true">›</span></button><button data-go="plan"><span>${icon("log")}</span><span><b>배분 계산</b><small>사업비와 정원 산출</small></span><span aria-hidden="true">›</span></button><button data-go="field"><span>${icon("check")}</span><span><b>현장 검증</b><small>실무 검증 계획</small></span><span aria-hidden="true">›</span></button>${isAdmin()?`<button data-go="evaluation"><span>${icon("report")}</span><span><b>성과 검증</b><small>평가 지표</small></span><span aria-hidden="true">›</span></button>`:""}</div></details>
     <button class="link home-intro" data-go="intro">사업 소개 화면 보기</button></div></div>`;
 }
 
@@ -558,8 +571,8 @@ function doneAlert(k,txt){
  const a=D.alerts[k],p=a&&person(a.pid);
  if(!a||a.done||a.superseded||!canAccessPerson(p)||!qActive(staff(D.me)))return;
  if(/만남|전화/.test(txt)){
-   if(!confirm("실제로 직접 만났거나 통화하여 안부를 확인했나요? 모의 사례만 기록하세요."))return;
-   record(p.id,/만남/.test(txt)?"meet":"call","확인 신호 대응(모의)",null,[],[]);return;
+   const met=/만남/.test(txt);
+   okSheet("직접 확인하셨나요?",`${met?"어르신을 직접 만난":"어르신과 통화가 된"} 경우에만 기록합니다. 체험판에는 가상 사례만 적어 주세요.`,()=>{record(p.id,met?"meet":"call","확인 신호 대응(모의)",null,[],[]);},{ok:met?"만남으로 기록":"통화로 기록"});return;
  }
  if(!isAdmin())return;
  a.progress=txt+" (모의 진행, 직접 확인 대기)";a.lastAction=Date.now();a.firstActionAt=a.firstActionAt||a.lastAction;(a.events=a.events||[]).push({t:a.lastAction,type:"progress",note:txt,by:D.me});
@@ -717,7 +730,7 @@ function elderSheet(pid, done) {
   document.getElementById("e-ok").onclick = once(() => { add(""); syncAlerts([judge(p)]); save(); render(); elderSheet(pid, "ok"); });
   document.getElementById("e-help").onclick = once(() => help(false));
   document.getElementById("e-contact").onclick = () => { const b = document.getElementById("e-contact-box"); b.hidden = !b.hidden; };
-  const px = document.getElementById("e-proxy"); if (px) px.onclick = once(() => { if (!confirm("통화나 방문 중 어르신이 도움을 요청했고, 대리 기록에 동의하셨나요?")) { busy = false; return; } help(true); });
+  const px = document.getElementById("e-proxy"); if (px) px.onclick = () => okSheet("대신 기록할까요?", "통화나 방문 중에 어르신이 도움을 요청했고, 담당자가 대신 적는 데 동의하신 경우에만 기록합니다.", () => help(true), { ok: "대신 기록", back: () => elderSheet(pid) });
 }
 
 function nbrSheet(pid) {
@@ -774,10 +787,10 @@ function paySave(id, fix) {
   else { c.given = Date.now(); supStep(c, note); }
 }
 /* 지원하지 못한 까닭은 고르게 한다. 적은 글을 읽고 거절인지 짐작하면 "기관이 거절"도 본인 거절로 셀 수 있다. again은 요청을 그대로 두고 다시 할 일로 남긴다 */
-const SUPWHY = { nocontact: ["연락이 안 됨", "again"], pause: ["본인 사정으로 잠시 멈춤", "again"], late: ["제공이 늦어짐", "again"], refuse: ["본인이 원치 않음", "end"], alt: ["다른 자원으로 이미 해결됨", "end"], unable: ["정원·예산·조건 때문에 못 함", "end"], void: ["취소(중복이거나 다른 지원으로 바꿈)", "end"] };
+const SUPWHY = { nocontact: ["연락이 안 됨", "again"], pause: ["본인 사정으로 잠시 멈춤", "again"], late: ["제공이 늦어짐", "again"], refuse: ["본인이 원치 않음", "end"], heard: ["받았다는 말만 들음, 본인 확인 전", "again"], alt: ["다른 자원으로 이미 해결됨", "end"], unable: ["정원·예산·조건 때문에 못 함", "end"], void: ["취소(중복이거나 다른 지원으로 바꿈)", "end"] };
 const payF = (id, t, h, v = "", a = 'inputmode="numeric"') => `<label class="pay-f"><span>${t}</span><input id="${id}" type="text" ${a} autocomplete="off" value="${esc(v)}"><small>${h}</small></label>`, NO_PERSONAL = "공개 시연에는 전화번호·주민번호·이메일·주소를 적을 수 없어요";
 function failSheet(c) {
-  const given = c.stage === 3, opt = (k, l) => `<optgroup label="${l}">${Object.entries(SUPWHY).filter(([x, w]) => w[1] === k && !(given && ["late", "alt"].includes(x))).map(([x, w]) => `<option value="${x}">${w[0]}</option>`).join("")}</optgroup>`;
+  const given = c.stage === 3, opt = (k, l) => `<optgroup label="${l}">${Object.entries(SUPWHY).filter(([x, w]) => w[1] === k && !(given ? ["late", "alt"] : ["heard"]).includes(x)).map(([x, w]) => `<option value="${x}">${w[0]}</option>`).join("")}</optgroup>`;
   openSheet(`<h3>${given ? "수령 거절·미수령" : "지원하지 못함"}</h3><div class="sub">${esc(person(c.pid).name)} · ${esc(c.cat)} · 가상 기록</div>
     <label class="pay-f"><span>이유</span><select id="whyCode"><option value="">고르세요</option>${opt("again", "다시 해야 함(요청은 그대로 둠)")}${opt("end", "여기서 끝냄")}</select></label>
     ${payF("whyNote", "메모(선택)", "이름, 연락처, 병명은 적지 마세요", "", 'maxlength="60"')}
@@ -793,6 +806,14 @@ function failSave(id) {
   if (c.stage >= 2) { const sp = parseWon(val("whySpent")), rf = parseWon(val("whyRefund") || "0"); if (sp == null) { toast("쓴 사업비를 숫자로 넣어야 종결할 수 있어요. 없으면 0을 넣어 주세요"); return; } if (rf == null || rf > sp) { toast("환불액은 0원부터 지출액까지만 넣을 수 있어요"); return; } c.spentAmt = sp; c.refundAmt = rf; if (sp) paid = `지출 ${fmtWon(sp)}, 환불 ${fmtWon(rf)}`; }
   c.failAt = c.stage; c.stage = -1; c.refused = code === "refuse"; c.altSolved = code === "alt"; c.voided = code === "void"; delete c.hold; c.fail = w[0] + (memo ? ", " + memo : "");
   c.log.push({ t: Date.now(), s: -1, by: D.me, what: c.voided ? "취소" : undefined, note: [c.fail, paid].filter(Boolean).join(" · ") }); addLog(`${person(c.pid).name} 지원 종결: ${c.fail}`); closeSheet(); save(); render(); toast("이유를 남기고 종결했어요");
+}
+/* 이 사업에서 세는 것은 '본인이 받았는지'다. 다른 사람에게 들은 말은 수령으로 세지 않고 다시 확인할 일로 남긴다 */
+const RECV_BY = { call: "본인과 통화", visit: "방문해서 본인에게 확인" };
+function recvSheet(c) {
+  okSheet("본인이 받았나요?", `${esc(person(c.pid).name)} · ${esc(c.cat)} · 가상 기록`, v => { const by = v("recvBy");
+    if (by === "heard") { c.hold = "heard"; c.log.push({ t: Date.now(), s: c.stage, by: D.me, what: SUPWHY.heard[0] }); addLog(`${person(c.pid).name} 지원(${c.cat}): ${SUPWHY.heard[0]}`); save(); render(); toast("본인 확인이 남아 있어 다시 할 일로 두었어요"); return; }
+    if (!RECV_BY[by]) return "어떻게 확인했는지 골라 주세요"; c.received = Date.now(); c.recvBy = by; supStep(c, RECV_BY[by]); },
+    { ok: "저장", fields: `<label class="pay-f"><span>확인한 방법</span><select id="recvBy"><option value="">고르세요</option>${Object.entries(RECV_BY).map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}<option value="heard">가족·이웃·기관에게 들음</option></select><small>다른 사람에게 들은 말은 수령으로 세지 않고, 본인에게 확인할 일로 남깁니다</small></label>` });
 }
 function followSheet(c) {
   const gap = c.reqAmt && c.givenAmt != null ? Math.max(0, c.reqAmt - c.givenAmt) : 0;
@@ -831,7 +852,7 @@ function supportHTML() {
         ${isAdmin() && caseMoney(c).net == null ? `<div class="row"><button class="btn sm" data-payfix="${c.id}">빠진 금액 기록</button></div>` : ""}
         ${isAdmin() && c.stage === 5 && typeof c.resolved !== "boolean" ? `<div class="row" style="gap:6px"><span class="note">생활 문제가 풀렸나요?</span><button class="btn sm" data-supres="${c.id}|1">해결</button><button class="btn sm" data-supres="${c.id}|0">미해결</button></div>` : ""}
         <details class="sup-log"><summary>처리 이력 ${c.log.length}건</summary><ol>${c.log.map(l => `<li><time>${md(l.t)} ${hm(l.t)}</time><span><b>${l.what || (l.s < 0 ? "미지원 종결" : SUPST[l.s])}</b> · ${esc(staff(l.by)?.name || "기록 없음")}${l.note ? `<br>${esc(l.note)}` : ""}</span></li>`).join("")}</ol></details>
-        ${isAdmin() && i >= 0 && i < 5 ? `<div class="row" style="gap:6px"><button class="btn sm tint c-blue" data-supnext="${c.id}">${["검토 완료", "지원기관 고르기", "지원 제공 기록", "본인 수령 확인", "사후 확인 기록"][i]}</button>${i <= 2 ? `<button class="btn sm" data-supfail="${c.id}">지원하지 못함</button>` : i === 3 ? `<button class="btn sm" data-supfail="${c.id}">수령 거절·미수령</button>` : ""}</div>` : ""}</div>`; }).join("") || `<div class="empty">${{ recv: "수령 확인을 기다리는 지원이 없습니다. 물품을 전달하고 '지원 제공'을 기록하면 여기에 나옵니다.", follow: "사후 확인을 기다리는 지원이 없습니다. 본인 수령을 확인하면 여기에 나옵니다.", done: "아직 사후 확인까지 끝난 지원이 없습니다.", fail: "미지원으로 끝난 요청이 없습니다." }[supF] || "지원 요청이 없습니다. 안부 체크에서 '복지 수요'를 고르면 여기로 옵니다."}</div>`}</div>
+        ${isAdmin() && i >= 0 && i < 5 ? `<div class="row" style="gap:6px"><button class="btn sm pri" data-supnext="${c.id}">${["검토 완료", "지원기관 고르기", "지원 제공 기록", "본인 수령 확인", "사후 확인 기록"][i]}</button>${i <= 2 ? `<button class="btn sm" data-supfail="${c.id}">지원하지 못함</button>` : i === 3 ? `<button class="btn sm" data-supfail="${c.id}">수령 거절·미수령</button>` : ""}</div>` : ""}</div>`; }).join("") || `<div class="empty">${{ recv: "수령 확인을 기다리는 지원이 없습니다. 물품을 전달하고 '지원 제공'을 기록하면 여기에 나옵니다.", follow: "사후 확인을 기다리는 지원이 없습니다. 본인 수령을 확인하면 여기에 나옵니다.", done: "아직 사후 확인까지 끝난 지원이 없습니다.", fail: "미지원으로 끝난 요청이 없습니다." }[supF] || "지원 요청이 없습니다. 안부 체크에서 '복지 수요'를 고르면 여기로 옵니다."}</div>`}</div>
     <p class="note">체험판의 지원기관은 모두 가상 예시이고, 기관 연계는 실제로 전송되지 않는 모의 연계입니다. 지원 자격은 앱이 정하지 않고 담당자가 검토합니다. 수령 확인과 사후 확인을 기록해야 완료됩니다.</p>${isAdmin()?unmetNeedsHTML(L):""}`;
 }
 /* 화면 및 운영 기능 */
@@ -1039,8 +1060,11 @@ function onAppClick(e) {
   if (d.act === "wx") { if (!isAdmin()) return; const o = D.rules.weather || "", nx = { "": "cold", cold: "heat", heat: "" }[o]; D.rules.weather = nx; addLog(`기상 특보 모드: ${nx ? WX[nx] : "끔"}`); syncAlerts(judgeAll()); save(); render(); toast(nx ? `${WX[nx]} 모드를 켰어요` : "특보 모드를 껐어요"); return; }
   if (d.elder) { elderSheet(d.elder); return; }
   if (d.nbr) { nbrSheet(d.nbr); return; }
-  if (d.nbradd) { const p=person(d.nbradd);if(!canAccessPerson(p)||!p.consents?.neighbor){toast("이웃 참여 동의(모의)를 먼저 등록하세요");return;}const v = prompt("지킴이 이름과 관계 (예: 새벽반찬, 단골 반찬가게)\n어르신이 동의한 분만 등록해 주세요."); if (!v || !v.trim()) return; const [name, rel = "이웃"] = v.split(",").map(x => x.trim()); (p.nbr = p.nbr || []).push({ name, rel }); addLog(`${p.name} 어르신 동네 지킴이 등록: ${name}`); save(); personSheet(p.id); toast("지킴이를 등록했어요"); return; }
-  if (d.fam) { toast("공개 체험판에는 실제 가족 연락처를 저장하지 않습니다");return; if (!isAdmin()) return; const p = person(d.fam), v = prompt("가족 연락처 (예: 딸 010-0000-0000)\n기관 내부 확인용이며, 비우면 지워집니다.", p.family || ""); if (v === null) return; p.family = v.trim().slice(0, 30) || undefined; addLog(`${p.name} 가족 연락처 ${p.family ? "등록" : "삭제"}`); save(); closeSheet(); render(); toast("저장했어요"); return; }
+  if (d.okgo !== undefined) { okPress(); return; }
+  if (d.okno !== undefined) { const f = okBack; f ? f() : closeSheet(); return; }
+  if (d.nbradd) { const p = person(d.nbradd); if (!canAccessPerson(p) || !p.consents?.neighbor) { toast("이웃 참여 동의(모의)를 먼저 등록하세요"); return; }
+    okSheet("동네 지킴이 등록", "어르신이 동의한 분만 적습니다. 체험판에는 실제 이름을 적지 마세요.", v => { const name = v("nbrName").slice(0, 20), rel = v("nbrRel").slice(0, 20) || "이웃"; if (!name) return "부르는 이름을 적어 주세요"; if (looksPersonal(name + " " + rel)) return NO_PERSONAL;
+      (p.nbr = p.nbr || []).push({ name, rel }); addLog(`${p.name} 어르신 동네 지킴이 등록: ${name}`); save(); personSheet(p.id); toast("지킴이를 등록했어요"); }, { ok: "등록", back: () => personSheet(p.id), fields: payF("nbrName", "부르는 이름", "예: 새벽반찬", "", 'maxlength="20"') + payF("nbrRel", "어르신과의 관계", "예: 단골 반찬가게", "", 'maxlength="20"') }); return; }
   if (d.act === "pdf") { if(!isAdmin())return; window.print(); return; }
   if (d.act === "agg") { if(!isAdmin())return; const rows = [["구분", "지표", "값", "정의"], ...(window.__agg || [])]; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(x => `"${csvCell(x).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" })); a.download = "안부출석부_성과보고_비식별_체험데이터.csv"; a.click(); return; }
   if (d.supf) { supF = d.supf; render(); return; }
@@ -1048,24 +1072,26 @@ function onAppClick(e) {
   if (d.payfix) { const c = (D.cases || []).find(x => x.id === d.payfix); if (c && isAdmin()) paySheet(c, true); return; }
   if (d.supres) { const [id, v] = d.supres.split("|"), c = (D.cases || []).find(x => x.id === id); if (!c || !isAdmin() || c.stage !== 5 || typeof c.resolved === "boolean") return; c.resolved = v === "1"; c.log.push({ t: Date.now(), s: 5, by: D.me, what: "해결 여부 기록", note: c.resolved ? "해결" : "미해결" }); save(); render(); toast("해결 여부를 기록했어요"); return; }
   if (d.supnext) { if (!isAdmin()) return; const c = (D.cases || []).find(x => x.id === d.supnext); if (!c || c.stage < 0 || c.stage >= 5) return;
-    let note = ""; if (c.stage === 1) { orgSheet(c); return; } if (c.stage === 2) { if (c.org) paySheet(c); return; }
+    if (c.stage === 1) { orgSheet(c); return; } if (c.stage === 2) { if (c.org) paySheet(c); return; }
     if (c.stage === 4) { followSheet(c); return; }
-    if(c.stage===0){const a=prompt("필요한 지원 금액(원). 현물이면 환산액, 모르면 비워 두세요",c.reqAmt||"");if(a===null)return;const n=String(a).trim()===""?0:parseWon(a);if(n==null){toast("금액은 0 이상의 숫자로 넣어 주세요(예: 80000)");return;}c.reqAmt=n;note=n?"요청 "+fmtWon(n):"요청 금액 미기록";}
-    if(c.stage===3){if(!c.given||!confirm("모의 수령 확인을 기록할까요?"))return;c.received=Date.now();}
-    supStep(c, note); return; }
+    if (c.stage === 0) { okSheet("필요한 금액", "물품이면 돈으로 바꾼 금액을 적고, 아직 모르면 비워 두세요.", v => { const a = v("reqAmt"), n = a === "" ? 0 : parseWon(a); if (n == null) return "금액은 0 이상의 숫자로 넣어 주세요(예: 80000)"; c.reqAmt = n; supStep(c, n ? "요청 " + fmtWon(n) : "요청 금액 미기록"); }, { ok: "저장", fields: payF("reqAmt", "금액(원)", "예: 80000", c.reqAmt || "") }); return; }
+    if (c.stage === 3 && c.given) recvSheet(c); return; }
   if (d.supfail) { const c = (D.cases || []).find(x => x.id === d.supfail); if (c && isAdmin() && c.stage >= 0 && c.stage <= 3) failSheet(c); return; }
   if (d.failsave) { failSave(d.failsave); return; }
   if (d.followsave) { followSave(d.followsave); return; }
-  if (d.org) { if(!isAdmin())return; const [cid, rid] = d.org.split("|"), c = (D.cases || []).find(x => x.id === cid); if (!c || c.stage !== 1 || !RES.some(r=>r.id===rid&&r.cat===c.cat&&r.avail)) return; if (c.reqAmt) { const a = prompt("사업비 지원 결정액(원). 현물만 연계하면 0", c.reqAmt); if (a === null) return; const n = parseWon(a); if (n == null) { toast("금액은 0 이상의 숫자로 넣어 주세요(예: 60000)"); return; } c.decideAmt = n; } c.org = rid; c.plan = today0() + 3 * DAY; closeSheet(); supStep(c, c.decideAmt != null ? "사업비 결정 " + fmtWon(c.decideAmt) : "결정 금액 미기록"); return; }
+  if (d.org) { if(!isAdmin())return; const [cid, rid] = d.org.split("|"), c = (D.cases || []).find(x => x.id === cid); if (!c || c.stage !== 1 || !RES.some(r=>r.id===rid&&r.cat===c.cat&&r.avail)) return; 
+    const link = n => { if (n != null) c.decideAmt = n; c.org = rid; c.plan = today0() + 3 * DAY; supStep(c, c.decideAmt != null ? "사업비 결정 " + fmtWon(c.decideAmt) : "결정 금액 미기록"); };
+    if (!c.reqAmt) { closeSheet(); link(); return; }
+    okSheet("사업비로 얼마를 지원할까요?", `요청 금액은 ${fmtWon(c.reqAmt)}입니다. 물품만 연계하면 0을 적습니다.`, v => { const n = parseWon(v("decAmt")); if (n == null) return "금액은 0 이상의 숫자로 넣어 주세요(예: 60000)"; link(n); }, { ok: "이 금액으로 결정", back: () => orgSheet(c), fields: payF("decAmt", "결정 금액(원)", "요청보다 적으면 모자란 금액이 남은 수요로 기록됩니다", c.reqAmt) }); return; }
   if (d.act === "noti") { if (!("Notification" in window)) { toast("이 브라우저는 알림을 지원하지 않아요"); return; } Notification.requestPermission().then(r => { toast(r === "granted" ? "확인 신호가 생기면 이 폰으로 알려 드려요" : "알림이 꺼져 있어요. 브라우저 설정에서 켜 주세요"); if (r === "granted") notify("안부 출석부 알림이 켜졌어요", "이제 위험 신호가 생기면 바로 알려 드립니다"); render(); }); return; }
   if (d.act === "addacc") { if (isAdmin()) accSheet(); return; }
   if (d.acc) { if (isAdmin()) accSheet(d.acc); return; }
   if (d.pinr) { if (!isAdmin()) return; const n = String(Math.floor(1e5 + Math.random() * 9e5)); staff(d.pinr).pin = n; addLog(`${staff(d.pinr).name} PIN 재설정`); save(); toast(`새 PIN ${n} · 본인에게 직접 전해 주세요`); return; }
-  if (d.accdel) { if (!isAdmin() || d.accdel === D.me) return; const s = staff(d.accdel), n = D.P.filter(p => p.vid === s.id).length; if (n) { toast(`담당 ${n}명을 먼저 다른 분께 옮겨 주세요`); return; } if (!confirm(`${s.name} 계정을 삭제할까요?`)) return; D.staff = D.staff.filter(x => x.id !== s.id); addLog(`계정 삭제: ${s.name}`); save(); render(); toast("삭제했어요"); return; }
+  if (d.accdel) { if (!isAdmin() || d.accdel === D.me) return; const s = staff(d.accdel), n = D.P.filter(p => p.vid === s.id).length; if (n) { toast(`담당 ${n}명을 먼저 다른 분께 옮겨 주세요`); return; } okSheet(`${esc(s.name)} 계정을 삭제할까요?`, "삭제한 계정은 되살릴 수 없습니다.", () => { D.staff = D.staff.filter(x => x.id !== s.id); addLog(`계정 삭제: ${s.name}`); save(); render(); toast("삭제했어요"); }, { ok: "삭제", danger: true }); return; }
   if (d.act === "addp") { addPersonSheet(); return; }
   if (d.act === "logout") { D.me = null; loginPick = null; pin = ""; save(); render(); return; }
   if (d.act === "theme") { const cur = document.documentElement.dataset.theme; const nx = cur === "dark" ? "light" : "dark"; if (nx) document.documentElement.dataset.theme = nx; else delete document.documentElement.dataset.theme; try { nx ? localStorage.setItem("anbu_theme", nx) : localStorage.removeItem("anbu_theme"); } catch (_) {} render(); return; }
-  if (d.act === "reset") { if(!confirm("이 기기의 모의 입력 기록을 초기화할까요?"))return;resetData(); selDay = 0; vtab = 0; wk = 0; pf = "all"; pq = ""; render(); toast("예시 데이터로 되돌렸어요"); return; }
+  if (d.act === "reset") { okSheet("체험 기록을 처음으로 되돌릴까요?", "이 기기에서 적은 가상 기록을 지우고 예시 데이터로 돌아갑니다.", () => { resetData(); selDay = 0; vtab = 0; wk = 0; pf = "all"; pq = ""; render(); toast("예시 데이터로 되돌렸어요"); }, { ok: "되돌리기", danger: true }); return; }
 }
 /* 좁은 화면에서 세로로 쌓는 표(.stack-m): 각 칸에 제목을 붙여 가로로 밀지 않아도 읽힌다 */
 function labelStacks() { document.querySelectorAll(".stack-m").forEach(t => { const h = [...t.querySelectorAll("thead th")].map(x => x.textContent.trim()); t.querySelectorAll("tbody tr").forEach(r => [...r.children].forEach((c, i) => { if (h[i]) c.dataset.l = h[i]; })); }); }

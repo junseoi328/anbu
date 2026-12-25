@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>돌봄 현장 의견을 듣습니다 · 안부 출석부</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light">
+<meta property="og:type" content="website"><meta property="og:site_name" content="안부 출석부"><meta property="og:title" content="돌봄 현장 의견을 듣습니다"><meta property="og:description" content="여섯 가지를 고르면 됩니다. 이름과 연락처는 묻지 않습니다."><meta property="og:url" content="https://anbu-chulseokbu.web.app/ask/"><meta property="og:image" content="https://anbu-chulseokbu.web.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#F8F6F1;color:#24221F;font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+main{max-width:600px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.625rem;line-height:1.35;margin:0 0 14px;letter-spacing:-.02em}h2{font-size:1.25rem;margin:0 0 8px}
+p{margin:0 0 12px;color:#4A4640}
+fieldset{border:0;border-top:1px solid #DDD5C8;margin:0;padding:22px 0 18px;min-width:0}
+legend,.free>label{font-weight:700;font-size:1.0625rem;line-height:1.5;padding:0}legend{float:left;width:100%;margin-bottom:10px}legend+*{clear:both}
+fieldset label{display:flex;gap:12px;align-items:center;min-height:48px;padding:9px 14px;margin-bottom:8px;border:1px solid #CFC7BB;border-radius:10px;background:#fff;cursor:pointer}
+fieldset label:has(input:checked){border-color:#7A2431;box-shadow:inset 0 0 0 1px #7A2431}
+input[type=radio]{width:20px;height:20px;margin:0;flex:none;accent-color:#7A2431}
+.free{border-top:1px solid #DDD5C8;padding:22px 0 18px}
+textarea{display:block;width:100%;margin-top:10px;padding:12px 14px;border:1px solid #8C8375;border-radius:10px;background:#fff;color:inherit;font:inherit;line-height:1.6;resize:vertical}
+.err{color:#9B1C1C;font-weight:600;margin:4px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 16px;border-radius:10px;border:1px solid #CFC7BB;background:#fff;color:#24221F;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;margin-top:10px}
+.pri{background:#7A2431;border-color:#7A2431;color:#fff}
+:focus-visible{outline:3px solid #1457ab;outline-offset:2px}
+#out{border-top:1px solid #DDD5C8;padding-top:22px;margin-top:22px}
+</style></head>
+<body><main>
+<h1>돌봄 현장 의견을 듣습니다</h1>
+<p>안부를 확인하다 나온 지원을 연결한 뒤, 본인이 받았는지까지 적어 두자는 사업을 공모전에 내려고 합니다. 현장과 다르게 쓴 곳이 있을까 봐 여쭙습니다.</p>
+<p>여섯 가지를 고르고 한 줄을 적으면 끝납니다. 이름, 기관 이름, 연락처는 묻지 않습니다. 답은 저장하거나 전송하지 않으니, 다 고른 뒤 글을 복사해서 이 링크를 보낸 사람에게 보내 주세요.</p>
+<a class="btn" href="/#tour" id="try">어떤 화면인지 60초 체험해 보기</a>
+<form id="f" novalidate style="margin-top:26px">
+<fieldset data-k="하는 일"><legend>1. 하시는 일은 무엇인가요?</legend><label><input type="radio" name="q0" value="노인맞춤돌봄 전담사회복지사">노인맞춤돌봄 전담사회복지사</label><label><input type="radio" name="q0" value="생활지원사">생활지원사</label><label><input type="radio" name="q0" value="그 밖의 사회복지사">그 밖의 사회복지사</label><label><input type="radio" name="q0" value="기관 관리자">기관 관리자</label><label><input type="radio" name="q0" value="다른 돌봄 일">다른 돌봄 일</label><p class="err" hidden>하나를 골라 주세요</p></fieldset>
+<fieldset data-k="본인이 받았는지"><legend>2. 지원이나 후원 물품을 연결한 뒤, 본인이 받았는지 확인하시나요?</legend><label><input type="radio" name="q1" value="건마다 확인하고 적어 둡니다">건마다 확인하고 적어 둡니다</label><label><input type="radio" name="q1" value="확인은 하지만 따로 적지 않습니다">확인은 하지만 따로 적지 않습니다</label><label><input type="radio" name="q1" value="가끔만 확인합니다">가끔만 확인합니다</label><label><input type="radio" name="q1" value="확인하기 어렵습니다">확인하기 어렵습니다</label><p class="err" hidden>하나를 골라 주세요</p></fieldset>
+<fieldset data-k="지난 한 달, 결과를 모르는 지원"><legend>3. 지난 한 달 동안, 연결은 했는데 어떻게 됐는지 모르는 지원이 있었나요?</legend><label><input type="radio" name="q2" value="없었습니다">없었습니다</label><label><input type="radio" name="q2" value="1~2건 있었습니다">1~2건 있었습니다</label><label><input type="radio" name="q2" value="3건 이상 있었습니다">3건 이상 있었습니다</label><label><input type="radio" name="q2" value="모르겠습니다">모르겠습니다</label><p class="err" hidden>하나를 골라 주세요</p></fieldset>
+<fieldset data-k="담당이 바뀔 때"><legend>4. 담당자가 바뀔 때, 진행 중이던 지원은 어떻게 넘기나요?</legend><label><input type="radio" name="q3" value="전산 기록으로 넘깁니다">전산 기록으로 넘깁니다</label><label><input type="radio" name="q3" value="엑셀이나 서류로 넘깁니다">엑셀이나 서류로 넘깁니다</label><label><input type="radio" name="q3" value="말로 전합니다">말로 전합니다</label><label><input type="radio" name="q3" value="따로 넘기지 않습니다">따로 넘기지 않습니다</label><label><input type="radio" name="q3" value="바뀐 적이 없습니다">바뀐 적이 없습니다</label><p class="err" hidden>하나를 골라 주세요</p></fieldset>
+<fieldset data-k="업무에 더한다면"><legend>5. 이런 기록을 지금 업무에 더한다면 어떨까요?</legend><label><input type="radio" name="q4" value="할 만합니다">할 만합니다</label><label><input type="radio" name="q4" value="항목을 줄이면 할 만합니다">항목을 줄이면 할 만합니다</label><label><input type="radio" name="q4" value="부담됩니다">부담됩니다</label><label><input type="radio" name="q4" value="체험을 안 해 봐서 모르겠습니다">체험을 안 해 봐서 모르겠습니다</label><p class="err" hidden>하나를 골라 주세요</p></fieldset>
+<div class="free"><label for="memo">6. 빼거나 고쳐야 할 것이 있나요? (선택)</label><textarea id="memo" maxlength="200" rows="3" placeholder="한 줄이면 됩니다"></textarea><p class="err" id="memoErr" hidden>전화번호, 이메일, 주민번호는 적지 마세요</p></div>
+<fieldset data-k="제안서에 옮기기"><legend>7. 이 답을 공모전 제안서에 옮겨 적어도 될까요?</legend><label><input type="radio" name="q5" value="이름 없이 옮겨도 됩니다">이름 없이 옮겨도 됩니다</label><label><input type="radio" name="q5" value="참고만 해 주세요">참고만 해 주세요</label><p class="err" hidden>하나를 골라 주세요</p></fieldset>
+<button class="btn pri">글로 만들기</button>
+</form>
+<section id="out" hidden aria-labelledby="outT"><h2 id="outT" tabindex="-1">이 글을 보내 주세요</h2>
+<label for="txt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">보낼 글</label><textarea id="txt" rows="11" readonly></textarea>
+<button type="button" class="btn pri" id="share" hidden>보내기</button><button type="button" class="btn" id="copy">글 복사</button><p id="msg" role="status" style="margin-top:10px"></p></section>
+<noscript><p>이 화면을 쓰려면 자바스크립트를 켜 주세요. 답을 메시지로 적어 보내 주셔도 됩니다.</p></noscript>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},f=$("f"),KEY="anbu_ask",S;try{S=sessionStorage}catch(e){}
+var sets=[].slice.call(f.querySelectorAll("fieldset")),val=function(s){var c=s.querySelector("input:checked");return c?c.value:""};
+function keep(){try{S.setItem(KEY,JSON.stringify([sets.map(val),$("memo").value]))}catch(e){}}
+try{var d=JSON.parse(S.getItem(KEY)||"null");if(d){sets.forEach(function(s,i){[].forEach.call(s.querySelectorAll("input"),function(r){r.checked=r.value===d[0][i]})});$("memo").value=d[1]||""}}catch(e){}
+keep(); /* 체험을 다녀와도 고른 답이 남고, 체험 끝 화면에 돌아오는 단추가 생긴다. 창을 닫으면 지워진다 */
+f.addEventListener("input",function(e){keep();var s=e.target.closest("fieldset");if(s)s.querySelector(".err").hidden=true});
+f.addEventListener("submit",function(e){e.preventDefault();var miss=null,m=$("memo").value.trim();
+ sets.forEach(function(s){var no=!val(s);s.querySelector(".err").hidden=!no;if(no&&!miss)miss=s.querySelector("input")});
+ var bad=/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|\b\d{6}[-\s]?[1-8]\d{6}\b|[\w.+-]+@[\w-]+\.[\w.]+/.test(m);$("memoErr").hidden=!bad;if(bad&&!miss)miss=$("memo");
+ if(miss){$("out").hidden=true;miss.focus();return}
+ var t=new Date(),n=0,L=["안부 출석부 현장 의견 ("+t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2)+")"];
+ sets.forEach(function(s,i){if(i===5)L.push(++n+". 고칠 점: "+(m||"적지 않음"));L.push(++n+". "+s.dataset.k+": "+val(s))});
+ $("txt").value=L.join("\n");$("msg").textContent="";$("share").hidden=!navigator.share;$("copy").className=navigator.share?"btn":"btn pri";$("out").hidden=false;$("outT").focus()});
+$("copy").onclick=function(){var ok=function(){$("msg").textContent="복사했습니다. 링크를 보낸 사람에게 붙여 넣어 보내 주세요."},old=function(){$("txt").focus();$("txt").select();$("txt").setSelectionRange(0,9999);var r=false;try{r=document.execCommand("copy")}catch(e){}r?ok():$("msg").textContent="복사가 막혀 있습니다. 위 글을 길게 눌러 복사해 주세요."};
+ navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText($("txt").value).then(ok,old):old()};
+$("share").onclick=function(){navigator.share({text:$("txt").value}).catch(function(){})};
+})();
+</script></body></html>

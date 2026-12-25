@@ -98,10 +98,12 @@ function caseResultHTML() {
   if (r.consent) rows.push(["동의", r.consent]);
   if (r.late) rows.push(r.contact ? ["목표 시간", `${r.late}시간 지연 기록(성과 분모에 포함)`] : ["대기 시간", `${r.late}시간 넘게 대기 중(아직 직접 확인 전)`]);
   if (r.nocontact || r.escalate) rows.push(["연락 결과", r.nocontact || r.escalate]);
+  let ask = false; try { ask = !!sessionStorage.getItem("anbu_ask"); } catch (e) {} /* 의견 화면(/ask/)에서 온 사람에게만 돌아가는 단추를 보인다 */
+  const pri = ask ? "btn" : "btn pri";
   return `<div class="case-end" role="status"><h2>처리 결과</h2><p class="case-text">${caseMeaning(r, x)}</p>
    ${r.req ? payHTML(caseAsRecord()) : ""}${r.contact ? "" : openCaseHTML(r)}
    <h3>남은 업무</h3>${open.length ? `<ul>${open.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>남은 업무 없음</p>`}
-   <div class="case-next">${r.req ? `<button class="btn pri" data-go="plan">이 지원에 드는 사업비 보기</button><button class="btn" data-go="evaluation">성과 지표 보기</button>` : `<button class="btn pri" data-go="evaluation">${r.contact ? "성과 지표 보기" : "미확인 사건을 세는 방법 보기"}</button>`}<button class="btn" data-casereset>다르게 선택해 보기</button></div>
+   <div class="case-next">${ask ? `<a class="btn pri" href="/ask/">의견 쓰러 돌아가기</a>` : ""}${r.req ? `<button class="${pri}" data-go="plan">이 지원에 드는 사업비 보기</button><button class="btn" data-go="evaluation">성과 지표 보기</button>` : `<button class="${pri}" data-go="evaluation">${r.contact ? "성과 지표 보기" : "미확인 사건을 세는 방법 보기"}</button>`}<button class="btn" data-casereset>다르게 선택해 보기</button></div>
    <details class="judge-more"><summary>처리 기록과 지표 계산</summary><ol class="case-log">${caseState.log.map(l => `<li><b>${l.stage}</b> ${esc(l.note)}</li>`).join("")}</ol><table class="scn-cmp"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
    ${caseIndicatorsHTML()}
    <h3>기관 보고서에 반영되는 것</h3><ul><li>사건 1건: ${r.contact ? `발견부터 직접 확인까지 ${r.late ? r.late + "시간 지연 포함" : "목표 시간 안"}` : "미완료. 완료 시간에 넣지 않고 지금까지 기다린 시간으로 따로 셈"}</li><li>지원: ${esc(r.received || "없음")}</li>${refused ? `<li>수령 거절: 최초 부족액 ${r.req && r.given != null ? fmtWon(Math.max(0, r.req - r.given)) : "해당 없음"}(기록용) · 사업비 지출 ${fmtWon(x.spent)}, 환불 ${fmtWon(x.refund)}, 순지출 ${fmtWon(x.net)} · 본인이 원치 않아 다음 배분 추천에서 제외 · 생활 문제가 풀렸는지는 아직 모름</li>` : r.gap ? `<li>부분 지원: 요청 ${fmtWon(r.req)} 중 사업비·현물 ${fmtWon(r.given)}${r.ext ? ` + 외부 자원 ${fmtWon(r.ext)}` : ""} · 남은 금액 처리: ${esc(r.gap)} · 최종 남은 수요 ${x.need == null ? "미기록" : fmtWon(x.need)}</li>` : carry ? (r.unmet || ["생활 수요"]).map(u => `<li>미충족 수요: ${esc(u)}${x.need != null ? " · 최종 남은 수요 " + fmtWon(x.need) : " · 금액 재확인 필요"} → 다음 배분 계획 검토</li>`).join("") : ""}${!r.contact ? `<li>직접 확인 미완료${r.nocontact || r.escalate ? ": " + esc(r.nocontact || r.escalate) : ""}. 연락 시도는 확인으로 세지 않음</li>` : ""}</ul>
