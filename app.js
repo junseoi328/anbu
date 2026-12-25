@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261225-55", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261225-56", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -213,9 +213,10 @@ function loginHTML() {
         <p>홀로 사는 어르신의 안부를 확인하고, 필요한 지원을 본인이 받았는지와 문제가 해결됐는지까지 기록합니다.</p>
         <div class="landing-ctas"><button class="landing-primary" data-tourstart><span>60초 사업 체험</span><span aria-hidden="true">→</span></button><button class="landing-second" data-quick="s0">현장 업무 둘러보기</button></div>
       </section>
-      <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T">통합돌봄 서비스 연계 23만 건,<br>수령 여부는 이 통계에 없습니다</h2>
-        <ol>${[["서비스 연계",fmtNum(EVIDENCE_PLUS.linkage.services)+"건"],["전달","?"],["본인 수령","?"],["문제 해결","?"]].map(([t,v],i)=>`<li${i?' class="blank"':""}><span>${t}</span><b>${i?'<span aria-hidden="true">?</span><span class="sr-only">통계 없음</span>':v}</b></li>`).join("")}</ol>
-        <p>공개된 통계는 연계 건수까지 집계합니다. <strong>안부 출석부는 그다음 단계인 전달, 본인 수령, 문제 해결을 기록하는 사업입니다.</strong></p><small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수, 2026년 3월 27일~8월 31일. 보건복지부 자료, <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}</small></section>
+      <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T">연결한 건수는 있지만<br><em>받으셨는지</em>는 알 수 없습니다</h2>
+        <p>통합돌봄은 돌봄이 필요한 분께 의료, 요양, 생활지원을 연결하는 제도입니다. 공개된 통계는 연결한 건수까지만 집계합니다.</p>
+        <table><caption class="sr-only">통합돌봄 공개 통계와 안부 출석부가 다루는 단계</caption><thead><tr><th scope="col">단계</th><th scope="col">공개 통계</th><th scope="col">안부 출석부</th></tr></thead><tbody>${[["서비스 연결",`<b>${fmtNum(EVIDENCE_PLUS.linkage.services)}건</b>`],["전달","없음"],["본인 수령","없음"],["문제 해결","없음"]].map(([t,v])=>`<tr><th scope="row">${t}</th><td>${v}</td><td>기록함</td></tr>`).join("")}</tbody></table>
+        <small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수(2026년 3월 27일~8월 31일, 보건복지부 자료). 출처: <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}</small></section>
       <section class="landing-demo landing-case" id="landingCase" aria-labelledby="landingCaseT"><div class="preview-head"><div><h2 id="landingCaseT">생필품 지원 요청을 처리하는 순서</h2><p>가상 사례, 요청액 8만 원</p></div></div>
         <ol class="case-flow">${[["안부 확인","통화에서 생필품이 떨어진 것을 확인"],["지원 결정","사업비 6만 원, 이웃 나눔 2만 원"],["본인 수령","어르신께 받으셨는지 확인"],["사후 확인","일주일 뒤 문제가 해결됐는지 확인"]].map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
         <p class="case-note">수령 거절, 연락 실패, 일부 지원도 체험에서 선택할 수 있습니다.</p></section>
