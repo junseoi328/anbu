@@ -92,13 +92,13 @@ function seedData() {
         superseded: done ? null : at + 30 * 36e5, lapsedAt: done ? null : at + 30 * 36e5, checks: {}, severityHistory: [{ st, at }], events: [{ t: at, type: "detected", st }].concat(done ? [{ t: done, type: "resolved", how: "직접 확인" }] : [{ t: at + 30 * 36e5, type: "lapsed" }]), synthetic: true };
     });
   return {
-    v: 13, seedDay: today0(), staff: STAFF.map(s => ({ ...s, q: s.role === "admin" ? {} : Object.fromEntries(QS.slice(0, Math.floor(new Date().getMonth() / 3) + 1).slice(s.id === "s4" ? -1 : -2).map(q => [q, s.id === "s3" ? "연희동" : ""])) })), P, R: keep,
+    v: 13, fresh: true, seedDay: today0(), staff: STAFF.map(s => ({ ...s, q: s.role === "admin" ? {} : Object.fromEntries(QS.slice(0, Math.floor(new Date().getMonth() / 3) + 1).slice(s.id === "s4" ? -1 : -2).map(q => [q, s.id === "s3" ? "연희동" : ""])) })), P, R: keep,
     rules: { warnMiss: 2, warnDays: 3, badDays: 5, holdDays: 7 },
     alerts: AH, cases: C, feed: [], intakes: [], log: [{ t: ago(12) + 10 * 36e5, who: "s0", msg: `${P[4].name} 어르신 담당을 최도윤 → 박선영으로 변경` }],
     notice: [
       { id: "n0", t: ago(1) + 9 * 36e5, by: "s0", pin: true, title: "한파 기간 방문 때 난방 꼭 확인해 주세요", body: "이번 주 최저기온이 영하로 내려갑니다.\n방문하시면 보일러가 켜져 있는지, 전기장판을 너무 높게 쓰시지 않는지 함께 봐 주세요.\n난방비 지원이 필요한 분은 기록 메모에 '생활 물품 지원 필요'로 남겨 주시면 됩니다." },
       { id: "n1", t: ago(4) + 14 * 36e5, by: "s0", title: "다음 달 봉사자 교육 일정 안내", body: "다음 달 첫째 주 수요일 오후 2시, 복지관 2층에서 안부 방문 교육이 있습니다.\n처음 오시는 봉사자분은 꼭 참석해 주세요." },
-      { id: "n2", t: ago(9) + 11 * 36e5, by: "s0", title: "부재 2번이면 앱이 먼저 알려 드립니다", body: "같은 분을 연속 두 번 못 만나면 담당자에게 주의 알림이 갑니다.\n알림을 받으면 그날 안에 전화라도 한 번 드려 주세요." }
+      { id: "n2", t: ago(9) + 11 * 36e5, by: "s0", title: "부재 2번이면 앱이 먼저 알려 드립니다", body: "같은 분을 연속 두 번 못 만나면 담당자에게 재확인 알림이 갑니다.\n알림을 받으면 그날 안에 전화라도 한 번 드려 주세요." }
     ],
     me: null,
   };
@@ -182,7 +182,7 @@ function judge(p) {
   const trigger=selfHelp||openSignals[0];
   const ended=p.consents?.program===false;
   let st="ok",why="";
-  if(selfHelp){st="bad";why="본인이 도움을 요청했습니다. 사람이 직접 확인하고 필요한 조치를 판단하세요."+(paused?" (방문 중지 기간이어도 본인 요청은 확인합니다)":"")+(ended?" (사업 참여 종료 후에도 본인 요청은 확인합니다)":"");}
+  if(selfHelp){st="bad";why="본인이 도움을 요청했습니다. 사람이 직접 확인하고 필요한 조치를 판단하세요."+(paused?" (일시 중지 기간이어도 본인 요청은 확인합니다)":"")+(ended?" (사업 참여 종료 후에도 본인 요청은 확인합니다)":"");}
   else if(ended){st="off";why="사업 참여 동의를 철회해 정기 안부 확인을 종료했습니다. 본인 도움 요청은 계속 받습니다.";}
   else if(paused){st="pause";why=pz.reason+"으로 서비스 일시 중지 중입니다. 본인 도움 요청은 계속 확인합니다.";}
   else if(days>=R.badDays){st="bad";why=days+"일째 직접 확인이 없습니다. 대체 담당자를 포함해 우선 확인하세요.";}
@@ -201,9 +201,15 @@ const alertKey=j=>[j.p.id,j.st,j.last?.id||"none",j.trigger?.id||"rule"].join("|
 /* 확인 신호는 '사건' 단위로 관리한다. 같은 미해결 사건의 상태가 바뀌어도(예: 재확인 → 우선 확인)
    최초 발견·최초 조치·담당·기한·심각도 이력을 새 신호가 이어받는다. 이력은 지우지 않고 덧붙이기만 한다. */
 const ACTIVE_ST=st=>st!=="ok"&&st!=="pause"&&st!=="off";
+/* 예시 기록을 처음 만들 때만 쓴다: 신호가 켜진 때는 앱을 연 순간이 아니라, 기준 날수를 넘긴 날(또는 알림이 들어온 때)이다. 안 그러면 13일째 못 만난 분의 대기 시간이 0시간으로 나온다 */
+function signalStart(j){
+  if(j.trigger)return j.trigger.t;
+  const n=j.st==="bad"?D.rules.badDays:j.st==="hold"?D.rules.holdDays:D.rules.warnDays,from=j.last?.t??j.p.since??Date.now(),d=new Date(from);d.setHours(9,0,0,0);
+  return j.days>=n?d.getTime()+n*DAY:Date.now();
+}
 function syncAlerts(js){
   js.forEach(j=>{
-    const active=ACTIVE_ST(j.st),k=alertKey(j),now=Date.now();
+    const active=ACTIVE_ST(j.st),k=alertKey(j),now=D.fresh?Math.min(Date.now(),signalStart(j)):Date.now();
     let prev=null;
     Object.entries(D.alerts).forEach(([old,a])=>{
       if(a.pid===j.p.id&&!a.done&&!a.superseded&&(!active||old!==k)){
@@ -227,7 +233,7 @@ function syncAlerts(js){
       D.feed.push({t:now,to:owner,pid:j.p.id,st:j.st,msg:j.why});
     }
   });
-  D.feed=D.feed.slice(-200);
+  delete D.fresh;D.feed=D.feed.slice(-200);
 }
 function resolveByContact(pid,kind){
   if(!["meet","call"].includes(kind))return;

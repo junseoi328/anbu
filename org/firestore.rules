@@ -1,6 +1,7 @@
 rules_version = '2';
 /* 안부 출석부 기관용 권한 규칙.
-   원칙: 초대받은 사람만, 자기 기관 것만, 담당자는 자기 사례만. 모든 변경에는 이력이 같은 묶음으로 남아야 하고, 이력은 아무도 고치거나 지울 수 없다. */
+   원칙: 초대받은 사람만, 자기 기관 것만, 담당자는 자기 어르신과 사례만. 모든 변경에는 이력이 같은 묶음으로 남아야 하고, 이력은 아무도 고칠 수 없다.
+   지우는 길은 하나뿐이다: 관리자가 서비스를 종료한 어르신의 자료를 파기할 때. 파기했다는 기록과 조회 기록(코드)은 남는다. */
 service cloud.firestore {
   match /databases/{db}/documents {
     function verified() { return request.auth != null && request.auth.token.email_verified == true; }
@@ -22,16 +23,71 @@ service cloud.firestore {
       allow delete: if adminOf(resource.data.org);
     }
     match /members/{uid} {
+      /* 권한을 주고, 바꾸고, 뺀 기록이 함께 남지 않으면 저장되지 않는다 */
+      function audited(id, rev, m) { return existsAfter(/databases/$(db)/documents/orgs/$(m.org)/audit/$(id + '_' + string(rev))); }
       allow get: if request.auth != null && (request.auth.uid == uid || inOrg(resource.data.org));
       allow list: if active() && resource.data.org == me().org;
       allow create: if verified() && request.auth.uid == uid && exists(/databases/$(db)/documents/invites/$(request.auth.token.email))
         && request.resource.data == {
           'org': get(/databases/$(db)/documents/invites/$(request.auth.token.email)).data.org,
           'role': get(/databases/$(db)/documents/invites/$(request.auth.token.email)).data.role,
-          'code': get(/databases/$(db)/documents/invites/$(request.auth.token.email)).data.code, 'active': true };
+          'code': get(/databases/$(db)/documents/invites/$(request.auth.token.email)).data.code, 'active': true, 'rev': 1 } && audited(uid, 1, request.resource.data);
       /* 관리자가 자기 권한을 스스로 바꾸거나 끄지 못하게 해 관리자가 0명이 되는 일을 막는다 */
-      allow update: if adminOf(resource.data.org) && request.auth.uid != uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role'])
+      allow update: if adminOf(resource.data.org) && request.auth.uid != uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role', 'rev']) && request.resource.data.rev == resource.data.rev + 1 && audited(uid, request.resource.data.rev, request.resource.data)
         && request.resource.data.active is bool && request.resource.data.role in ['admin', 'worker'];
+    }
+    /* 권한 기록과 조회 기록. 아무도 고치거나 지울 수 없다 */
+    match /orgs/{org}/audit/{id} {
+      function a() { return request.resource.data; }
+      function m() { return getAfter(/databases/$(db)/documents/members/$(a().uid)).data; }
+      allow read: if adminOf(org);
+      allow create: if request.auth != null && a().keys().hasOnly(['uid', 'rev', 'by', 'code', 'role', 'active', 'at']) && id == a().uid + '_' + string(a().rev)
+        && a().by == request.auth.uid && a().at == request.time && m().org == org && m().rev == a().rev && m().code == a().code && m().role == a().role && m().active == a().active;
+    }
+    match /orgs/{org}/views/{id} {
+      allow read: if adminOf(org);
+      allow create: if inOrg(org) && request.resource.data.keys().hasOnly(['by', 'code', 'at', 'kind', 'target']) && request.resource.data.by == request.auth.uid && request.resource.data.code == me().code
+        && request.resource.data.at == request.time && request.resource.data.kind in ['어르신', '사례', '내려받기'] && request.resource.data.target is string && request.resource.data.target.size() <= 40;
+    }
+    /* 파기 기록: 누가 언제 몇 건을 지웠는지만 남고, 누구의 자료였는지는 남지 않는다 */
+    match /orgs/{org}/purges/{id} {
+      allow read: if adminOf(org);
+      allow create: if adminOf(org) && request.resource.data.keys().hasOnly(['by', 'code', 'at', 'count']) && request.resource.data.by == request.auth.uid && request.resource.data.code == me().code
+        && request.resource.data.at == request.time && request.resource.data.count is int && request.resource.data.count >= 0;
+    }
+    /* 어르신: 문서 이름이 곧 기관이 정한 코드다. 이름과 연락처는 넣을 칸이 없다 */
+    match /orgs/{org}/elders/{id} {
+      function e() { return request.resource.data; }
+      function staffOk2(uid) { return get(/databases/$(db)/documents/members/$(uid)).data.org == org && get(/databases/$(db)/documents/members/$(uid)).data.active == true; }
+      function v() { return getAfter(/databases/$(db)/documents/orgs/$(org)/visits/$(id + '_' + string(e().rev))).data; }
+      function eshape() {
+        return e().keys().hasOnly(['assignee', 'days', 'last', 'miss', 'pause', 'active', 'ended', 'purge', 'since', 'rev', 'by', 'at']) && e().keys().hasAll(['assignee', 'days', 'last', 'miss', 'pause', 'active', 'since', 'rev', 'by', 'at'])
+          && code(id) && e().days is int && e().days >= 1 && e().days <= 31 && day(e().last) && day(e().pause) && day(e().since) && e().since != '' && e().miss is int && e().miss >= 0 && e().active is bool
+          && day(e().get('ended', '')) && e().by == request.auth.uid && e().at == request.time;
+      }
+      /* 마지막 확인일은 만남·통화로만 바뀐다. 부재는 횟수만 늘고, 다른 일로는 둘 다 못 바꾼다 */
+      function counted() {
+        return v().kind in ['만남', '통화'] ? (e().miss == 0 && e().last == (resource.data.last > v().day ? resource.data.last : v().day))
+          : v().kind == '부재' ? (e().miss == resource.data.miss + 1 && e().last == resource.data.last)
+          : (e().miss == resource.data.miss && e().last == resource.data.last);
+      }
+      allow read: if inOrg(org) && (me().role == 'admin' || resource.data.assignee == request.auth.uid);
+      allow create: if inOrg(org) && eshape() && e().rev == 1 && e().last == '' && e().miss == 0 && e().active == true && v().kind == '등록' && staffOk2(e().assignee) && (me().role == 'admin' || e().assignee == request.auth.uid);
+      allow update: if inOrg(org) && (me().role == 'admin' || resource.data.assignee == request.auth.uid) && eshape() && e().rev == resource.data.rev + 1 && e().since == resource.data.since && counted()
+        && (e().assignee == resource.data.assignee || staffOk2(e().assignee))
+        && (e().active == resource.data.active || (me().role == 'admin' && (e().active == true || (e().ended != '' && e().purge is string && e().purge.size() >= 10))));
+      allow delete: if adminOf(org) && resource.data.active == false && existsAfter(/databases/$(db)/documents/orgs/$(org)/purges/$(resource.data.purge));
+    }
+    /* 안부 확인 기록이자 어르신 이력 */
+    match /orgs/{org}/visits/{id} {
+      function w() { return request.resource.data; }
+      function el() { return getAfter(/databases/$(db)/documents/orgs/$(org)/elders/$(w().elder)).data; }
+      allow get: if inOrg(org) && (me().role == 'admin' || get(/databases/$(db)/documents/orgs/$(org)/elders/$(resource.data.elder)).data.assignee == request.auth.uid);
+      allow list: if inOrg(org) && (me().role == 'admin' || resource.data.by == request.auth.uid);
+      allow create: if inOrg(org) && w().keys().hasOnly(['elder', 'rev', 'kind', 'day', 'note', 'by', 'code', 'at', 'assignee']) && id == w().elder + '_' + string(w().rev)
+        && w().kind in ['등록', '만남', '통화', '부재', '담당 인계', '일시 중지', '다시 시작', '확인 간격 변경', '서비스 종료'] && day(w().day) && w().day != '' && text(w().note)
+        && w().by == request.auth.uid && w().code == me().code && w().at == request.time && el().rev == w().rev && el().by == w().by && el().at == request.time && el().assignee == w().assignee;
+      allow delete: if adminOf(org) && get(/databases/$(db)/documents/orgs/$(org)/elders/$(resource.data.elder)).data.active == false;
     }
     match /orgs/{org}/cases/{id} {
       function n() { return request.resource.data; }
@@ -51,7 +107,9 @@ service cloud.firestore {
       function logged() { return existsAfter(/databases/$(db)/documents/orgs/$(org)/logs/$(id + '_' + string(n().rev))); }
       function mayEdit() { return me().role == 'admin' || resource.data.assignee == request.auth.uid; }
       allow read: if inOrg(org) && (me().role == 'admin' || resource.data.assignee == request.auth.uid);
-      allow create: if inOrg(org) && shape() && logged() && n().rev == 1 && n().stage == 0 && staffOk(n().assignee) && (me().role == 'admin' || n().assignee == request.auth.uid);
+      allow create: if inOrg(org) && shape() && logged() && n().rev == 1 && n().stage == 0 && staffOk(n().assignee) && (me().role == 'admin' || n().assignee == request.auth.uid)
+        && get(/databases/$(db)/documents/orgs/$(org)/elders/$(n().elder)).data.active == true;
+      allow delete: if adminOf(org) && get(/databases/$(db)/documents/orgs/$(org)/elders/$(resource.data.elder)).data.active == false;
       /* rev가 정확히 1 늘어야 저장된다: 두 사람이 동시에 고치면 늦은 쪽이 거부된다. 단계는 한 칸씩만 */
       allow update: if inOrg(org) && mayEdit() && shape() && logged() && n().rev == resource.data.rev + 1 && n().elder == resource.data.elder
         && (n().stage == resource.data.stage || (resource.data.stage in [0, 1, 2, 3] && n().stage == resource.data.stage + 1) || (n().stage == -1 && resource.data.stage in [0, 1, 2]))
@@ -62,6 +120,7 @@ service cloud.firestore {
       function c() { return getAfter(/databases/$(db)/documents/orgs/$(org)/cases/$(l().case)).data; }
       allow get: if inOrg(org) && (me().role == 'admin' || get(/databases/$(db)/documents/orgs/$(org)/cases/$(resource.data.case)).data.assignee == request.auth.uid);
       allow list: if adminOf(org);
+      allow delete: if adminOf(org) && get(/databases/$(db)/documents/orgs/$(org)/elders/$(get(/databases/$(db)/documents/orgs/$(org)/cases/$(resource.data.case)).data.elder)).data.active == false;
       allow create: if inOrg(org) && l().keys().hasOnly(['case', 'rev', 'by', 'code', 'at', 'what', 'note', 'stage', 'assignee']) && id == l().case + '_' + string(l().rev)
         && l().by == request.auth.uid && l().code == me().code && l().at == request.time && l().what is string && l().what.size() <= 40 && text(l().note)
         && c().rev == l().rev && c().by == l().by && c().at == request.time && c().stage == l().stage && c().assignee == l().assignee;

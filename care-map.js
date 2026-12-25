@@ -42,7 +42,7 @@ function careMapHTML() {
   <div class="sec"><h2>${esc(m.label)} 순위</h2></div><div class="card">${rank.map((r, i) => `<button class="ev-alloc cm-row${r.d.name === careDong ? " on" : ""}" data-cdong="${esc(r.d.name)}"><div><b>${i + 1}. ${esc(r.d.name)}</b><small>${esc(r.d.gu)} · 65세 이상 ${fmtNum(r.d.age65)}명</small></div><span>${careFmt(m, r.v)}</span><div class="region-bar"><i style="width:${(100 * tone(r.v)).toFixed(0)}%"></i></div></button>`).join("")}<p class="note">순위는 모집·방문 계획의 참고 자료입니다. 개인의 위험도나 지원 자격을 판단하지 않습니다.</p><button class="btn pri block" data-go="plan">이 자료로 시범사업 정원 배분</button></div>
   <div class="sec"><h2>지역 돌봄 거점</h2></div><div class="card">${careFacilityHTML()}</div>
   <div class="sec"><h2>출처와 공개 데이터</h2></div><div class="card">${srcs.map(s => `<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a><br><small>${esc(s.date)} 기준 · ${esc(s.kind)} · ${esc(s.license)}${s.note ? " · " + esc(s.note) : ""}</small></p>`).join("")}
-  <p class="note">${esc(M.meta.estimate)}.</p><div class="row"><a class="btn" href="data/anbu-dongs-2026.csv" download>동별 지표 CSV</a><a class="btn" href="data/anbu-dongs-2026.jsonld" target="_blank" rel="noopener">JSON-LD (행정동 코드 연결)</a></div></div>`;
+  <p class="note">${esc(M.meta.estimate)}.</p><div class="row"><a class="btn" href="data/anbu-dongs-2026.csv" download>동별 지표 CSV</a><a class="btn" href="data/anbu-dongs-2026.jsonld" target="_blank" rel="noopener">동별 지표 (행정동 코드 포함)</a></div></div>`;
 }
 function careFacilityHTML() {
   const G = CARE_MAP.meta.guFacilities, by = g => CARE_MAP.dongs.filter(d => d.gu === g), age = g => by(g).reduce((a, d) => a + d.age65, 0);

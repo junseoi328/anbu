@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261225-51", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261225-52", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -207,7 +207,7 @@ function loginHTML() {
         <ol class="case-flow">${[["안부 확인","통화 중 생필품이 떨어졌다고 들음"],["지원 결정","사업비 6만 원 + 이웃 나눔 2만 원"],["본인 수령","어르신이 직접 받으셨는지 확인"],["사후 확인","일주일 뒤 문제가 풀렸는지 확인"]].map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
         <p class="case-note">거절하거나, 연락이 안 되거나, 일부만 지원되는 경우도 체험에서 고를 수 있습니다.</p></section>
     </div>
-    ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구 독거노인. 담당이 바뀌어도 확인 기록과 지원 결과가 이어져야 합니다</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스를 대신하지 않고, 그 사이에서 빠지는 일을 끝까지 기록합니다</dd></div><div><dt>배분금은 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명 · ${PLAN_DEFAULT.months}개월. ${pctEvidence(v.direct,v.total)}는 직접 생활지원에 씁니다(제안 기준)</dd></div></dl>`;})()}
+    ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구 독거노인. 담당이 바뀌어도 확인 기록과 지원 결과가 이어져야 합니다</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스는 그대로 두고, 그 사이에서 빠지는 일을 끝까지 기록합니다</dd></div><div><dt>배분금은 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명 · ${PLAN_DEFAULT.months}개월. ${pctEvidence(v.direct,v.total)}는 직접 생활지원에 씁니다(제안 기준)</dd></div></dl>`;})()}
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">자료 더 보기</h2></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄·응급안전안심·통합돌봄과의 관계</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-gap" aria-label="기존 사업과 무엇이 다른가">
@@ -290,6 +290,8 @@ const sig = due.filter(j => ["bad", "warn", "hold"].includes(j.st)).length, cs =
     </section>
     <button class="askbar" data-act="ask">${icon("search")}<span>도우미에게 물어보기 · "오늘 누구 만나야 해?"</span></button>
     ${D.rules.weather ? `<div class="wx ${D.rules.weather}">${icon("alert")}<div><b>${WX[D.rules.weather]} 특보 대응 중</b><small>주의·위험 기준을 하루씩 앞당겨 판정합니다. ${D.rules.weather === "cold" ? "난방·동파를 꼭 살펴 주세요." : "물·냉방을 꼭 살펴 주세요."}</small></div></div>` : ""}
+    <div class="sec"><h2>공지</h2>${isAdmin() ? `<button class="link" data-act="notice">+ 쓰기</button>` : ""}</div>
+    <div class="card notice">${(D.notice || []).slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.t - a.t).slice(0, 3).map(n => `<button data-nid="${n.id}"><span class="pill ${n.pin ? "c-coral" : "gray"}">${n.pin ? "고정" : md(n.t)}</span><b>${esc(n.title)}</b><span class="go">›</span></button>`).join("") || `<p class="muted">공지가 없습니다.</p>`}</div>
     </div><div class="home-side">
     <div class="sec"><h2>${isAdmin() ? "오늘 기관 현황" : "내 담당 현황"}</h2><small>${my.length}명</small></div>
     <div class="w">
@@ -308,8 +310,6 @@ const sig = due.filter(j => ["bad", "warn", "hold"].includes(j.st)).length, cs =
       <button data-go="geo"><span>${icon("report")}</span><span><b>지역별 지원 정원 분석</b><small>지역별 동일 정원 배분 비교</small></span><span aria-hidden="true">›</span></button>
     </div></section>
     <details class="home-research"><summary><span><b>사업 자료와 검증</b><small>공식 통계 · 예산 · 현장·성과 검증</small></span><span aria-hidden="true">⌄</span></summary><div class="workspace-list"><button data-go="evidence"><span>${icon("report")}</span><span><b>공공데이터 근거</b><small>공식 노인 통계</small></span><span aria-hidden="true">›</span></button><button data-go="caremap"><span>${icon("people")}</span><span><b>돌봄 공백 지도</b><small>2026년 11월 주민등록 · 24개 동</small></span><span aria-hidden="true">›</span></button><button data-go="region"><span>${icon("people")}</span><span><b>지역 24개 동</b><small>동별 인구 현황</small></span><span aria-hidden="true">›</span></button><button data-go="plan"><span>${icon("log")}</span><span><b>배분 계산</b><small>사업비와 정원 산출</small></span><span aria-hidden="true">›</span></button><button data-go="field"><span>${icon("check")}</span><span><b>현장 검증</b><small>실무 검증 계획</small></span><span aria-hidden="true">›</span></button>${isAdmin()?`<button data-go="evaluation"><span>${icon("report")}</span><span><b>성과 검증</b><small>평가 지표</small></span><span aria-hidden="true">›</span></button>`:""}</div></details>
-    <div class="sec"><h2>공지</h2>${isAdmin() ? `<button class="link" data-act="notice">+ 쓰기</button>` : ""}</div>
-    <div class="card notice">${(D.notice || []).slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.t - a.t).slice(0, 3).map(n => `<button data-nid="${n.id}"><span class="pill ${n.pin ? "c-coral" : "gray"}">${n.pin ? "고정" : md(n.t)}</span><b>${esc(n.title)}</b><span class="go">›</span></button>`).join("") || `<p class="muted">공지가 없습니다.</p>`}</div>
     <button class="link home-intro" data-go="intro">사업 소개 화면 보기</button></div></div>`;
 }
 
@@ -371,7 +371,7 @@ function checkSheet(pid, sub) {
       <button class="miss" data-kind="miss"><span class="qi">${icon("x")}</span>부재<small>연락 안 됨</small></button>
     </div>
     <div class="shot" id="ck-shot"><span class="av md hold" style="--ic:var(--sys-blue);--it:var(--t-blue)">${icon("cam")}</span><div class="tx"><b>방문 사진 (공개판 비활성)</b>실제 개인정보는 수집하지 않습니다.</div><button class="btn sm" id="ck-cam">찍기</button></div>
-    <div class="lab">살핌 체크 (해당하면 누르기 · 하나라도 있으면 '주의'로 올라감)</div><div class="chips" style="flex-wrap:wrap">${FLAGS.map(f => `<button type="button" class="chip" data-flag="${f}">${f}</button>`).join("")}</div>
+    <div class="lab">살핌 체크 (해당하면 누르기 · 하나라도 있으면 '재확인 필요'로 표시)</div><div class="chips" style="flex-wrap:wrap">${FLAGS.map(f => `<button type="button" class="chip" data-flag="${f}">${f}</button>`).join("")}</div>
     <label class="f" style="margin-top:12px">관리자에게 남길 말 (선택)
       <select id="ck-note"><option value="">특이사항 없음</option><option>관리자 확인 필요</option><option>다음 방문 일정 변경 요청</option></select></label>
     <div class="lab" style="margin-top:12px">복지 수요 (고르면 지원 요청이 바로 만들어짐)</div><div class="chips" style="flex-wrap:wrap">${NEEDS.map(f => `<button type="button" class="chip" data-need="${f}">${f}</button>`).join("")}</div>
@@ -407,7 +407,7 @@ function peopleHTML(js) {
   let list = js.filter(mine);
   if (pf !== "all") list = list.filter(j => j.st === pf);
 
-  const f = [["all", "전체"], ["bad", "위험"], ["warn", "주의"], ["hold", "판정 보류"], ["ok", "정상"], ["pause", "방문 중지"]];
+  const f = [["all", "전체"], ["bad", "우선 확인"], ["warn", "재확인"], ["hold", "기록 확인"], ["ok", "최근 확인"], ["pause", "일시 중지"]];
   return `<div class="title row" style="justify-content:space-between;align-items:flex-end"><div><h1>대상자</h1><p><span id="pqn">${list.length}</span>명 · ${isAdmin() ? "기관 전체" : "내 담당"}</p></div>${isAdmin() ? `<button class="btn sm pri" data-act="addp">+ 등록</button>` : ""}</div>
     <input id="pq" type="search" placeholder="이름, 동, 담당자로 찾기 (초성도 돼요)" value="${esc(pq)}" autocomplete="off">
     <div class="chips" style="margin:10px 0 12px">${f.map(([k, t]) => `<button class="chip ${pf === k ? "on" : ""}" data-pf="${k}">${t}</button>`).join("")}</div>
@@ -445,7 +445,7 @@ function personSheet(pid) {
       <div class="row" style="gap:6px;margin-top:8px">${(p.nbr || []).length ? `<button class="btn sm" data-nbr="${p.id}">지킴이 화면 체험</button>` : ""}${canPhoto ? `<button class="btn sm" data-nbradd="${p.id}">지킴이 추가</button>` : ""}</div></div>
     <div class="sec"><h2>방문 기록</h2><small>최근 15건</small></div>
     <div class="card"><div class="tl">${j.rs.slice(0, 15).map(r => `<div><time>${md(r.t)} ${hm(r.t)}</time><span class="dot ${r.kind}"></span><span style="flex:1">${KIND[r.kind]} · ${esc(staff(r.vid).name)}${r.note ? ` · <span class="muted">${esc(r.note)}</span>` : ""}</span>${r.photo ? `<img class="thumb" src="${r.photo}" alt="방문 사진" data-photo="${r.id}">` : ""}</div>`).join("") || `<div class="empty">기록이 없습니다.</div>`}</div></div>
-    <div class="sec"><h2>방문 중지</h2><small>입원·가족 돌봄 등</small></div>
+    <div class="sec"><h2>서비스 일시 중지</h2><small>입원·가족 돌봄 등</small></div>
     <div class="card">${p.pause && p.pause.to >= today0() ? `<div class="row" style="justify-content:space-between"><p><span class="pill pause">${esc(p.pause.reason)}</span> ${md(p.pause.from)} ~ ${md(p.pause.to)}</p>${canPhoto ? `<button class="btn sm" id="pz-del">해제</button>` : ""}</div><p class="note" style="margin:8px 0 0">이 기간은 위험 판정과 오늘 방문 목록에서 빠지고, 끝난 다음 날부터 다시 날수를 셉니다.</p>`
       : canPhoto ? `<div class="row" style="flex-wrap:nowrap"><select id="pz-r" style="flex:1"><option>입원</option><option>가족 돌봄</option><option>단기 보호시설</option><option>기타 사유</option></select><input id="pz-to" type="date" value="${new Date(today0() + 7 * DAY + 9 * 36e5).toISOString().slice(0, 10)}" min="${new Date(today0() + 9 * 36e5).toISOString().slice(0, 10)}" style="flex:1" aria-label="마지막 중지일"></div><button class="btn block" id="pz-add" style="margin-top:8px">방문 중지 등록</button>` : `<p class="muted">방문 중지 기간이 없습니다.</p>`}</div>
     ${mine(j) ? `<button class="btn pri block" style="margin-top:12px" id="ps-chk">안부 체크</button>` : `<button class="btn block" style="margin-top:12px" id="ps-sub">대신 방문 기록 (담당 ${esc(staff(p.vid).name)} 대신)</button>`}`);
@@ -454,9 +454,9 @@ function personSheet(pid) {
     const to = new Date(document.getElementById("pz-to").value + "T00:00").getTime();
     if (!to || to < today0()) { toast("마지막 중지일을 오늘 이후로 골라 주세요"); return; }
     const reason = document.getElementById("pz-r").value; p.pause = { from: today0(), to, reason };
-    addLog(`${p.name} 방문 중지 등록: ${reason} ~${md(to)}`); save(); personSheet(pid); render(); toast(`${md(to)}까지 방문 중지`, () => { p.pause = null; save(); });
+    addLog(`${p.name} 서비스 일시 중지: ${reason} ~${md(to)}`); save(); personSheet(pid); render(); toast(`${md(to)}까지 일시 중지`, () => { p.pause = null; save(); });
   });
-  document.getElementById("pz-del")?.addEventListener("click", () => { const old = p.pause; p.pause = null; addLog(`${p.name} 방문 중지 해제`); save(); personSheet(pid); render(); toast("방문 중지를 해제했어요", () => { p.pause = old; save(); }); });
+  document.getElementById("pz-del")?.addEventListener("click", () => { const old = p.pause; p.pause = null; addLog(`${p.name} 일시 중지 해제`); save(); personSheet(pid); render(); toast("일시 중지를 풀었어요", () => { p.pause = old; save(); }); });
   document.getElementById("ps-chk")?.addEventListener("click", () => checkSheet(pid));
   document.getElementById("ps-photo")?.addEventListener("click", () => pickPhoto(src => { const old = p.photo; p.photo = src; if (!trySave()) { p.photo = old; return; } addLog(`${p.name} 얼굴 사진 ${old ? "변경" : "등록"}`); save(); personSheet(pid); render(); toast("얼굴 사진을 저장했어요"); }));
   document.getElementById("ps-photo-del")?.addEventListener("click", () => { const old = p.photo; p.photo = null; addLog(`${p.name} 얼굴 사진 삭제`); save(); personSheet(pid); render(); toast("사진을 지웠어요", () => { p.photo = old; save(); }); });
@@ -630,10 +630,10 @@ function rulesHTML() {
   const row = (k, t, sub, unit, mn, mx) => `<div class="rule"><p>${t}<small>${sub}</small></p><div class="stepper"><button data-step="${k}|-1|${mn}|${mx}" aria-label="${t} 줄이기">−</button><output>${R[k]}${unit}</output><button data-step="${k}|1|${mn}|${mx}" aria-label="${t} 늘리기">+</button></div></div>`;
   return `<div class="title"><h1>판정 기준</h1><p>기관마다 다르게 정할 수 있습니다</p></div>
     <div class="card">
-      ${row("warnMiss", "연속 부재", "이 횟수만큼 연달아 부재면 '주의', 담당자에게 알림", "회", 1, 5)}
-      ${row("warnDays", "주의 기준", "직접 연락이 이 날수만큼 없으면 '주의'", "일", 1, 7)}
-      ${row("badDays", "위험 기준", "이 날수가 지나면 '위험', 관리자 알림과 연계 체크리스트", "일", 2, 14)}
-      ${row("holdDays", "판정 보류", "담당자 기록이 이 기간 동안 하나도 없으면 입력 누락으로 보고 자동 판정을 멈춤", "일", 3, 14)}
+      ${row("warnMiss", "연속 부재", "이 횟수만큼 연달아 못 만나면 '재확인 필요'로 표시하고 담당자에게 알림", "회", 1, 5)}
+      ${row("warnDays", "재확인 기준", "직접 확인이 이 날수만큼 없으면 '재확인 필요'", "일", 1, 7)}
+      ${row("badDays", "우선 확인 기준", "이 날수가 지나면 '우선 확인 필요'. 관리자에게도 알림", "일", 2, 14)}
+      ${row("holdDays", "기록 확인 기준", "담당자 기록이 이 기간 동안 하나도 없으면 입력 누락으로 보고 자동 판정을 멈춤", "일", 3, 14)}
     </div>
     <p class="note">바꾸면 모든 화면이 바로 다시 계산됩니다. 자동 판정은 알림까지만 하고, 방문이나 연계 같은 조치는 사람이 정합니다.</p>`;
 }
@@ -650,9 +650,9 @@ function guideHTML() {
   const q = [
     ["안부 체크는 어떻게 하나요?", "'방문' 탭에서 대상자 옆 '안부 체크'를 누르고 만남, 통화, 부재 중 하나를 누르면 끝입니다. 잘못 눌렀으면 아래 알림의 '되돌리기'를 누르세요."],
     ["'일 전 확인'은 무엇인가요?", "만남이나 통화로 직접 연락된 마지막 날부터 센 날수입니다. 부재는 연락으로 치지 않습니다."],
-    ["주의·위험은 누가 정하나요?", "기관이 '기준 설정'에서 정한 날수와 횟수로 앱이 자동으로 판정합니다. 판정되면 담당자나 관리자에게 알림이 갑니다."],
-    ["'판정 보류'는 왜 생기나요?", "담당자의 기록이 일정 기간 하나도 없으면, 대상자에게 일이 생긴 것인지 기록을 잊은 것인지 알 수 없습니다. 그래서 자동 판정을 멈추고 관리자에게 확인을 부탁합니다."],
-    ["입원하신 분은 어떻게 하나요?", "대상자 상세의 '방문 중지'에서 사유와 마지막 날을 등록하세요. 그 기간은 위험 판정과 오늘 방문 목록에서 빠지고, 끝난 다음 날부터 다시 날수를 셉니다."],
+    ["'재확인'과 '우선 확인'은 누가 정하나요?", "기관이 '기준 설정'에서 정한 날수와 횟수로 앱이 자동으로 판정합니다. 판정되면 담당자나 관리자에게 알림이 갑니다."],
+    ["'기록 확인 필요'는 왜 뜨나요?", "담당자의 기록이 일정 기간 하나도 없으면, 대상자에게 일이 생긴 것인지 기록을 잊은 것인지 알 수 없습니다. 그래서 자동 판정을 멈추고 관리자에게 확인을 부탁합니다."],
+    ["입원하신 분은 어떻게 하나요?", "대상자 상세의 '서비스 일시 중지'에서 사유와 마지막 날을 등록하세요. 그동안은 확인 신호와 오늘 방문 목록에서 빠지고, 끝난 다음 날부터 다시 날수를 셉니다."],
     ["담당자 대신 다녀왔어요", "대상자 상세에서 '대신 방문 기록'을 누르면 됩니다. 기록에 '대신 방문'이 함께 남습니다."],
     ["얼굴 사진은 왜 넣나요?", "봉사자가 바뀌거나 처음 방문할 때 대상자를 바로 알아볼 수 있게 대상자 상세에서 얼굴 사진을 등록합니다. 안부 체크 때 방문 사진을 남기면 관리자가 얼굴과 집 안 상태를 함께 확인할 수 있습니다. 공개 체험판은 사진 업로드를 받지 않습니다."],
     ["개인정보는 어디에 저장되나요?", "앱에는 이름, 관리 코드, 동, 나이, 방문 결과와 본인이 동의한 경우의 사진만 저장합니다. 기관이 원하면 이름 대신 관리 코드만 쓸 수 있습니다. 이름, 주소, 연락처, 건강 정보는 기관 내부 대장에만 둡니다."],
@@ -667,10 +667,10 @@ function moreHTML() {
   const it = (k, ic, col, t, s) => `<button data-go="${k}" data-q="${esc(t + " " + s)}"><span class="ic ${col}">${icon(ic)}</span><div><b>${t}</b><small>${s}</small></div><span class="go">›</span></button>`;
   const th = { dark: "어둡게", light: "밝게" }[document.documentElement.dataset.theme] || "밝게";
   const group = (title, n, html, open) => `<details class="more-group"${open ? " open" : ""}><summary><span>${title}</span><small>${n}개</small></summary><div class="menu">${html}</div></details>`;
-  const design = [it("nation","report","c-gray","0. 전국 시군구 비교","고령인구·돌봄시설 비교, 지역 사업비, 지역 요약 인쇄"), it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설"), it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동"), it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교"), it("lab","report","c-indigo","4. 업무 배정 비교","배분 엔진과 대규모 모의 실험 결과"), isAdmin() ? it("evaluation","check","c-blue","5. 성과 검증","분모·산식이 있는 평가 지표(가상)") : "", it("summary","book","c-gray","6. 사업 요약 인쇄","A4 2쪽 제안서용 요약")].filter(Boolean);
+  const design = [it("nation","report","c-gray","0. 전국 시군구 비교","고령인구·돌봄시설 비교, 지역 사업비, 지역 요약 인쇄"), it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설"), it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동"), it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교"), it("lab","report","c-indigo","4. 업무 배정 비교","누구부터 찾아갈지 방법별로 비교"), isAdmin() ? it("evaluation","check","c-blue","5. 성과 검증","분모·산식이 있는 평가 지표(가상)") : "", it("summary","book","c-gray","6. 사업 요약 인쇄","A4 2쪽 제안서용 요약")].filter(Boolean);
   const evidence = [it("evidence","report","c-indigo","공식 통계와 사업 근거","고령자 통계·노인실태조사·행정구역 개편"), it("region","report","c-blue","지역 독거노인 현황","2025년 24개 동 원자료"), it("facts", "report", "c-blue", "숫자로 보는 우리 동네", "평균 나이·동별 인원·담당자별 연락 시도 (가상 기록)"), it("field","check","c-teal","현장 검증·도입 계획","실무자 검토, 가상 사례 시험, 시범 운영 기준"), it("trial","check","c-blue","가상 사례 시험 도구","실무자 시험: 시간·오류·누락·사용성 기록"), it("datacheck","report","c-teal","업무 기록 점검","이름 없는 CSV에서 오류·누락을 찾고 도입 전후 비교"), it("tour","book","c-coral","60초 사업 체험","가상 사례를 선택에 따라 끝까지 처리"), it("intro", "book", "c-gray", "사업 소개 화면", "심사위원이 처음 보는 30초 요약과 60초 체험")];
-  const admin = isAdmin() ? [it("rules", "rules", "c-orange", "판정 기준", "주의·위험·보류 기준 바꾸기"), `<button data-q="기상 특보 모드 한파 폭염" data-act="wx"><span class="ic c-orange">${icon("alert")}</span><div><b>기상 특보 모드</b><small>${D.rules.weather ? WX[D.rules.weather] + " 대응 중 · 눌러서 바꾸기" : "꺼짐 · 한파·폭염 때 기준을 하루 앞당김"}</small></div><span class="go">›</span></button>`, it("accounts", "people", "c-blue", "계정 관리", `${D.staff.length}명 · 역할·분기별 권한·PIN 재설정`), it("log", "log", "c-teal", "활동 기록", "누가 언제 무엇을 바꿨는지"), `<button data-q="데이터 백업 받기 파일 저장" data-act="export"><span class="ic c-gray">${icon("report")}</span><div><b>데이터 백업 받기</b><small>지금 기록 전체를 파일로 저장</small></div><span class="go">›</span></button>`, `<button data-q="백업에서 되살리기 복구" data-act="import"><span class="ic c-gray">${icon("reset")}</span><div><b>백업에서 되살리기</b><small>받아 둔 파일로 기록 복구</small></div><span class="go">›</span></button>`] : [];
-  const help = [`<button data-q="오늘 방문 일정 캘린더" data-act="ics"><span class="ic c-blue">${icon("visit")}</span><div><b>오늘 방문 일정 캘린더로</b><small>남은 방문을 폰 캘린더에 넣기</small></div><span class="go">›</span></button>`, `<button data-q="휴대폰 알림" data-act="noti"><span class="ic c-red">${icon("alert")}</span><div><b>휴대폰 알림</b><small>${"Notification" in window && Notification.permission === "granted" ? "켜짐 · 위험·주의가 생기면 바로 알림" : "꺼짐 · 눌러서 켜기"}</small></div><span class="go">›</span></button>`, `<button data-q="도우미에게 물어보기 질문" data-act="ask"><span class="ic c-coral">${icon("search")}</span><div><b>도우미에게 물어보기</b><small>"오늘 누구 만나야 해?"처럼 물으면 바로 답</small></div><span class="go">›</span></button>`, it("guide", "book", "c-green", "사용법", "자주 묻는 질문"), `<button data-q="화면 모드 어둡게 밝게" data-act="theme"><span class="ic c-gray">${icon("moon")}</span><div><b>화면 모드</b><small>${th}</small></div><span class="go">›</span></button>`, `<button data-q="체험 데이터 처음으로 초기화" data-act="reset"><span class="ic c-red">${icon("reset")}</span><div><b>체험 데이터 처음으로</b><small>눌러 본 기록을 지우고 예시 데이터로</small></div><span class="go">›</span></button>`];
+  const admin = isAdmin() ? [it("rules", "rules", "c-orange", "판정 기준", "며칠 못 만나면 알릴지 정하기"), `<button data-q="기상 특보 모드 한파 폭염" data-act="wx"><span class="ic c-orange">${icon("alert")}</span><div><b>기상 특보 모드</b><small>${D.rules.weather ? WX[D.rules.weather] + " 대응 중 · 눌러서 바꾸기" : "꺼짐 · 한파·폭염 때 기준을 하루 앞당김"}</small></div><span class="go">›</span></button>`, it("accounts", "people", "c-blue", "계정 관리", `${D.staff.length}명 · 역할·분기별 권한·PIN 재설정`), it("log", "log", "c-teal", "활동 기록", "누가 언제 무엇을 바꿨는지"), `<button data-q="데이터 백업 받기 파일 저장" data-act="export"><span class="ic c-gray">${icon("report")}</span><div><b>데이터 백업 받기</b><small>지금 기록 전체를 파일로 저장</small></div><span class="go">›</span></button>`, `<button data-q="백업에서 되살리기 복구" data-act="import"><span class="ic c-gray">${icon("reset")}</span><div><b>백업에서 되살리기</b><small>받아 둔 파일로 기록 복구</small></div><span class="go">›</span></button>`] : [];
+  const help = [`<button data-q="오늘 방문 일정 캘린더" data-act="ics"><span class="ic c-blue">${icon("visit")}</span><div><b>오늘 방문 일정 캘린더로</b><small>남은 방문을 폰 캘린더에 넣기</small></div><span class="go">›</span></button>`, `<button data-q="휴대폰 알림" data-act="noti"><span class="ic c-red">${icon("alert")}</span><div><b>휴대폰 알림</b><small>${"Notification" in window && Notification.permission === "granted" ? "켜짐 · 확인 신호가 생기면 바로 알림" : "꺼짐 · 눌러서 켜기"}</small></div><span class="go">›</span></button>`, `<button data-q="도우미에게 물어보기 질문" data-act="ask"><span class="ic c-coral">${icon("search")}</span><div><b>도우미에게 물어보기</b><small>"오늘 누구 만나야 해?"처럼 물으면 바로 답</small></div><span class="go">›</span></button>`, it("guide", "book", "c-green", "사용법", "자주 묻는 질문"), `<button data-q="화면 모드 어둡게 밝게" data-act="theme"><span class="ic c-gray">${icon("moon")}</span><div><b>화면 모드</b><small>${th}</small></div><span class="go">›</span></button>`, `<button data-q="체험 데이터 처음으로 초기화" data-act="reset"><span class="ic c-red">${icon("reset")}</span><div><b>체험 데이터 처음으로</b><small>눌러 본 기록을 지우고 예시 데이터로</small></div><span class="go">›</span></button>`];
   return `<div class="title"><h1>더보기</h1></div>
     <div class="card row" style="justify-content:space-between;gap:12px"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="who" style="box-shadow:none;background:none;padding:0"><i style="width:44px;height:44px;font-size:17px">${esc(me.name[0])}</i></span><div><b style="font-size:17px">${esc(me.name)}</b><p class="muted" style="font-size:13px">${esc(me.title)} · ${isAdmin() ? `대상자 ${D.P.length}명 · 방문자 ${D.staff.length - 1}명` : `담당 ${D.P.filter(p => p.vid === D.me).length}명`}</p></div></div><button class="btn sm" data-act="logout">계정 바꾸기</button></div>
     <label class="more-search"><span class="sr-only">메뉴 찾기</span><input id="moreQ" type="search" placeholder="메뉴 찾기 (예: 보고, 백업, 정원)" autocomplete="off"></label>
@@ -679,7 +679,7 @@ function moreHTML() {
       ${it("support", "check", "c-green", "지원 연계", "생활 물품 지원 요청 → 배분 기관 전달까지")}
       ${it("handover","check","c-blue","돌봄 인수인계","기관별 가상 업무 인수·결과 확인")}
       ${isAdmin() ? it("intake","people","c-green","신규 돌봄 접수","동의 및 담당자 검토 (모의)") : ""}
-      ${isAdmin() ? it("report", "report", "c-indigo", "월간 보고", "기간별 방문·위험 신호 통계, 엑셀 받기") : ""}
+      ${isAdmin() ? it("report", "report", "c-indigo", "월간 보고", "기간별 방문과 확인 신호, 엑셀 받기") : ""}
       ${it("tips", "check", "c-green", "방문 체크리스트", "만나면 꼭 살필 것 8가지, 계절별 주의")}
       ${it("calls", "alert", "c-red", "긴급 연락처", "119·129·노인보호전문기관 바로 걸기")}
     </div>
@@ -783,7 +783,7 @@ function orgSheet(c) {
 function supportHTML() {
   const L = (D.cases || []).filter(c => isAdmin() || person(c.pid).vid === D.me).sort((a, b) => b.t - a.t);
   const G = { recv: L.filter(c => c.stage === 3), follow: L.filter(c => c.stage === 4), open: L.filter(c => c.stage >= 0 && c.stage < 5), done: L.filter(c => c.stage === 5), fail: L.filter(c => c.stage < 0), all: L };
-  return `<div class="title"><h1>지원 연계</h1><p>방문에서 발견한 복지 수요를 실제 지원과 사후 확인까지 추적합니다</p></div>
+  return `<div class="title"><h1>지원 연계</h1><p>방문에서 들은 어려움이 지원으로 이어지고, 본인이 받고, 문제가 풀렸는지 봅니다</p></div>
     <div class="facts f3"><div class="card fact"><b>${G.open.length}</b><small>진행 중</small></div><div class="card fact"><b>${G.done.length}</b><small>사후 확인 완료</small></div><div class="card fact"><b>${G.fail.length}</b><small>미지원 종결</small></div></div>
     <div class="chips" style="margin:12px 0;flex-wrap:wrap">${[["open", "진행 중"], ["recv", "수령 확인 대기"], ["follow", "사후 확인 대기"], ["done", "완료"], ["fail", "미지원"], ["all", "전체"]].map(([k, t]) => `<button class="chip ${supF === k ? "on" : ""}" data-supf="${k}" aria-pressed="${supF === k}">${t} ${G[k].length}</button>`).join("")}</div>
     <div class="list">${G[supF].map(c => { const p = person(c.pid), i = c.stage, o = RES.find(r => r.id === c.org);
@@ -874,7 +874,7 @@ function callsHTML() {
 }
 
 /* 화면 및 운영 기능 */
-const ASK_Q = ["오늘 누구 만나야 해?", "위험한 분 누구야?", "김복순 어르신 어때?", "이번 달 몇 번 방문했어?", "처리 안 한 알림 몇 개야?", "살핌 체크 나온 분은?", "지원 요청 어떻게 돼 가?", "제일 오래 못 만난 분은?", "내 봉사 시간은?", "판정 기준이 뭐야?", "공지 뭐 있어?", "특보 모드야?", "가족 연락처 있는 분은?", "동네별 몇 명이야?", "방문 중지인 분은?", "기록이 끊긴 담당자는?", "사진 없는 분은?", "PIN 잊어버렸어"];
+const ASK_Q = ["오늘 누구 만나야 해?", "우선 확인할 분 누구야?", "김복순 어르신 어때?", "이번 달 몇 번 방문했어?", "처리 안 한 알림 몇 개야?", "살핌 체크 나온 분은?", "지원 요청 어떻게 돼 가?", "제일 오래 못 만난 분은?", "내 봉사 시간은?", "판정 기준이 뭐야?", "공지 뭐 있어?", "특보 모드야?", "가족 연락처 있는 분은?", "동네별 몇 명이야?", "방문 중지인 분은?", "기록이 끊긴 담당자는?", "사진 없는 분은?", "PIN 잊어버렸어"];
 function askAnswer(q) {
   const js = judgeAll().filter(mine), nm = a => a.map(j => j.p.name).join(", ");
   const P = D.P.find(p => q.replace(/\s/g, "").includes(p.name));
@@ -892,12 +892,12 @@ function askAnswer(q) {
   if (/pin|비밀번호|로그인/i.test(q)) return "PIN을 잊으면 관리자가 계정 관리에서 'PIN 재설정'으로 새 번호를 만들어 직접 전해 드려요. 체험판 기본 PIN은 123456이에요.";
   if (/담당.*몇|몇 ?명/.test(q) && !/끊|누락/.test(q)) return `${isAdmin() ? "기관 전체" : "제 담당"} 대상자는 ${js.length}명이에요.`;
   if (/오늘|누구.*(만나|가)|가야/.test(q)) { const d = js.filter(j => j.due); return d.length ? `오늘 확인할 어르신은 ${d.length}명이에요. 오래 못 만난 순으로 ${nm(d.slice(0, 6))}${d.length > 6 ? " 외 " + (d.length - 6) + "명" : ""}입니다.` : "오늘 예정된 방문을 모두 마쳤어요."; }
-  if (/위험|주의|걱정/.test(q)) { const b = js.filter(j => j.st === "bad"), w = js.filter(j => j.st === "warn"); return b.length || w.length ? `위험 ${b.length}명${b.length ? `(${nm(b)})` : ""}, 주의 ${w.length}명${w.length ? `(${nm(w)})` : ""}이에요.` : "지금 위험하거나 주의할 분은 없어요."; }
+  if (/위험|주의|걱정|우선/.test(q)) { const b = js.filter(j => j.st === "bad"), w = js.filter(j => j.st === "warn"); return b.length || w.length ? `우선 확인 ${b.length}명${b.length ? `(${nm(b)})` : ""}, 재확인 ${w.length}명${w.length ? `(${nm(w)})` : ""}이에요.` : "지금 위험하거나 주의할 분은 없어요."; }
   if (/몇 ?번|방문.*(수|횟수)|이번 ?달/.test(q)) { const r = D.R.filter(x => x.t >= ago(29) && (isAdmin() || x.vid === D.me)); const ok = r.filter(x => x.kind !== "miss").length; return `최근 30일 동안 ${isAdmin() ? "기관 전체" : "제가"} 남긴 기록은 ${r.length}건이고, 그중 ${ok}건이 직접 연락됐어요 (성공률 ${r.length ? Math.round(ok / r.length * 100) : 0}%).`; }
   if (/사진/.test(q)) { const n = js.filter(j => !j.p.photo); return n.length ? `얼굴 사진이 없는 분은 ${n.length}명이에요. 대상자 화면에서 등록할 수 있어요.` : "모든 분의 얼굴 사진이 등록돼 있어요."; }
-  if (/중지|입원/.test(q)) { const z = js.filter(j => j.st === "pause"); return z.length ? z.map(j => `${j.p.name}: ${j.p.pause.reason} ~${md(j.p.pause.to)}`).join(" / ") : "지금 방문 중지인 분은 없어요."; }
+  if (/중지|입원/.test(q)) { const z = js.filter(j => j.st === "pause"); return z.length ? z.map(j => `${j.p.name}: ${j.p.pause.reason} ~${md(j.p.pause.to)}`).join(" / ") : "지금 일시 중지한 분은 없어요."; }
   if (/끊|누락|보류/.test(q)) { const h = [...new Set(js.filter(j => j.st === "hold").map(j => staff(j.p.vid).name))]; return h.length ? `${h.join(", ")}님의 기록이 끊겨 판정을 멈춘 분이 있어요. 위험 신호 화면에서 확인해 주세요.` : "기록이 끊긴 담당자는 없어요."; }
-  return "잘 모르겠어요. 어르신 이름이나 '위험', '지원', '봉사 시간', '기준'처럼 물어봐 주세요.";
+  return "잘 모르겠어요. 어르신 이름이나 '우선 확인', '지원', '봉사 시간', '기준'처럼 물어봐 주세요.";
 }
 function askSheet(q) {
   openSheet(`<div class="row" style="justify-content:space-between"><h3>도우미에게 물어보기</h3><button class="btn sm" data-close>닫기</button></div>
@@ -940,7 +940,7 @@ function render() {
     <div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div>
     <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" data-act="bell" aria-label="읽지 않은 알림 ${unread}건 (처리할 업무 수와 별개)" title="읽지 않은 알림">${icon("bell")}${unread ? `<span class="dot-new" aria-hidden="true"></span>` : ""}</button>
     <button class="who" data-go="more"><i>${esc(me.name[0])}</i>${esc(me.name)}</button></div></div>
-    <div class="demo-strip">시연 전용 · 가상 인물 및 기록 / 개인정보 입력 금지</div><main id="view">${back}${body}</main></div>
+    <div class="demo-strip">체험용 가상 기록입니다. 실제 이름이나 연락처는 넣지 마세요</div><main id="view">${back}${body}</main></div>
     <nav class="tabs" aria-label="주요 메뉴"><div>${TABS.map(([k, t, ic]) => `<button class="${k === active ? "on" : ""}" data-go="${k}" aria-current="${k === active}">${icon(ic)}${t}${k === "alerts" && open ? `<span class="badge">${open}</span>` : ""}</button>`).join("")}</div></nav>`;
   labelStacks();
   const q = document.getElementById("pq");
@@ -1029,7 +1029,7 @@ function onAppClick(e) {
       if (rf == null || rf > sp) { toast("환불액은 0원부터 지출액까지만 넣을 수 있어요"); return; } }
     c.altSolved = c.stage < 3 && confirm("가족·이웃·다른 기관 등 다른 자원으로 이미 해결됐나요?\n확인 = 해결됨(다음 배분의 미충족 수요에서 제외), 취소 = 아직 지원이 필요함"); if (sp != null) { c.spentAmt = sp; c.refundAmt = rf; } c.failAt = c.stage; c.stage = -1; c.fail = v.trim(); c.log.push({ t: Date.now(), s: -1, by: D.me, note: c.fail + (sp ? ` · 지출 ${fmtWon(sp)}, 환불 ${fmtWon(rf)}` : "") }); addLog(`${person(c.pid).name} 지원 미지원 종결: ${c.fail}`); save(); render(); toast("미지원 사유를 남겼어요"); return; }
   if (d.org) { if(!isAdmin())return; const [cid, rid] = d.org.split("|"), c = (D.cases || []).find(x => x.id === cid); if (!c || c.stage !== 1 || !RES.some(r=>r.id===rid&&r.cat===c.cat&&r.avail)) return; if (c.reqAmt) { const a = prompt("사업비 지원 결정액(원). 현물만 연계하면 0", c.reqAmt); if (a === null) return; const n = parseWon(a); if (n == null) { toast("금액은 0 이상의 숫자로 넣어 주세요(예: 60000)"); return; } c.decideAmt = n; } c.org = rid; c.plan = today0() + 3 * DAY; closeSheet(); supStep(c, c.decideAmt != null ? "사업비 결정 " + fmtWon(c.decideAmt) : "결정 금액 미기록"); return; }
-  if (d.act === "noti") { if (!("Notification" in window)) { toast("이 브라우저는 알림을 지원하지 않아요"); return; } Notification.requestPermission().then(r => { toast(r === "granted" ? "위험·주의가 생기면 이 폰으로 알려 드려요" : "알림이 꺼져 있어요. 브라우저 설정에서 켜 주세요"); if (r === "granted") notify("안부 출석부 알림이 켜졌어요", "이제 위험 신호가 생기면 바로 알려 드립니다"); render(); }); return; }
+  if (d.act === "noti") { if (!("Notification" in window)) { toast("이 브라우저는 알림을 지원하지 않아요"); return; } Notification.requestPermission().then(r => { toast(r === "granted" ? "확인 신호가 생기면 이 폰으로 알려 드려요" : "알림이 꺼져 있어요. 브라우저 설정에서 켜 주세요"); if (r === "granted") notify("안부 출석부 알림이 켜졌어요", "이제 위험 신호가 생기면 바로 알려 드립니다"); render(); }); return; }
   if (d.act === "addacc") { if (isAdmin()) accSheet(); return; }
   if (d.acc) { if (isAdmin()) accSheet(d.acc); return; }
   if (d.pinr) { if (!isAdmin()) return; const n = String(Math.floor(1e5 + Math.random() * 9e5)); staff(d.pinr).pin = n; addLog(`${staff(d.pinr).name} PIN 재설정`); save(); toast(`새 PIN ${n} · 본인에게 직접 전해 주세요`); return; }

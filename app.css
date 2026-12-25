@@ -499,7 +499,7 @@ html.offline #netbar{display:block}
 .prof .av.lg{width:104px;height:104px}
 
 /* 더보기 깨알 정보 */
-.tipday{background:var(--card);border-radius:var(--r-card,18px);padding:14px 16px;margin-top:12px;border-left:4px solid var(--ball)}
+.tipday{background:var(--card);border-radius:var(--r-card,18px);padding:14px 16px;margin-top:12px;border:1px solid var(--edge)}
 .tipday small{color:var(--ball-ink);font-weight:700;font-size:13px}.tipday p{margin-top:4px;font-size:15px;line-height:1.5}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fact{margin:0}.fact b{display:block;font-size:26px;font-weight:800}.fact small{color:var(--sub)}
 .rank{display:flex;align-items:center;gap:10px;min-height:38px}.rank b{min-width:52px}.rank .bar{flex:1;height:8px;border-radius:99px;background:var(--fill);overflow:hidden}.rank .bar i{display:block;height:100%;background:var(--ball);border-radius:99px}

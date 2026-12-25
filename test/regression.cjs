@@ -328,9 +328,9 @@ ok("성과 검증·지원 결과·월간 보고·CSV가 같은 해결 건수를 
   assert.equal(e.resolved, k.solved); assert.equal(e.followed, k.followed); assert.equal(k.noResult, 1);
   assert.equal(k.solved, 1, "해결로 기록된 1건만 해결"); assert.equal(k.followed, 3);
   const html = run(`evaluationHTML(D.P.map(judge))`), pct = run(`fmtRate(${k.solved}/${k.known})`), old = run(`fmtRate(${k.solved}/${k.followed})`);
-  assert.ok(html.includes("생활 문제 해결률") && html.includes("수령 확인율 · 전체 유효 요청") && html.includes("보조: 결과가 정해진 요청 기준"));
+  assert.ok(html.includes("생활 문제 해결률") && html.includes("<dt>수령 확인율</dt>") && html.includes("결과가 나온 요청만 보면"));
   const sol = [...html.matchAll(/<strong>([^<]+)<\/strong><small>(\d+)\/(\d+) · 사후 확인을 마친/g)][0]; assert.equal(sol[1], old);
-  assert.ok(html.includes(`<b>${pct}</b><small>생활 문제 해결률 · 결과가 확인된 ${k.known}건 중 ${k.solved}건 해결 · 결과 미기록 1건`));
+  assert.ok(html.includes(`<dt>생활 문제 해결률</dt><dd><b>${pct}</b><small>결과가 확인된 ${k.known}건 중 ${k.solved}건 해결. 결과 미기록 1건`));
   run(`rp="30"`); const rep = run(`reportHTML(D.P.map(judge))`); assert.ok(rep.includes("생활 문제 해결률") && rep.includes(pct), "월간 보고도 같은 해결률");
   const agg = JSON.parse(run(`JSON.stringify(window.__agg)`)); assert.ok(agg.some(r => r[1] === "생활 문제 해결률" && r[2] === pct), "CSV 행도 같은 값");
 });
@@ -369,14 +369,14 @@ console.log("5차 P1: 사업비 구분·다음 차수 예산·심사위원 모�
 ok("사업비 구분: 신규 배분금·기관 제공 시간·견적 미확보를 나누고, 실제 총사업비는 만들지 않음, 한도는 자체 설정", () => {
   const { run } = boot(); run(`D.me="s0"`); const h = run(`planHTML()`);
   assert.ok(h.includes("비용 구분") && h.includes("신규 배분금(이 산출표)") && h.includes("견적 미확보") && h.includes("산출 불가"));
-  assert.ok(h.includes("공모전의 공식 배분사업비 상한이 아닙니다") && h.includes("계산상 운영 가능") && !/>운영 가능</.test(h));
+  assert.ok(h.includes("공모전이 정한 상한이 아니라") && h.includes("계산상 운영 가능") && !/>운영 가능</.test(h));
   assert.ok(h.includes("약 2,340회") && h.includes("1회 약 692원"), "교통비 근거(90명·주 1회 방문·26주)");
 });
 ok("다음 차수 예산안: 같은 총액을 분야별 (사업비 집행 + 남은 수요) 비중으로, 현물·외부 자원은 현금에 더하지 않음, 수정·승인 이력", () => {
   const { run } = boot(); run(`D.me="s0";plan={...PLAN_DEFAULT}`); const b = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
   assert.ok(b.ok); assert.equal(b.budget, 7200000); assert.equal(b.reserve, 720000, "예비비 10%"); assert.equal(b.alloc.reduce((a, x) => a + x.next, 0) + b.reserve, 7200000);
   assert.ok(b.alloc.every(x => x.next >= b.floor) && b.floor === 324000, "분야별 최소 5%(324,000원)"); assert.ok(b.small, "20건 미만은 참고용");
-  const h0 = run(`nextBudgetHTML(D.cases)`); assert.ok(h0.includes("운영 기준") && h0.includes("통계적 대표성을 뜻하지 않고") && !h0.includes("data-bpapprove"), "소표본: 승인 단추 없음, 20건 근거 설명");
+  const h0 = run(`nextBudgetHTML(D.cases)`); assert.ok(h0.includes("참고용으로만 보여 주고 승인은 받지 않습니다") && !h0.includes("data-bpapprove"), "소표본: 승인 단추 없음, 20건 근거 설명");
   run(`prompt=(m)=>m.startsWith("예비비")?"8,4":"작은 차수라 예비비를 줄임";handleEvidencePlus({bprule:""})`); const br = JSON.parse(run(`JSON.stringify(nextBudgetPlan(D.cases))`));
   assert.equal(br.reserve, 576000); assert.equal(br.alloc.reduce((a, x) => a + x.next, 0) + br.reserve, 7200000); assert.ok(run(`nextBudgetHTML(D.cases)`).includes("사유: 작은 차수라 예비비를 줄임"));
   run(`D.budgetRule=undefined;D.budgetHist=[]`);
@@ -423,7 +423,7 @@ ok("60초 체험에서 고른 결과가 심사위원 성과·예산 단계 숫�
   const h1 = run(`document.getElementById("app").innerHTML`); assert.ok(h1.includes("결과가 확인된 3건 중 2건 해결"), "A-01 해결이 더해짐");
   const k = JSON.parse(run(`withJudge(()=>JSON.stringify(supportKPI(D.cases.filter(c=>c.t>=Date.now()-30*864e5))))`)); assert.equal(k.fundSum, 420000, "사업비 집행에 A-01 6만 원 포함");
   assert.ok(!run(`JSON.stringify(D.cases)`).includes("A-01"), "업무 기록에는 들어가지 않음");
-  assert.ok(h1.indexOf("수령 확인율 · 전체 유효 요청") > 0 && h1.indexOf("수령 확인율 · 전체 유효 요청") < h1.indexOf("지표에 지원 요청 1건으로 포함"), "60초 뒤에도 주지표가 A-01 표보다 먼저"); assert.ok(h1.includes("지표에 지원 요청 1건으로 포함") && !h1.includes("위 가상 지표와 별도"), "심사위원 화면 문구가 실제 계산과 맞음");
+  assert.ok(h1.indexOf("<dt>수령 확인율</dt>") > 0 && h1.indexOf("<dt>수령 확인율</dt>") < h1.indexOf("지표에 지원 요청 1건으로 포함"), "60초 뒤에도 주지표가 A-01 표보다 먼저"); assert.ok(h1.includes("지표에 지원 요청 1건으로 포함") && !h1.includes("위 가상 지표와 별도"), "심사위원 화면 문구가 실제 계산과 맞음");
   run(`setJudge(false);D.me="s0";go("evaluation")`); const h2 = run(`document.getElementById("app").innerHTML`);
   assert.ok(h2.includes("업무 기록 지표에는 포함하지 않음"), "업무 화면에서는 포함하지 않는다고 표시");
 });
@@ -433,7 +433,7 @@ ok("심사위원 화면 숫자는 여는 날짜·시각(12/24 새벽·낮, 1/15,
   const snap = now => { const { run } = boot({ now }); run(`view="judge";render();clickData({tourstart:""})`); return ["evaluation", "plan", "summary"].map(v => { run(`go("${v}")`); return run(`document.getElementById("app").innerHTML`).replace(/<[^>]+>/g, " ").replace(/\d+\/\d+ \d+:\d+|\d+월 \d+일[^ ]*|\d{4}[.-]\d{1,2}[.-]\d{1,2}/g, "<date>").replace(/\s+/g, " "); }).join("\n"); };
   const base = snap("2026-12-24T14:00:00+09:00");
   for (const t of ["2026-12-24T03:00:00+09:00", "2027-01-15T07:00:00+09:00", "2027-01-15T15:00:00+09:00", "2027-02-10T23:30:00+09:00"]) assert.equal(snap(t), base, t);
-  assert.ok(base.includes("그날 23시 기준으로 고정"), "고정 기준을 화면에 밝힘");
+  assert.ok(base.includes("그날 밤 11시를 기준으로"), "고정 기준을 화면에 밝힘");
 });
 ok("60초 체험 갈래: 지원 요청 없음은 '지표에 넣지 않음', 수령 거절은 추가 지원 대상이 아님, 받은 뒤에도 부족은 금액 미확인", () => {
   const { run } = boot(); run(`view="judge";render();clickData({tourstart:""})`);
@@ -454,10 +454,10 @@ ok("금액 입력: 음수·소수·'5만'은 거절, 쉼표·'원'은 허용", (
 });
 ok("심사위원 성과 화면: 예산 변경안 옆 표본 단서·합계, 분모 설명, 부가 지표·산식은 접힘", () => {
   const { run } = boot(); run(`view="judge";render();clickData({tourstart:""});go("evaluation")`); const h = run(`document.getElementById("app").innerHTML`);
-  assert.ok(/가상 요청 \d+건으로 계산한 예시입니다/.test(h) && h.includes("실제 배분 근거가 아니며"));
+  assert.ok(/가상 요청 \d+건으로 계산한 예시입니다/.test(h) && h.includes("실제로는 기관 기록으로 다시 계산해"));
   assert.ok(h.includes("다음 차수안 합계 7,200,000원 · 총액과 같음")); assert.ok(!h.includes("이전 버전에서 만든 기록"), "고정 가상 기록에는 이전 버전 안내가 맞지 않음");
-  assert.ok(h.includes("결과가 정해지고 금액이 기록된") && h.includes("수령 확인되고 사업비가 기록된"));
-  assert.ok((h.match(/class="judge-more"/g) || []).length === 2 && h.includes("검증할 제안 목표와 산식") && h.includes("실증 설계의 한계"), "접어도 내용은 남음");
+  assert.ok(h.includes("결과가 나오고 금액이 적힌") && h.includes("받은 것을 확인하고 사업비가 적힌"));
+  assert.ok((h.match(/class="judge-more"/g) || []).length === 2 && h.includes("사업 뒤에 확인할 목표") && h.includes("실증 설계의 한계"), "접어도 내용은 남음");
   assert.ok(h.indexOf("지원 결과 지표") < h.indexOf("연락·확인·대응시간 가상 지표"), "핵심 지표가 먼저");
 });
 ok("가동률은 비교표·인력 계산·시나리오·A4 요약에서 같은 값(86.3%, 벤치마크 109.5%)", () => {
@@ -564,7 +564,7 @@ ok("대표안 90명·8명·예비비 5%는 운영 가능, 기존 100명·7명·0
   const R = JSON.parse(run(`JSON.stringify(presetRows().map(r=>({k:r.k,ok:r.ok,util:Math.round(r.util*10)/10,total:r.v.total})))`));
   assert.deepEqual(R.find(r => r.k === "rep"), { k: "rep", ok: true, util: 86.3, total: 14721000 });
   assert.deepEqual(R.find(r => r.k === "bench"), { k: "bench", ok: false, util: 109.5, total: 15000000 });
-  const h = run(`planHTML()`); assert.ok(h.includes("대표안과 비교안") && h.includes("인력 부족") && h.includes("확보된 인력이 아닙니다"));
+  const h = run(`planHTML()`); assert.ok(h.includes("대표안과 비교안") && h.includes("인력 부족") && h.includes("협력기관이 담당자를 보내 준다는 가정"));
   run(`handleEvidencePlus({planpreset:"small"})`); assert.equal(run("plan.participants"), 50); assert.equal(run("calculatePlan(plan).rows.reduce((a,r)=>a+r.slots,0)"), 50, "정원 합 = 참여 인원");
   const old = JSON.stringify({ current: run(`({...PLAN_DEFAULT,...PLAN_PRESETS[1].p})`), saved: [] });
   const b2 = boot({ stored: { anbu_scenario_v1: old } }); assert.equal(b2.run("plan.participants"), 90, "손대지 않은 예전 기본값은 대표안으로");
@@ -589,7 +589,7 @@ ok("지원 지표: 수령률·금액 충족률·해결률을 따로, 거절은 �
   assert.equal(m.got, 3); assert.equal(m.out, 4); assert.equal(m.solveRate, 0.5); assert.equal(m.fundShare, 360000 / 650000); assert.equal(m.unresolvedN, 1); assert.equal(m.needSum, 200000);
   const rows = JSON.parse(run(`JSON.stringify(nextNeedRows(D.cases))`)), heat = rows.find(r => r.cat === "난방·냉방");
   assert.equal(heat.need, 200000, "난방: 30만 원 요청 중 10만 원 수령, 사후 미해결"); assert.equal(rows.find(r => r.cat === "이동 지원").need, 0, "가족 동행으로 대체된 미지원은 남은 수요 아님");
-  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("수령을 해결로 세지 않습니다") && h.includes("자동 자격 판정은 쓰지 않으며"));
+  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("수령을 해결로 세지 않습니다") && h.includes("어느 분을 지원할지는 앱이 정하지 않습니다"));
   run(`confirm=()=>true`); run(`handleEvidencePlus({nextapprove:""})`); const nr = JSON.parse(run(`JSON.stringify(D.nextReview)`));
   assert.equal(nr.by, "s0"); assert.equal(nr.items[0], "난방·냉방");
   run(`D.me="s3";delete D.nextReview`); run(`handleEvidencePlus({nextapprove:""})`); assert.equal(run(`D.nextReview`), undefined, "관리자만 승인");
@@ -649,7 +649,7 @@ ok("수요 변수 6가지: 수급자는 관련 지표로만, 미확보는 값 �
 });
 ok("이전 버전 기록(금액 없음): 0원이 아니라 '미기록'으로 표시, 기록은 그대로", () => {
   const { run } = boot(); run(`D.me="s0";D.cases.forEach(c=>{delete c.reqAmt;delete c.givenAmt;delete c.gapReason})`);
-  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("미기록") && h.includes("0원으로 세지 않음") && h.includes("금액 기록률 0/"));
+  const h = run(`unmetNeedsHTML(D.cases)`); assert.ok(h.includes("미기록") && h.includes("0원으로 세지 않음") && /금액 기록률<\/dt><dd><b>0%<\/b><small>전체 \d+건 중 0건/.test(h));
   assert.ok(!/<td class="n">0원<\/td>/.test(h), "금액 칸에 0원 없음"); assert.equal(run(`D.cases.length`), run(`seedData().cases.length`), "기록 수 그대로");
 });
 ok("8차: 수령 확인율 주지표는 전체 유효 요청 기준(목표 80%와 같은 산식), 결과 확정 기준은 보조", () => {
@@ -657,9 +657,9 @@ ok("8차: 수령 확인율 주지표는 전체 유효 요청 기준(목표 80%�
   const k = JSON.parse(run(`withJudge(()=>JSON.stringify(supportKPI(D.cases.filter(c=>c.t>=Date.now()-30*864e5))))`));
   const h = run(`withJudge(()=>unmetNeedsHTML(D.cases.filter(c=>c.t>=Date.now()-30*864e5)))`);
   const pct = x => (Math.round(x * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
-  assert.ok(k.n > k.out && k.recvAll < k.recvOut, "두 분모가 다름"); const main = h.indexOf("수령 확인율 · 전체 유효 요청"), sub = h.indexOf("보조: 결과가 정해진 요청 기준");
-  assert.ok(main > 0 && sub > main, "주지표가 먼저, 보조가 아래"); assert.ok(h.includes("제안 목표 80% 이상과 같은 산식"));
-  assert.ok(h.slice(0, main).includes(pct(k.recvAll)) || h.slice(main - 40, main).includes(String(Math.round(k.recvAll * 1000) / 10)), "주지표 값 " + pct(k.recvAll));
+  assert.ok(k.n > k.out && k.recvAll < k.recvOut, "두 분모가 다름"); const main = h.indexOf("<dt>수령 확인율</dt>"), sub = h.indexOf("결과가 나온 요청만 보면");
+  assert.ok(main > 0 && sub > main, "주지표가 먼저, 보조가 아래"); assert.ok(h.includes("목표는 80%"));
+  assert.ok(h.slice(main, main + 60).includes(String(Math.round(k.recvAll * 1000) / 10)), "주지표 값 " + pct(k.recvAll));
   assert.ok(h.includes('class="unmet-m"') && h.includes("<details><summary>"), "휴대폰용 분야별 펼침 목록");
 });
 ok("8차: 60초 체험을 다시 열면 이어서 하기와 새로 시작을 고름", () => {
