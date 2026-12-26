@@ -1,7 +1,7 @@
 """화면 글꼴 만들기: Pretendard 1.3.9 가변 글꼴에서 이 저장소의 화면이 쓰는 글자만 남긴다(OFL 1.1, 이름을 바꿔 배포).
 실행: pip install fonttools brotli; python3 tools/font.py PretendardVariable.woff2
 첫 화면에 나오는 글자(tools/font-first.txt)는 anbu-1에, 나머지는 anbu-2에 담는다. 글자가 바뀌면 다시 실행한다."""
-import glob, re, sys
+import glob, hashlib, re, sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
 src = sys.argv[1]
@@ -24,4 +24,9 @@ for i, s in enumerate(sets, 1):
     for x, y in zip(a, a[1:] + [None]):
         if y != x + 1: r.append(f"U+{st:X}" + (f"-{x:X}" if x != st else "")); st = y
     css.append(f'@font-face{{font-family:"Anbu Sans";src:url(font/anbu-{i}.woff2) format("woff2");font-weight:45 920;font-display:swap;unicode-range:{",".join(r)}}}')
-open("font/font.css", "w").write("\n".join(css).replace("url(font/", "url(") + "\n")
+# 파일을 30일 동안 저장하게 두었으므로, 내용이 바뀌면 주소도 바뀌게 표시를 붙인다
+tag = lambda i: hashlib.md5(open(f"font/anbu-{i}.woff2", "rb").read()).hexdigest()[:8]
+put = lambda s: re.sub(r"anbu-([123])\.woff2(\?[0-9a-f]+)?", lambda m: f"anbu-{m[1]}.woff2?{tag(m[1])}", s)
+open("font/font.css", "w").write(put("\n".join(css).replace("url(font/", "url(")) + "\n")
+for f in ("index.html", "sw.js"):
+    s = open(f, encoding="utf-8").read(); open(f, "w", encoding="utf-8").write(put(s))

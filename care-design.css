@@ -1509,3 +1509,5 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:c
 @media (prefers-reduced-motion:reduce){.seal.new{animation:none}}@media print{.book{display:none}}
 /* 휴대폰 홈: 상황 고르기는 옆으로 미는 한 줄로 두어 오늘 업무가 첫 화면에 보이게 */
 @media (max-width:639px){.home-grid,.sit{min-width:0}.sit>.sit-pick{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:10px -18px 4px;padding:0 18px 6px;scrollbar-width:none}.sit>.sit-pick::-webkit-scrollbar{display:none}.sit>.sit-pick button{flex:none;max-width:190px;scroll-snap-align:start;scroll-margin-left:18px}.sit:has(>.sit-pick){padding-block:14px 10px}.sit:has(>.sit-pick)>.btn{min-height:44px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}}
+/* v60: 우리가 기록하는 칸을 먼저, 진하게 */
+#gap4T~table td:nth-child(2){font-weight:700;color:var(--la)}#gap4T~table td:last-child{font-weight:400;color:var(--lm);white-space:nowrap}#gap4T~table :is(th,td){word-break:keep-all;padding-right:10px}#gap4T~table tr>:last-child{padding-right:0}
