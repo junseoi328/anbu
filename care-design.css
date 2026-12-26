@@ -1476,3 +1476,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:c
 .landing-maker figure{grid-area:f;justify-self:end;width:100%;max-width:210px;margin:16px 0 0}.landing-maker img{display:block;width:100%;height:auto;border:1px solid var(--ll);border-radius:12px}.landing-maker figcaption{margin-top:6px;font-size:13px;color:var(--lm)}
 @media (min-width:640px){.landing-maker{grid-template:"h f" "p f" "n f" "t f" "s f"/minmax(0,1fr) 240px;gap:0 40px}.maker-nums{display:flex;gap:32px;margin-top:16px}.landing-maker figure{max-width:none;margin:6px 0 0}}
 @media (min-width:900px){.landing-maker{margin:36px 0 20px;padding:32px 36px;grid-template-columns:minmax(0,1fr) 296px;gap:0 clamp(32px,5vw,72px)}.landing-maker h2{margin-bottom:12px}.landing-maker small{margin-top:0}}
+
+/* v58: 상황별 가상 기록으로 기능 확인 */
+.sit{margin-bottom:20px}.sit h2,.sit-list h2{margin:0 0 4px;font-size:19px;line-height:1.4;font-weight:800}.sit>p,.sit-list p{margin:0;font-size:15px;line-height:1.6;color:var(--sub);word-break:keep-all}
+.sit-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 8px}.sit-pick button{min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:15px;font-weight:650;line-height:1.35;text-align:left;word-break:keep-all}.sit-pick button:hover{background:var(--card2)}.sit-pick button[aria-pressed=true]{border-color:var(--ink);font-weight:800}
+.sit details{margin-top:8px}.sit summary::after{content:"⌄";color:var(--sub)}.sit summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:650;cursor:pointer}
+.sit-steps{list-style:none;margin:14px 0 0;padding:0}.sit-steps li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5;word-break:keep-all}.sit-steps li b{flex:none;font-size:14px;color:var(--t-green,#1f7a4a)}.sit-steps li.no b{color:var(--brand,#9e2637)}.sit-steps li button{flex:none;min-height:44px}
+.sit-diff{display:flex;flex-wrap:wrap;gap:10px 28px;margin:4px 0 14px;padding:14px 0 0;border-top:1px solid var(--line)}.sit-diff dt{font-size:13px;color:var(--sub)}.sit-diff dd{margin:0;font-size:15px;font-variant-numeric:tabular-nums}.sit-diff dd b{font-size:18px}
+.sit-act{gap:8px;margin-top:8px;flex-wrap:wrap}.sit-sum{margin:16px 0 0;font-size:16px}.sit-list{display:grid;gap:14px;margin-top:16px}.sit-list .btn{margin-top:14px}.sit-list .sit-diff{margin-bottom:0}
+.sit-strip{display:flex;align-items:center;justify-content:space-between;gap:12px}.sit-strip .link{flex:none;min-height:44px;font-weight:700}
+@media (min-width:760px){.sit-pick{grid-template-columns:repeat(4,minmax(0,1fr))}.sit-list{grid-template-columns:1fr 1fr;align-items:start}}
+/* 어두운 화면: PC 옆 메뉴 바탕이 흰색으로 남아 글자가 안 보이던 것, 숫자 표시의 대비 */
+@media (min-width:900px){html[data-theme=dark] .tabs{background:var(--card)!important}}html[data-theme=dark] .badge{background:#c62a20;color:#fff}

@@ -11,7 +11,7 @@ function boot(opts = {}) {
     document: { createElement() { const a = node("created"); a.click = () => downloads.push({ name: a.download, href: a.href }); return a; }, getElementById: node, addEventListener(t, f) { if (t === "click") (c.__click = f); }, querySelector() { return null; }, querySelectorAll() { return []; }, body: { appendChild() {} }, documentElement: { dataset: {}, classList: { toggle() {} } } },
     addEventListener() {}, window: {}, navigator: {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, matchMedia() { return { matches: true }; }, /* 브라우저 기본 창은 쓰지 않는다. 부르면 바로 드러나게 오류를 낸다 */ confirm() { throw new Error("confirm"); }, prompt() { throw new Error("prompt"); },
     Blob: class { constructor(parts) { this.text = parts.join(""); } }, URL: { createObjectURL: b => b, revokeObjectURL() {} } });
-  for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","case-sim.js", "trial-kit.js", "field-review.js", "national.js","summary.js", "app.js"]) {
+  for (const f of ["public-data.js", "data.js", "sim.js", "experiments-summary.js", "enhancements.js", "evidence-plus.js","care-map-data.js","care-map.js","case-sim.js", "trial-kit.js", "field-review.js", "national.js","summary.js", "situations.js", "app.js"]) {
     let s = fs.readFileSync(dir + "/" + f, "utf8"); if (f === "app.js") s = s.replace(/\brender\(\);\s*$/, "");
     vm.runInContext(s, c, { filename: f });
   }
@@ -718,6 +718,17 @@ ok("금액·결정·이웃·동의·삭제·초기화는 답하기 전에는 바
   run(`clickData({act:"reset"})`); assert.equal(at("c0").stage, 2); answer(run); assert.equal(at("c0").stage, 0, "예시 데이터로");
 });
 ok("브라우저 기본 창(prompt·confirm·alert)을 쓰지 않음", () => { for (const f of fs.readdirSync(dir).filter(x => /\.js$/.test(x))) assert.ok(!/(^|[^\w.$])(prompt|confirm|alert)\(/.test(fs.readFileSync(dir + "/" + f, "utf8")), f); });
+ok("상황별 점검: 8가지 상황의 처리 전후 숫자가 예상과 같고, 새벽과 자정 직전에도 같으며, 쓰던 기록은 그대로", () => {
+  const want = { sos: [[2,0,0,0,0,0],[0,0,0,1,0,0]], absent: [[5,0,2,0,0,0],[0,0,2,0,0,0]], holiday: [[9,6,0,0,0,0],[2,0,0,0,0,0]], cold: [[0,4,0,0,0,0],[0,5,0,3,0,300000]], rush: [[0,0,0,10,0,0],[0,0,0,8,0,460000]], refuse: [[0,0,0,2,2,130000],[0,0,0,1,0,0]], partial: [[0,0,0,2,0,160000],[0,0,0,0,0,20000]], big: [[12,18,0,0,0,0],[0,0,0,0,0,0]] };
+  for (const now of ["2026-12-26T00:03:00", "2026-12-26T14:00:00", "2027-01-01T23:58:00"]) { const { run } = boot({ now }); run(`D.me="s0";render()`); const before = run(`JSON.stringify(D)`);
+    run(`clickData({sitall:""})`); const r = JSON.parse(run(`JSON.stringify(SIT_ALL)`)); assert.equal(r.length, 8);
+    r.forEach(x => { assert.deepEqual([x.before, x.after], want[x.k], now + " " + x.k); assert.ok(x.done.every(Boolean), now + " " + x.k); });
+    assert.equal(run(`JSON.stringify(D.R)+JSON.stringify(D.cases)`), JSON.stringify(JSON.parse(before).R) + JSON.stringify(JSON.parse(before).cases)); }
+  const { run } = boot(); run(`D.me="s0";addLog("내표시");clickData({sit:"cold"})`); assert.equal(run(`D.sit.k`), "cold"); run(`clickData({sit:"big"})`); assert.equal(run(`D.P.length`), 120); assert.equal(run(`new Set(D.P.map(p=>p.name)).size`), 120);
+  run(`clickData({sitback:""})`); assert.ok(run(`!D.sit&&D.P.length===24&&D.log.some(l=>l.msg==="내표시")`), "쓰던 기록으로");
+  const w = boot(); w.run(`D.me="s1";render()`); assert.ok(!w.run(`document.getElementById("app").innerHTML`).includes("data-sit="), "관리자만");
+});
+ok("받은 백업(v13)을 그대로 되살릴 수 있음", () => { const { run } = boot(); run(`D.me="s0"`); assert.ok(run(`!!migrate(JSON.parse(JSON.stringify(D)))`)); assert.ok(!/x\.v!==12/.test(fs.readFileSync(dir + "/app.js", "utf8"))); });
 ok("화면의 단추마다 처리기가 있음(누르면 아무 일도 없는 단추 없음)", () => { const src = fs.readdirSync(dir).filter(x => /\.js$/.test(x) && x !== "sw.js").map(f => fs.readFileSync(dir + "/" + f, "utf8")).join("\n"), used = new Set([...src.matchAll(/<button[^>`]*?\sdata-([a-z0-9]+)/g)].map(m => m[1]));
   for (const k of used) assert.ok(new RegExp(`(?:\\bd|\\bt|dataset|d\\d)\\??\\.${k}\\b|\\[data-${k}\\b|\\{[^}]*\\b${k}\\b[^}]*\\}\\s*=\\s*\\w+(?:\\.\\w+)*\\.dataset`).test(src), "처리기 없는 단추 data-" + k); });
 console.log(`PASS: regression ${n}건`);

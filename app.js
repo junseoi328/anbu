@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261225-57", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261226-58", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -295,7 +295,7 @@ const sig = due.filter(j => ["bad", "warn", "hold"].includes(j.st)).length, cs =
   const d = new Date(), hr = d.getHours();
   const C = 2 * Math.PI * 28;
   const attention = my.filter(j=>["bad","warn","hold"].includes(j.st)).slice(0,3);
-  return `<div class="home-grid"><div class="home-main"><div class="tc">
+  return `${sitHomeHTML()}<div class="home-grid"><div class="home-main"><div class="tc">
       <div class="d"><b>오늘의 돌봄</b><span class="row" style="gap:8px">${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</span></div>
       <h1>오늘 처리할 업무</h1>
       <div class="rows">
@@ -436,6 +436,7 @@ function peopleHTML(js) {
       <div class="meta">${esc(j.p.code)} · ${esc(j.p.dong)} · ${j.p.age}세 · 주 ${j.p.perWeek}회 · 담당 ${esc(staff(j.p.vid).name)}</div></div>
       <div class="days"><b>${j.days >= 45 ? "45+" : j.days}</b><span>일 전 확인</span></div></button>`).join("") : ""}<div class="empty" id="pqEmpty" ${list.length ? "hidden" : ""}>조건에 맞는 대상자가 없습니다.</div></div>`;
 }
+function moveOwner(p, nv) { p.hist.push({ t: Date.now(), from: p.vid, to: nv, by: D.me }); addLog(`${p.name} 담당을 ${staff(p.vid).name} → ${staff(nv).name}으로 변경`); p.vid = nv; }
 function personSheet(pid) {
   if(!canAccessPerson(person(pid))){toast("담당 대상자만 조회할 수 있습니다");return;}
   const j = judge(person(pid)), p = j.p;
@@ -482,7 +483,7 @@ function personSheet(pid) {
   document.getElementById("ps-save")?.addEventListener("click", () => {
     if (!isAdmin()) return;
     const nv = document.getElementById("ps-v").value, nw = +document.getElementById("ps-w").value;
-    if (nv !== p.vid) { p.hist.push({ t: Date.now(), from: p.vid, to: nv, by: D.me }); addLog(`${p.name} 담당을 ${staff(p.vid).name} → ${staff(nv).name}으로 변경`); p.vid = nv; }
+    if (nv !== p.vid) moveOwner(p, nv);
     if (nw !== p.perWeek) { addLog(`${p.name} 방문 주기를 주 ${p.perWeek}회 → 주 ${nw}회로 변경`); p.perWeek = nw; }
     save(); closeSheet(); render(); toast("저장했습니다");
   });
@@ -687,7 +688,7 @@ function moreHTML() {
   const th = { dark: "어둡게", light: "밝게" }[document.documentElement.dataset.theme] || "밝게";
   const group = (title, n, html, open) => `<details class="more-group"${open ? " open" : ""}><summary><span>${title}</span><small>${n}개</small></summary><div class="menu">${html}</div></details>`;
   const design = [it("nation","report","c-gray","0. 전국 시군구 비교","고령인구·돌봄시설 비교, 지역 사업비, 지역 요약 인쇄"), it("caremap","report","c-coral","1. 돌봄 공백 지도","동별 고령·독거노인 · 경로당·노인복지시설"), it("geo","report","c-blue","2. 정원 배분","배분 방식별 분포 오차와 정원 0명 동"), it("plan","report","c-green","3. 사업비·인력","예산, 주당 업무시간, 필요 인력, 시나리오 저장·비교"), it("lab","report","c-indigo","4. 업무 배정 비교","배정 방식별 우선 확인 결과 비교"), isAdmin() ? it("evaluation","check","c-blue","5. 성과 검증","평가 지표와 산식(가상 기록)") : "", it("summary","book","c-gray","6. 사업 요약 인쇄","A4 2쪽 제안서용 요약")].filter(Boolean);
-  const evidence = [it("evidence","report","c-indigo","공식 통계와 사업 근거","고령자 통계·노인실태조사·행정구역 개편"), it("region","report","c-blue","지역 독거노인 현황","2025년 24개 동 원자료"), it("facts", "report", "c-blue", "숫자로 보는 우리 동네", "평균 나이·동별 인원·담당자별 연락 시도 (가상 기록)"), it("field","check","c-teal","현장 검증·도입 계획","실무자 검토, 가상 사례 시험, 시범 운영 기준"), it("trial","check","c-blue","가상 사례 시험 도구","실무자 시험: 시간·오류·누락·사용성 기록"), it("datacheck","report","c-teal","업무 기록 점검","비식별 CSV의 오류·누락 점검, 도입 전후 비교"), it("tour","book","c-coral","60초 사업 체험","가상 사례의 지원 요청 처리"), it("intro", "book", "c-gray", "사업 소개 화면", "사업 요약과 60초 체험")];
+  const evidence = [it("situations","check","c-green","상황별 기능 점검","도움 요청, 담당자 결근, 한파 등 가상 상황 8가지"), it("evidence","report","c-indigo","공식 통계와 사업 근거","고령자 통계·노인실태조사·행정구역 개편"), it("region","report","c-blue","지역 독거노인 현황","2025년 24개 동 원자료"), it("facts", "report", "c-blue", "숫자로 보는 우리 동네", "평균 나이·동별 인원·담당자별 연락 시도 (가상 기록)"), it("field","check","c-teal","현장 검증·도입 계획","실무자 검토, 가상 사례 시험, 시범 운영 기준"), it("trial","check","c-blue","가상 사례 시험 도구","실무자 시험: 시간·오류·누락·사용성 기록"), it("datacheck","report","c-teal","업무 기록 점검","비식별 CSV의 오류·누락 점검, 도입 전후 비교"), it("tour","book","c-coral","60초 사업 체험","가상 사례의 지원 요청 처리"), it("intro", "book", "c-gray", "사업 소개 화면", "사업 요약과 60초 체험")];
   const admin = isAdmin() ? [it("rules", "rules", "c-orange", "판정 기준", "알림 기준 경과일과 부재 횟수"), `<button data-q="기상 특보 모드 한파 폭염" data-act="wx"><span class="ic c-orange">${icon("alert")}</span><div><b>기상 특보 모드</b><small>${D.rules.weather ? WX[D.rules.weather] + " 대응 중 · 눌러서 바꾸기" : "꺼짐 · 한파·폭염 때 기준을 하루 앞당김"}</small></div><span class="go">›</span></button>`, it("accounts", "people", "c-blue", "계정 관리", `${D.staff.length}명 · 역할·분기별 권한·PIN 재설정`), it("log", "log", "c-teal", "활동 기록", "누가 언제 무엇을 바꿨는지"), `<button data-q="데이터 백업 받기 파일 저장" data-act="export"><span class="ic c-gray">${icon("report")}</span><div><b>데이터 백업 받기</b><small>지금 기록 전체를 파일로 저장</small></div><span class="go">›</span></button>`, `<button data-q="백업에서 되살리기 복구" data-act="import"><span class="ic c-gray">${icon("reset")}</span><div><b>백업 복원</b><small>내려받은 파일로 기록 복원</small></div><span class="go">›</span></button>`] : [];
   const help = [`<button data-q="오늘 방문 일정 캘린더" data-act="ics"><span class="ic c-blue">${icon("visit")}</span><div><b>오늘 방문 일정 캘린더로</b><small>남은 방문을 폰 캘린더에 넣기</small></div><span class="go">›</span></button>`, `<button data-q="휴대폰 알림" data-act="noti"><span class="ic c-red">${icon("alert")}</span><div><b>휴대폰 알림</b><small>${"Notification" in window && Notification.permission === "granted" ? "켜짐 · 확인 신호가 생기면 바로 알림" : "꺼짐 · 눌러서 켜기"}</small></div><span class="go">›</span></button>`, `<button data-q="도우미에게 물어보기 질문" data-act="ask"><span class="ic c-coral">${icon("search")}</span><div><b>도우미에게 물어보기</b><small>"오늘 누구 만나야 해?"처럼 물으면 바로 답</small></div><span class="go">›</span></button>`, it("guide", "book", "c-green", "사용법", "자주 묻는 질문"), `<button data-q="화면 모드 어둡게 밝게" data-act="theme"><span class="ic c-gray">${icon("moon")}</span><div><b>화면 모드</b><small>${th}</small></div><span class="go">›</span></button>`, `<button data-q="체험 데이터 처음으로 초기화" data-act="reset"><span class="ic c-red">${icon("reset")}</span><div><b>체험 데이터 처음으로</b><small>눌러 본 기록을 지우고 예시 데이터로</small></div><span class="go">›</span></button>`];
   return `<div class="title"><h1>더보기</h1></div>
@@ -976,7 +977,7 @@ function askSheet(q) {
 
 /* ── 그리기 ───────────────────────── */
 const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", "대상자", "people"], ["alerts", "확인 필요", "alert"], ["more", "더보기", "more"]];
-const SUBVIEWS = { intro: "more", report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", datacheck:"more", nation:"more", natsum:"nation" };
+const SUBVIEWS = { intro: "more", report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", datacheck:"more", situations:"home", nation:"more", natsum:"nation" };
 function render() {
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
@@ -997,14 +998,14 @@ function render() {
   const myFeed = D.feed.filter(f => isAdmin() || f.to === D.me), seen = (D.seen || {})[D.me] || 0, unread = myFeed.filter(f => f.t > seen).length;
   /* 전국 비교·현장 검증·시험 도구·인천 동별 지도 자료는 첫 화면에 필요 없어 그 화면을 열 때 불러온다. 불러오는 동안 안내를 보이고, 다 받으면 다시 그린다. */
   const lazyBody = needScripts(view) ? null : `<div class="title"><h1>불러오는 중</h1><p role="status">화면 자료를 받고 있습니다. 연결 상태에 따라 몇 초 걸릴 수 있습니다.</p></div>`;
-  const body = lazyBody || { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:j=>fieldHTML(j),lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,trial:j=>trialHTML(j),datacheck:()=>dataCheckHTML(),caremap:careMapHTML,nation:j=>nationHTML(j),natsum:j=>natsumHTML(j) }[view](js);
+  const body = lazyBody || { home: homeHTML, visit: visitHTML, people: peopleHTML, alerts: alertsHTML, more: moreHTML, report: reportHTML, rules: rulesHTML, log: logHTML, guide: guideHTML, support: supportHTML, situations: situationsHTML, accounts: accountsHTML, facts: factsHTML, tips: tipsHTML, calls: callsHTML, region:regionHTML, tour:tourHTML, intake:intakeHTML,evidence:evidencePlusHTML,plan:planHTML,evaluation:evaluationHTML,field:j=>fieldHTML(j),lab:labHTML,handover:handoverHTML,geo:geoHTML,summary:summaryHTML,trial:j=>trialHTML(j),datacheck:()=>dataCheckHTML(),caremap:careMapHTML,nation:j=>nationHTML(j),natsum:j=>natsumHTML(j) }[view](js);
   const back = FROM_INTRO === view ? `<button class="back" data-go="judge">‹ 사업 소개로 돌아가기</button>` : SUBVIEWS[view] ? `<button class="back" data-go="${SUBVIEWS[view]}">‹ ${SUBVIEWS[view] === "more" ? "더보기" : "이전 화면"}</button>` : "";
   const active = SUBVIEWS[SUBVIEWS[view]] || SUBVIEWS[view] || view;
   app.innerHTML = `<div class="wrap${["report","evidence","plan","evaluation","region","field","lab","handover","geo","summary","caremap","nation","natsum"].includes(view) ? " wide" : ""} view-${view}">
     <div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div>
     <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" data-act="bell" aria-label="읽지 않은 알림 ${unread}건 (처리할 업무 수와 별개)" title="읽지 않은 알림">${icon("bell")}${unread ? `<span class="dot-new" aria-hidden="true"></span>` : ""}</button>
     <button class="who" data-go="more"><i>${esc(me.name[0])}</i>${esc(me.name)}</button></div></div>
-    <div class="demo-strip">체험용 가상 기록입니다. 실제 이름이나 연락처는 입력하지 마세요</div><main id="view">${back}${body}</main></div>
+    ${sitOf() && isAdmin() && view !== "home" ? `<div class="demo-strip sit-strip"><span>${sitOf().t} (가상 기록)</span><button class="link" data-go="home">할 일 ${sitOf().steps.filter(x => !x.ok()).length}개 남음</button></div>` : `<div class="demo-strip">체험용 가상 기록입니다. 실제 이름이나 연락처는 입력하지 마세요</div>`}<main id="view">${back}${body}</main></div>
     <nav class="tabs" aria-label="주요 메뉴"><div>${TABS.map(([k, t, ic]) => `<button class="${k === active ? "on" : ""}" data-go="${k}" aria-current="${k === active}">${icon(ic)}${t}${k === "alerts" && open ? `<span class="badge">${open}</span>` : ""}</button>`).join("")}</div></nav>`;
   labelStacks();
   const q = document.getElementById("pq");
@@ -1026,6 +1027,7 @@ function onAppClick(e) {
   if(d.tourstart!==undefined){loginPick=null;if(caseState.log.length)caseState.ask=true;setJudge(true);go("tour");return;}
   if(d.print!==undefined){window.print();return;}
   if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo","summary"].includes(d.entry)){if(JUDGE_VIEWS.includes(d.entry)){loginPick=null;setJudge(true);go(d.entry);return;}FROM_INTRO=d.entry;if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
+  if(handleSit(d))return;
   if(handleGeo(d))return;
   if(typeof handleNation==="function"&&handleNation(d))return;
   if(handleCareLab(d))return;
@@ -1059,7 +1061,7 @@ function onAppClick(e) {
   if (d.act === "notice") { if (!isAdmin()) return; openSheet(`<h3>공지 쓰기</h3><label class="lab">제목</label><input id="n-t" maxlength="40"><label class="lab">내용</label><textarea id="n-b" rows="5"></textarea><label class="row" style="gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="n-p" style="width:auto;min-height:0"> 맨 위에 고정</label><div class="row" style="margin-top:14px"><button class="btn pri" id="n-s" style="flex:1">올리기</button><button class="btn" data-close>취소</button></div>`);
     document.getElementById("n-s").onclick = () => { const t = document.getElementById("n-t").value.trim(); if (!t) { toast("제목을 적어 주세요"); return; } D.notice = D.notice || []; D.notice.push({ id: "n" + Date.now(), t: Date.now(), by: D.me, title: t, body: document.getElementById("n-b").value.trim(), pin: document.getElementById("n-p").checked }); addLog(`공지 올림: ${t}`); save(); closeSheet(); render(); toast("공지를 등록했습니다"); }; return; }
   if (d.act === "export") { if(!isAdmin())return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: "application/json" })); a.download = `안부출석부_백업_${new Date().toISOString().slice(0, 10)}.json`; a.click(); addLog("데이터 백업 받기"); save(); return; }
-  if (d.act === "import") { if(!isAdmin())return; const f = document.createElement("input"); f.type = "file"; f.accept = ".json"; f.onchange = async () => { try { const x = JSON.parse(await f.files[0].text()); if(x.v!==12||!Array.isArray(x.P)||!Array.isArray(x.R)||!Array.isArray(x.staff)||!x.alerts||!x.rules||!Array.isArray(x.cases))throw 0; const me = D.me; D = x; D.me = me; addLog("백업에서 데이터 되살림"); save(); render(); toast("백업을 불러왔습니다"); } catch (e) { toast("안부 출석부 백업 파일이 아닙니다"); } }; f.click(); return; }
+  if (d.act === "import") { if(!isAdmin())return; const f = document.createElement("input"); f.type = "file"; f.accept = ".json"; f.onchange = async () => { try { const x = migrate(JSON.parse(await f.files[0].text())); if(!x||!Array.isArray(x.P)||!Array.isArray(x.R)||!Array.isArray(x.staff)||!x.alerts||!x.rules||!Array.isArray(x.cases))throw 0; const me = D.me; D = x; D.me = me; addLog("백업에서 데이터 되살림"); save(); render(); toast("백업을 불러왔습니다"); } catch (e) { toast("안부 출석부 백업 파일이 아닙니다"); } }; f.click(); return; }
   if (d.act === "tc") { openSheet(`<h3>홈 카드 색</h3><div class="sub">'오늘' 카드 색을 고릅니다 (이 기기에만 저장)</div><div class="tcs">${TC.map(([k, l]) => `<button data-tcs="${k}" class="${(document.documentElement.dataset.tc || "dusk") === k ? "on" : ""}"><i data-tc="${k}"></i>${l}</button>`).join("")}</div><button class="btn block" data-close>닫기</button>`); return; }
   if (d.tcs) { document.documentElement.dataset.tc = d.tcs; try { localStorage.setItem("anbu_tc", d.tcs); } catch (e) {} closeSheet(); render(); return; }
   if (d.act === "ics") { downloadIcs(); return; }
