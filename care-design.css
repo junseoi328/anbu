@@ -460,7 +460,7 @@ button:disabled{cursor:not-allowed;opacity:.62}
    fluid grids; visible focus; readable utility text; safe-area-aware controls.
    No dependency or runtime font required. Existing workflows and public datasets remain unchanged. */
 :root {
-  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font:"Anbu Sans","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   --space-section:clamp(2rem,5vw,3rem);
   --space-group:1.25rem;
   --radius-panel:14px;
@@ -1488,3 +1488,24 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:c
 @media (min-width:760px){.sit-pick{grid-template-columns:repeat(4,minmax(0,1fr))}.sit-list{grid-template-columns:1fr 1fr;align-items:start}}
 /* 어두운 화면: PC 옆 메뉴 바탕이 흰색으로 남아 글자가 안 보이던 것, 숫자 표시의 대비 */
 @media (min-width:900px){html[data-theme=dark] .tabs{background:var(--card)!important}}html[data-theme=dark] .badge{background:#c62a20;color:#fff}
+
+/* v59: 첫 화면의 출석부. 이름, 줄, 도장만으로 '어디까지 확인했는지'를 보여 준다 */
+.book{--seal:#b3202f;min-width:0;background:#fffefb;border:1px solid #d8d3c6;border-radius:4px;padding:20px 18px 14px;box-shadow:0 1px 0 #e9e4d8,0 18px 40px -28px rgba(60,40,20,.45);color:var(--li)}
+.book-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.book h2{margin:0;font-size:22px;font-weight:800;letter-spacing:.12em}
+.book-sw{display:flex;border:1px solid #cfc9bb;border-radius:8px;overflow:hidden}.book-sw button{min-height:44px;padding:0 12px;font-size:14px;font-weight:650;color:var(--lm);background:none}.book-sw button[aria-pressed=true]{background:var(--li);color:#fff}
+.book table{width:100%;border-collapse:collapse;table-layout:fixed;border-top:2px solid var(--li);border-bottom:2px solid var(--li)}
+.book :is(th,td){padding:0;height:56px;border-bottom:1px solid #e3ded1;text-align:center;vertical-align:middle}.book tbody tr:last-child>*{border-bottom:0}.book td{border-left:1px solid #eee9dd}
+.book thead th{height:48px;font-size:13.5px;line-height:1.3;font-weight:600;color:var(--lm);border-bottom:1px solid var(--li)}.book tr>:first-child{width:24%}
+.book tbody th{font-size:16px;font-weight:700;border-right:2px solid #d98a92}.book tbody th+td{border-left:0}
+.seal{vertical-align:middle;display:inline-grid;place-items:center;width:42px;height:42px;border:2px solid var(--seal);border-radius:50%;outline:1px solid var(--seal);outline-offset:-5px;color:var(--seal);transform:rotate(var(--r,0deg))}.seal i{font-style:normal;font-size:13px;font-weight:800;letter-spacing:-.02em}
+.seal.no{border-color:#3c4149;outline-color:#3c4149;color:#3c4149;border-radius:6px;outline-offset:-4px}
+.seal.new{animation:seal .34s cubic-bezier(.2,.9,.3,1)}@keyframes seal{0%{opacity:0;transform:rotate(calc(var(--r,0deg) - 8deg)) scale(1.9)}60%{opacity:1;transform:rotate(var(--r,0deg)) scale(.93)}100%{transform:rotate(var(--r,0deg))}}
+.seal-go{display:inline-block;vertical-align:middle;width:44px;height:44px;border-radius:50%;border:1.5px dashed #97717a;background:#fbf3f3;transition:background .15s,border-color .15s}.seal-go:hover{border-color:var(--seal);border-style:solid;background:#f7e4e6}.seal-go:active{transform:scale(.94)}
+.seal-none{color:#6d6f70}.book .pub .seal-none{display:block;height:100%;min-height:55px;background:repeating-linear-gradient(135deg,#f1eee6 0 6px,transparent 6px 12px)}
+.book-say{margin:14px 0 0;min-height:3.2em;font-size:15.5px;line-height:1.6;word-break:keep-all}.book-say b{font-weight:800}
+.book-foot{display:flex;align-items:center;justify-content:space-between;min-height:44px}.book-foot small{font-size:13px;color:var(--lm)}.book-foot button{min-height:44px;padding:0 6px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:var(--li)}
+@media (max-width:360px){.book{padding:16px 10px 10px}.book h2{font-size:19px;letter-spacing:.06em}.book-sw button{padding:0 9px}.book tbody th{font-size:15px}}
+@media (min-width:900px){.book{padding:26px 28px 14px}}
+@media (prefers-reduced-motion:reduce){.seal.new{animation:none}}@media print{.book{display:none}}
+/* 휴대폰 홈: 상황 고르기는 옆으로 미는 한 줄로 두어 오늘 업무가 첫 화면에 보이게 */
+@media (max-width:639px){.home-grid,.sit{min-width:0}.sit>.sit-pick{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:10px -18px 4px;padding:0 18px 6px;scrollbar-width:none}.sit>.sit-pick::-webkit-scrollbar{display:none}.sit>.sit-pick button{flex:none;max-width:190px;scroll-snap-align:start;scroll-margin-left:18px}.sit:has(>.sit-pick){padding-block:14px 10px}.sit:has(>.sit-pick)>.btn{min-height:44px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}}

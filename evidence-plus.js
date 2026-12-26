@@ -15,7 +15,8 @@ const EVIDENCE_PLUS=Object.freeze({
  care:{title:"노인맞춤돌봄서비스 공식 정책",agency:"보건복지부",url:"https://www.mohw.go.kr/menu.es?mid=a10712010400",note:"대상 선정과 서비스 제공은 권한 있는 기관에서 수행합니다."},
  emergency:{title:"노인맞춤돌봄·응급안전안심 현장 점검",agency:"보건복지부",published:"2026-05-08",url:"https://www.mohw.go.kr/gallery.es?act=view&bid=0003&list_no=380062&mid=a10607030000&tag=",care:576000,safety:300000,note:"이용 규모는 2026년 5월 보건복지부 발표 기준입니다. 두 서비스를 함께 이용하는 인원은 발표에 나와 있지 않습니다."}
 });
-const fmtNum=n=>Number(n).toLocaleString("ko-KR");
+/* 정수는 바로 쉼표를 넣는다. toLocaleString은 첫 호출이 느려 첫 화면이 늦어진다 */
+const fmtNum=n=>{n=Number(n);return Number.isSafeInteger(n)?String(n).replace(/\B(?=(\d{3})+$)/g,","):n.toLocaleString("ko-KR");};
 const fmtWon=n=>fmtNum(n)+"원";
 /* 비율 표기 하나로 통일: 소수 첫째 자리, 끝의 .0은 뺀다(33.3%, 75%). 지원 지표·성과 검증·월간 보고·CSV·60초 체험이 같이 쓴다. */
 const fmtRate=v=>v==null?"해당 없음":(+(100*v).toFixed(1))+"%";

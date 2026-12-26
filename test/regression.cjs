@@ -728,6 +728,18 @@ ok("상황별 점검: 8가지 상황의 처리 전후 숫자가 예상과 같고
   run(`clickData({sitback:""})`); assert.ok(run(`!D.sit&&D.P.length===24&&D.log.some(l=>l.msg==="내표시")`), "쓰던 기록으로");
   const w = boot(); w.run(`D.me="s1";render()`); assert.ok(!w.run(`document.getElementById("app").innerHTML`).includes("data-sit="), "관리자만");
 });
+ok("첫 화면 출석부: 순서대로만 찍히고, 거절은 뒤 칸을 열지 않으며, 업무 기록을 바꾸지 않음", () => {
+  const { run } = boot(); run(`D.me=null;view="home";render()`); const d0 = run(`JSON.stringify(D)`), say = () => run(`bookSay()`), H = () => run(`bookHTML()`);
+  assert.ok(say().includes("11개") && (H().match(/data-book="/g) || []).length === 5); const el = `document.getElementById("landingCase")`;
+  run(`handleBook({book:"3"})`); assert.ok(say().includes("거절로 기록") && say().includes("10개") && H().includes("seal no new")); run(`handleBook({book:"3"})`); assert.equal(run(`book.n[3]`), 3, "거절 뒤에는 더 찍히지 않음");
+  for (let k = 0; k < 40; k++) run(`handleBook({book:"${k % 6}"})`); assert.ok(say().includes("끝까지 확인") && !H().includes('data-book="')); run(`handleBook({bookv:"1"})`); assert.ok(!/수령<\/i>|해결<\/i>/.test(H()), "공개 통계에는 수령과 해결이 없음");
+  assert.equal(run(`JSON.stringify(D)`), d0); assert.equal(run(`[0,999,1000,-1234567,48.95].map(fmtNum).join("|")`), "0|999|1,000|-1,234,567|48.95");
+});
+ok("화면 글꼴에 화면 글자가 모두 들어 있음(빠지면 tools/font.py 다시 실행)", () => {
+  const css = fs.readFileSync(dir + "/font/font.css", "utf8"), R = [...css.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/g)].map(m => [parseInt(m[1], 16), parseInt(m[2] || m[1], 16)]);
+  const src = fs.readdirSync(dir).filter(f => /\.js$/.test(f)).map(f => fs.readFileSync(dir + "/" + f, "utf8")).join(""), miss = [...new Set(src)].filter(c => /[가-힣]/.test(c) && !R.some(([a, b]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b)); assert.deepEqual(miss, []);
+  assert.ok(!fs.readFileSync(dir + "/index.html", "utf8").includes("jsdelivr") && fs.statSync(dir + "/font/anbu-1.woff2").size < 80000);
+});
 ok("받은 백업(v13)을 그대로 되살릴 수 있음", () => { const { run } = boot(); run(`D.me="s0"`); assert.ok(run(`!!migrate(JSON.parse(JSON.stringify(D)))`)); assert.ok(!/x\.v!==12/.test(fs.readFileSync(dir + "/app.js", "utf8"))); });
 ok("화면의 단추마다 처리기가 있음(누르면 아무 일도 없는 단추 없음)", () => { const src = fs.readdirSync(dir).filter(x => /\.js$/.test(x) && x !== "sw.js").map(f => fs.readFileSync(dir + "/" + f, "utf8")).join("\n"), used = new Set([...src.matchAll(/<button[^>`]*?\sdata-([a-z0-9]+)/g)].map(m => m[1]));
   for (const k of used) assert.ok(new RegExp(`(?:\\bd|\\bt|dataset|d\\d)\\??\\.${k}\\b|\\[data-${k}\\b|\\{[^}]*\\b${k}\\b[^}]*\\}\\s*=\\s*\\w+(?:\\.\\w+)*\\.dataset`).test(src), "처리기 없는 단추 data-" + k); });

@@ -62,7 +62,7 @@ function seedData() {
   // 복지 지원 사례: 대기·검토·연계 중·제공·사후 확인 완료·미지원 종결을 고루 담음 (stage -1 = 미지원 종결)
   const C = [], mk = (pi, dd, cat, reason, stage, x = {}) => { const t = ago(dd) + 14 * 36e5; C.push({ id: "c" + C.length, pid: "p" + pi, t, by: P[pi].vid, cat, reason, stage, org: x.org || "", plan: x.plan || 0, given: x.given || 0, reqAmt: x.req || 0, givenAmt: x.amt, decideAmt: x.dec ?? x.fund, fundAmt: x.fund, inkindAmt: x.ink, gapKind: x.gk, extAmt: x.ext, altSolved: x.alt, follow: x.follow || "", resolved: x.resolved, gapReason: x.gap || "", fail: x.fail || "", failAt: x.failAt, log: caseLog(t, P[pi].vid, stage, x) }); };
   /* 예시 기록도 지금 단계까지의 처리 이력을 갖는다 */
-  const won = v => v.toLocaleString("ko-KR") + "원", caseLog = (t, vid, stage, x) => { const L = [{ t, s: 0, by: vid }], g = x.given ? x.given + 14 * 36e5 : 0, add = (s, at, note) => L.push({ t: at, s, by: "s0", note });
+  const won = v => String(v).replace(/\B(?=(\d{3})+$)/g, ",") + "원", caseLog = (t, vid, stage, x) => { const L = [{ t, s: 0, by: vid }], g = x.given ? x.given + 14 * 36e5 : 0, add = (s, at, note) => L.push({ t: at, s, by: "s0", note });
     if (stage < 0) { add(1, t + 2 * 36e5, x.req ? "요청 " + won(x.req) : ""); add(-1, t + 2 * DAY, x.fail); return L; }
     if (stage >= 1) add(1, t + 2 * 36e5, x.req ? "요청 " + won(x.req) : "요청 금액 미기록");
     if (stage >= 2) add(2, t + 20 * 36e5, "사업비 결정 " + won(x.dec ?? x.fund));

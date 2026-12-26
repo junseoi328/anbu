@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261226-58", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261226-59", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -183,6 +183,41 @@ function handleLandingPreview(d) {
   return true;
 }
 
+/* 첫 화면의 출석부. 칸을 누르면 도장이 찍힌다. 앞 단계를 확인해야 다음 칸이 열리는 순서와 거절 처리는 업무 화면과 같다. 저장하지 않는다 */
+const BOOK_COL = [["안부 확인", "확인"], ["지원 결정", "결정"], ["본인 수령", "수령"], ["문제 해결", "해결"]], BOOK_ROW = [["김복순", 4], ["이점례", 3], ["박말임", 2], ["최순이", 2], ["정분례", 1], ["강금단", 0]];
+let book = null;
+const bookNew = () => { book = { n: BOOK_ROW.map(r => r[1]), last: null, pub: false }; };
+const bookNo = i => BOOK_ROW[i][0] === "최순이"; /* 받지 않겠다고 하신 분 */
+const bookEnd = i => bookNo(i) ? 3 : 4;
+function bookSay() {
+  const left = book.n.reduce((a, n, i) => a + bookEnd(i) - n, 0);
+  if (book.pub) return "공개 통계에는 <b>연결한 건수</b>만 있습니다. 받으셨는지, 해결됐는지는 알 수 없습니다.";
+  if (!book.last) return `아직 확인하지 못한 칸이 <b>${left}개</b> 있습니다. 점선 칸을 눌러 도장을 찍어 보세요.`;
+  const [i, c] = book.last, who = BOOK_ROW[i][0] + " 어르신";
+  const t = c === 2 && bookNo(i) ? `${who}은 물품을 받지 않겠다고 하셨습니다. 거절로 기록하고, 산 물품값은 지출로 남깁니다.` : [`${who}과 통화해 생필품이 부족한 것을 확인했습니다.`, `${who}께 생필품 6만 원을 지원하기로 했습니다.`, `${who}께 직접 여쭤 받으신 것을 확인했습니다.`, `${who}의 생필품 문제가 해결된 것을 일주일 뒤 확인했습니다.`][c];
+  return t + (left ? ` 남은 칸 <b>${left}개</b>` : " <b>모든 분을 끝까지 확인했습니다.</b>");
+}
+function bookHTML() {
+  if (!book) bookNew();
+  const cell = (i, c) => { const n = book.n[i], no = c === 2 && bookNo(i), name = BOOK_ROW[i][0], new_ = book.last && book.last[0] === i && book.last[1] === c && !book.pub;
+    if (book.pub) return c === 1 && n > 1 ? `<span class="seal"><i>연결</i></span>` : `<span class="seal-none"><span class="sr-only">통계 없음</span></span>`;
+    if (n > c) return `<span class="seal${no ? " no" : ""}${new_ ? " new" : ""}" style="--r:${(i * 7 + c * 11) % 17 - 8}deg"><i>${no ? "거절" : BOOK_COL[c][1]}</i></span>`;
+    if (n === c && c < bookEnd(i)) return `<button class="seal-go" data-book="${i}" aria-label="${name} 어르신 ${BOOK_COL[c][0]} 도장 찍기"></button>`;
+    return `<span class="seal-none">${bookNo(i) && n > 2 ? `<span aria-hidden="true">–</span>` : ""}<span class="sr-only">${bookNo(i) && n > 2 ? "해당 없음" : "확인 전"}</span></span>`; };
+  return `<div class="book-head"><h2 id="bookT">출석부</h2><div class="book-sw" role="group" aria-label="보는 방식"><button data-bookv="0" aria-pressed="${!book.pub}">안부 출석부</button><button data-bookv="1" aria-pressed="${book.pub}">공개 통계</button></div></div>
+    <table class="${book.pub ? "pub" : ""}"><caption class="sr-only">가상 어르신 여섯 분의 확인 단계</caption><thead><tr><th scope="col">이름</th>${BOOK_COL.map(([t]) => `<th scope="col">${t.replace(" ", "<br>")}</th>`).join("")}</tr></thead>
+    <tbody>${BOOK_ROW.map(([n], i) => `<tr><th scope="row">${n}</th>${BOOK_COL.map((_, c) => `<td>${cell(i, c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <p class="book-say" role="status">${bookSay()}</p><div class="book-foot"><small>모두 가상 인물과 기록입니다</small>${book.last ? `<button data-bookv="new">처음부터</button>` : ""}</div>`;
+}
+function handleBook(d) {
+  if (d.book === undefined && d.bookv === undefined) return false;
+  const el = document.getElementById("landingCase");
+  if (d.bookv === "new") bookNew(); else if (d.bookv !== undefined) book.pub = d.bookv === "1";
+  else { const i = +d.book, c = book.n[i]; if (!(c < bookEnd(i))) return true; book.n[i]++; book.last = [i, c]; }
+  el.innerHTML = bookHTML();
+  (d.book !== undefined ? el.querySelector(`[data-book="${d.book}"]`) || el.querySelector("[data-book]") : el.querySelector(`[data-bookv="${d.bookv === "new" ? 0 : d.bookv}"]`))?.focus({ preventScroll: true });
+  return true;
+}
 function loginHTML() {
   if (loginPick === "__about__") return aboutHTML();
   if (loginPick) {
@@ -213,19 +248,17 @@ function loginHTML() {
         <p>홀로 사는 어르신의 안부를 확인하고, 필요한 지원을 본인이 받았는지와 문제가 해결됐는지까지 기록합니다.</p>
         <div class="landing-ctas"><button class="landing-primary" data-tourstart><span>60초 사업 체험</span><span aria-hidden="true">→</span></button><button class="landing-second" data-quick="s0">현장 업무 둘러보기</button></div>
       </section>
+      <section class="book" id="landingCase" aria-labelledby="bookT">${bookHTML()}</section>
       <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T">연결한 건수는 있지만<br><em>받으셨는지</em>는 알 수 없습니다</h2>
         <p>통합돌봄은 돌봄이 필요한 분께 의료, 요양, 생활지원을 연결하는 제도입니다. 공개된 통계는 연결한 건수까지만 집계합니다.</p>
         <table><caption class="sr-only">통합돌봄 공개 통계와 안부 출석부가 다루는 단계</caption><thead><tr><th scope="col">단계</th><th scope="col">공개 통계</th><th scope="col">안부 출석부</th></tr></thead><tbody>${[["서비스 연결",`<b>${fmtNum(EVIDENCE_PLUS.linkage.services)}건</b>`],["전달","없음"],["본인 수령","없음"],["문제 해결","없음"]].map(([t,v])=>`<tr><th scope="row">${t}</th><td>${v}</td><td>기록함</td></tr>`).join("")}</tbody></table>
         <small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수(2026년 3월 27일~8월 31일, 보건복지부 자료). 출처: <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}</small></section>
-      <section class="landing-demo landing-case" id="landingCase" aria-labelledby="landingCaseT"><div class="preview-head"><div><h2 id="landingCaseT">생필품 지원 요청을 처리하는 순서</h2><p>가상 사례, 요청액 8만 원</p></div></div>
-        <ol class="case-flow">${[["안부 확인","통화에서 생필품이 떨어진 것을 확인"],["지원 결정","사업비 6만 원, 이웃 나눔 2만 원"],["본인 수령","어르신께 받으셨는지 확인"],["사후 확인","일주일 뒤 문제가 해결됐는지 확인"]].map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
-        <p class="case-note">수령 거절, 연락 실패, 일부 지원도 체험에서 선택할 수 있습니다.</p></section>
     </div>
     ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구의 독거노인. 전국 조사에서 독거노인의 ${EVIDENCE_PLUS.survey.difficulty[0]}%가 생활에 어려움이 있다고 답했습니다(2023년)</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스에 본인 수령과 사후 확인 기록을 추가합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월 제안 기준. ${pctEvidence(v.direct,v.total)}를 직접 생활지원에 씁니다</dd></div></dl>`;})()}
     <section class="landing-gap4 landing-maker" aria-labelledby="makerT"><h2 id="makerT">STROKE를 만들어<br><em>한 학기 운영</em>했습니다</h2>
       <p>대학 테니스 동아리의 출석과 운영 규칙을 관리하는 웹앱입니다. 안부 출석부 제안자가 동료와 함께 만들었고, 2026 <span class="nw">K-AWARDS</span> 대학부 금상을 받았습니다.</p>
       <dl class="maker-nums"><div><dt>부원</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.people)}명</dd></div><div><dt>훈련</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.trainings)}회</dd></div><div><dt>출석 기록</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.records)}건</dd></div></dl>
-      <figure><img src="stroke.webp" width="720" height="1052" loading="lazy" alt="STROKE 홈 화면. 불참 신청, 출석 체크, 경고와 벌금 단추 아래에 이번 학기 출석 시간 28시간, 경고 0건, 면제권 1개가 표시됩니다"><figcaption>STROKE 화면(예시 데이터)</figcaption></figure>
+      <figure><img src="stroke.webp" srcset="stroke-s.webp 420w, stroke.webp 720w" sizes="(min-width:900px) 296px, 240px" width="720" height="1052" loading="lazy" alt="STROKE 홈 화면. 불참 신청, 출석 체크, 경고와 벌금 단추 아래에 이번 학기 출석 시간 28시간, 경고 0건, 면제권 1개가 표시됩니다"><figcaption>STROKE 화면(예시 데이터)</figcaption></figure>
       <table><thead><tr><th scope="col">동아리에서 겪은 일</th><th scope="col">안부 출석부에 넣은 기능</th></tr></thead><tbody>${[["엑셀 수식이 깨져 다른 사람에게 경고가 감","확인할 이유를 함께 표시하고 담당자가 결정"],["시험이나 부상으로 쉬는 부원이 계속 생김","입원 등으로 쉬는 기간을 일시 중지로 기록"],["운영진이 바뀌면 처음부터 다시 배움","담당이 바뀌어도 첫 발견과 조치 기록을 유지"]].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
       <small>2026년 가을학기 동아리 기록입니다. 안부 출석부는 별도로 만든 서비스이며 사업 실적은 아직 없습니다. <span class="nw">K-AWARDS는</span> ${EVIDENCE_PLUS.maker.host}가 주최하며, 수상 분야는 ${EVIDENCE_PLUS.maker.field}입니다.</small></section>
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">자료 더 보기</h2></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
@@ -1027,6 +1060,7 @@ function onAppClick(e) {
   if(d.tourstart!==undefined){loginPick=null;if(caseState.log.length)caseState.ask=true;setJudge(true);go("tour");return;}
   if(d.print!==undefined){window.print();return;}
   if(d.entry&&["evidence","plan","evaluation","field","lab","handover","geo","summary"].includes(d.entry)){if(JUDGE_VIEWS.includes(d.entry)){loginPick=null;setJudge(true);go(d.entry);return;}FROM_INTRO=d.entry;if(!D.me){if(d.entry==="lab")simCapacity=landingPreviewCapacity;login("s0");}go(d.entry);return;}
+  if(handleBook(d))return;
   if(handleSit(d))return;
   if(handleGeo(d))return;
   if(typeof handleNation==="function"&&handleNation(d))return;
