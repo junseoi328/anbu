@@ -1371,7 +1371,6 @@ main.landing .landing-review{margin-top:16px}
 .when h3{margin:14px 0 4px}.when p{margin:0;line-height:1.65}
 /* 어두운 화면: 정의되지 않아 밝은 색으로 떨어지던 이름들 */
 :root[data-theme="dark"]{--ink-2:#c8c5c1;--surface-2:#33302e;--brand:#ffb1b6;--line-strong:#7a736b;--bad:#ffb4ab;--muted:#b7b2ac;--t-indigo:#c3c1ff}
-:root[data-theme="dark"] .landing{--ink:#272624;--sub:#55514e;--line:#deddd7;--card:#fff;--brand:#9e2637;--t-indigo:#3a3f45}
 :root[data-theme="dark"] .wrap .preview-options{background:var(--fill);border-color:var(--line)}
 :root[data-theme="dark"] .wrap .preview-options button{color:var(--ink)}
 :root[data-theme="dark"] .wrap .preview-options button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -1511,3 +1510,18 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:c
 @media (max-width:639px){.home-grid,.sit{min-width:0}.sit>.sit-pick{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:10px -18px 4px;padding:0 18px 6px;scrollbar-width:none}.sit>.sit-pick::-webkit-scrollbar{display:none}.sit>.sit-pick button{flex:none;max-width:190px;scroll-snap-align:start;scroll-margin-left:18px}.sit:has(>.sit-pick){padding-block:14px 10px}.sit:has(>.sit-pick)>.btn{min-height:44px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}}
 /* v60: 우리가 기록하는 칸을 먼저, 진하게 */
 #gap4T~table td:nth-child(2){font-weight:700;color:var(--la)}#gap4T~table td:last-child{font-weight:400;color:var(--lm);white-space:nowrap}#gap4T~table :is(th,td){word-break:keep-all;padding-right:10px}#gap4T~table tr>:last-child{padding-right:0}
+
+/* v61: 처음부터 어두운 화면. 첫 화면도 같은 토큰으로 어둡게 바꾼다 */
+html[data-theme=dark] .landing{--lb:#191817;--lc:#262422;--li:#f5f4f1;--lm:#c8c5c1;--ll:#48433e;--la:#f0929d;--lp:#3a2227;--ink:#f5f4f1;--sub:#c8c5c1;--line:#48433e;--card:#262422;--brand:#f0929d;--surface:#262422;--t-indigo:#c3c1ff;color:var(--li)}
+html[data-theme=dark]:has(.landing),html[data-theme=dark]:has(.landing) body{background:#191817}
+html[data-theme=dark] .landing-primary,html[data-theme=dark] .landing-primary:hover{background:#a92c3d;color:#fff}
+html[data-theme=dark] .landing-mark{background:#3a2227}
+html[data-theme=dark] .landing :is(.ucard,.g-search,.landing-roles){background:#262422}html[data-theme=dark] .landing :is(.ucard:hover,.landing-link:hover,.landing-link:focus-visible,.landing-link:active){background:#33302e}
+html[data-theme=dark] .landing .g-search input::placeholder{color:#b3b6b3}html[data-theme=dark] .landing-roles summary svg{color:var(--lm)}
+html[data-theme=dark] .landing :is(button,summary,input,a):focus-visible{outline-color:#f0929d}
+/* 출석부는 어두운 책상 위의 종이처럼 밝게 둔다. 도장 색이 살아 있어야 한다 */
+html[data-theme=dark] .landing .book{--li:#202124;--lm:#4b5057;--ink:#202124;--sub:#4b5057;color:#202124;background:#f6f3ea;border-color:#f6f3ea;box-shadow:0 24px 50px -24px #000}
+.landing-side{display:flex;align-items:center;gap:4px}.theme-btn{min-height:44px;padding:0 10px;font-size:14px;font-weight:650;color:var(--lm);background:none;white-space:nowrap}
+@media print{html[data-theme=dark] :is(html,body,#app){background:#fff!important}}
+html[data-theme=dark] .landing .book tbody th{color:#202124}html[data-theme=dark] .c-blue.pill{color:#8cc3ff}
+html[data-theme=dark] .landing .pin-card{background:#262422;border-color:#48433e}html[data-theme=dark] .landing .pin-card .pad button{background:#33302e}html[data-theme=dark] .landing .pin-card .pad button:active{background:#48433e}html[data-theme=dark] .landing .pin-dots i:not(.on){background:#5d5751}

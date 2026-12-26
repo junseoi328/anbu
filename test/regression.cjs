@@ -735,6 +735,10 @@ ok("첫 화면 출석부: 순서대로만 찍히고, 거절은 뒤 칸을 열지
   for (let k = 0; k < 40; k++) run(`handleBook({book:"${k % 6}"})`); assert.ok(say().includes("끝까지 확인") && !H().includes('data-book="')); run(`handleBook({bookv:"1"})`); assert.ok(!/수령<\/i>|해결<\/i>/.test(H()), "공개 통계에는 수령과 해결이 없음");
   assert.equal(run(`JSON.stringify(D)`), d0); assert.equal(run(`[0,999,1000,-1234567,48.95].map(fmtNum).join("|")`), "0|999|1,000|-1,234,567|48.95");
 });
+ok("처음 여는 화면은 어둡게, 직접 고른 밝기는 유지하고 첫 화면에서 바꿀 수 있음", () => {
+  assert.ok(fs.readFileSync(dir + "/index.html", "utf8").includes('dataset.theme=t||"dark"')); const { run, mem } = boot(); run(`document.documentElement.dataset.theme="dark";D.me=null;view="home";render()`);
+  assert.ok(run(`document.getElementById("app").innerHTML`).includes("밝은 화면")); run(`clickData({act:"theme"})`); assert.equal(mem.get("anbu_theme"), "light"); assert.ok(run(`document.getElementById("app").innerHTML`).includes("어두운 화면"));
+});
 ok("화면 글꼴에 화면 글자가 모두 들어 있음(빠지면 tools/font.py 다시 실행)", () => {
   const css = fs.readFileSync(dir + "/font/font.css", "utf8"), R = [...css.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/g)].map(m => [parseInt(m[1], 16), parseInt(m[2] || m[1], 16)]);
   const src = fs.readdirSync(dir).filter(f => /\.js$/.test(f)).map(f => fs.readFileSync(dir + "/" + f, "utf8")).join(""), miss = [...new Set(src)].filter(c => /[가-힣]/.test(c) && !R.some(([a, b]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b)); assert.deepEqual(miss, []);

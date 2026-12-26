@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261226-60", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261226-61", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -152,7 +152,7 @@ const ROLE = { admin: ["관리자", "c-coral"], worker: ["생활지원사", "c-b
 /* 화면 및 운영 기능 */
 
 function landingHeader(back=false) {
-  return `<header class="landing-head"><div class="landing-brand"><span class="landing-mark">${LOGO}</span><span>안부 출석부</span></div>${back?`<button class="landing-about" data-pick="">← 돌아가기</button>`:view==="intro"||view==="judge"?"":`<button class="landing-about" data-pick="__about__">사업 소개 <span aria-hidden="true">›</span></button>`}</header>`;
+  return `<header class="landing-head"><div class="landing-brand"><span class="landing-mark">${LOGO}</span><span>안부 출석부</span></div><div class="landing-side"><button class="theme-btn" data-act="theme">${document.documentElement.dataset.theme==="dark"?"밝은 화면":"어두운 화면"}</button>${back?`<button class="landing-about" data-pick="">← 돌아가기</button>`:view==="intro"||view==="judge"?"":`<button class="landing-about" data-pick="__about__">사업 소개 <span aria-hidden="true">›</span></button>`}</div></header>`;
 }
 /* Compact role PIN page — no duplicate landing data or decorative background. */
 function gateShell(panel, links) {
@@ -1013,7 +1013,7 @@ const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", 
 const SUBVIEWS = { intro: "more", report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", datacheck:"more", situations:"home", nation:"more", natsum:"nation" };
 function render() {
   const app = document.getElementById("app");
-  document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",D.me&&document.documentElement.dataset.theme==="dark"?"#17191e":"#f8f9fb");
+  document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",document.documentElement.dataset.theme==="dark"?"#191817":"#f8f8f5");
   if (view === "judge") setJudge(true);
   /* 로그인 기록이 없는 사람이 사업비·성과·A4·60초 주소를 바로 열면(심사위원에게 보낸 링크) 첫 화면 대신 그 화면을 심사위원 모드로 연다. */
   if (!JUDGE && JUDGE_VIEWS.includes(view) && (!D.me || !D.staff.some(s => s.id === D.me))) setJudge(true);
@@ -1141,7 +1141,7 @@ function labelStacks() { document.querySelectorAll(".stack-m").forEach(t => { co
 function judgeShellHTML() {
   const body = withJudge(() => { const js = judgeAll(); syncAlerts(js); return { tour: tourHTML, plan: planHTML, evaluation: evaluationHTML, summary: summaryHTML }[view](js); });
   const steps = [["tour", "체험", "60초 체험"], ["plan", "사업비", "사업비·배분 설계"], ["evaluation", "성과", "성과 검증과 한계"], ["summary", "요약", "A4 사업 요약"]], next = steps[steps.findIndex(x => x[0] === view) + 1];
-  return `<div class="wrap judge-shell view-${view}${view === "tour" ? "" : " wide"}"><div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div><button class="btn sm" data-go="judge">사업 소개</button></div>
+  return `<div class="wrap judge-shell view-${view}${view === "tour" ? "" : " wide"}"><div class="top"><div class="brand"><div class="logo">${LOGO}</div><span class="word">안부 출석부<i>.</i></span></div><div class="landing-side"><button class="theme-btn" data-act="theme">${document.documentElement.dataset.theme==="dark"?"밝은 화면":"어두운 화면"}</button><button class="btn sm" data-go="judge">사업 소개</button></div></div>
     <div class="demo-strip">가상 기록으로 만든 체험입니다. 실제 연락이나 지급은 없습니다</div>
     <nav class="judge-steps" aria-label="심사위원 체험 순서">${steps.map(([k, t, full], i) => `<button data-go="${k}" aria-label="${i + 1}. ${full}" ${k === view ? 'aria-current="page" class="on"' : ""}><span>${i + 1}</span>${t}</button>`).join("")}</nav>
     <main id="view">${body}</main>
