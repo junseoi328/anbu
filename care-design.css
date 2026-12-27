@@ -1523,3 +1523,12 @@ html[data-theme=dark] .landing .book{--li:#202124;--lm:#4b5057;--ink:#202124;--s
 @media print{html[data-theme=dark] :is(html,body,#app){background:#fff!important}}
 html[data-theme=dark] .landing .book tbody th{color:#202124}html[data-theme=dark] .c-blue.pill{color:#8cc3ff}
 html[data-theme=dark] .landing .pin-card{background:#262422;border-color:#48433e}html[data-theme=dark] .landing .pin-card .pad button{background:#33302e}html[data-theme=dark] .landing .pin-card .pad button:active{background:#48433e}html[data-theme=dark] .landing .pin-dots i:not(.on){background:#5d5751}
+
+/* v64: 첫 화면 왼쪽을 제목, 단추, 핵심 근거 세 줄로 채움(넓은 화면). 좁은 화면은 출석부 다음에 놓임 */
+.landing-top .landing-glance{margin:0}.book-say{text-wrap:balance}
+@media (min-width:900px){
+.landing-top{grid-template-rows:auto 1fr auto;align-items:start}.landing-hero{grid-area:1/1}.landing-top .landing-glance{grid-area:2/1;align-self:end;grid-template-columns:minmax(0,1fr);gap:0;border-top-width:1px;border-color:var(--ll)}.landing-top .book{grid-area:1/2/3/3}.landing-top .landing-gap4{grid-row:3}
+.landing-hero h1{font-size:clamp(2.75rem,4.5vw,4.25rem);line-height:1.18;letter-spacing:-.045em}.landing-hero>p{font-size:clamp(1.0625rem,1.35vw,1.25rem);line-height:1.7}
+.landing-top .landing-glance>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 20px;align-items:baseline;padding:14px 0;border-top:0}.landing-top .landing-glance>div+div{border-top:1px solid var(--ll)}.landing-top .landing-glance>div:last-child{padding-bottom:0}.landing-top .landing-glance dt{font-size:15px}.landing-top .landing-glance dd{margin:0}
+.landing-top .book tbody :is(th,td){height:62px}
+}

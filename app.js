@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261228-63", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261228-64", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -249,12 +249,12 @@ function loginHTML() {
         <div class="landing-ctas"><button class="landing-primary" data-tourstart><span>60초 사업 체험</span><span aria-hidden="true">→</span></button><button class="landing-second" data-quick="s0">현장 업무 둘러보기</button></div>
       </section>
       <section class="book" id="landingCase" aria-labelledby="bookT">${bookHTML()}</section>
+      ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구의 독거노인. 전국 조사에서 독거노인의 <span class="nw">${EVIDENCE_PLUS.survey.difficulty[0]}%가</span> 생활에 어려움이 있다고 답했습니다(2023년)</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스에 본인 수령과 사후 확인 기록을 추가합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월 제안 기준. ${pctEvidence(v.direct,v.total)}를 직접 생활지원에 씁니다</dd></div></dl>`;})()}
       <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T"><em>받으셨는지, 해결됐는지</em><br>끝까지 확인합니다</h2>
         <p>통합돌봄은 어르신께 의료, 요양, 생활지원을 연결하는 제도입니다. 안부 출석부는 연결한 뒤의 전달, 수령, 해결을 이어서 기록합니다.</p>
         <table><caption class="sr-only">안부 출석부가 기록하는 내용과 통합돌봄 공개 통계</caption><thead><tr><th scope="col">단계</th><th scope="col">안부 출석부의 기록</th><th scope="col">공개 통계</th></tr></thead><tbody>${[["서비스 연결","지원 결정과 금액",`${fmtNum(EVIDENCE_PLUS.linkage.services)}건`],["전달","전달한 날과 지출액","집계 없음"],["본인 수령","본인에게 직접 확인","집계 없음"],["문제 해결","일주일 뒤 해결 여부","집계 없음"]].map(([t,u,v])=>`<tr><th scope="row">${t}</th><td>${u}</td><td>${v}</td></tr>`).join("")}</tbody></table>
         <small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수(2026년 3월 27일~8월 31일, 보건복지부 자료). 출처: <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}</small></section>
     </div>
-    ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구의 독거노인. 전국 조사에서 독거노인의 ${EVIDENCE_PLUS.survey.difficulty[0]}%가 생활에 어려움이 있다고 답했습니다(2023년)</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스에 본인 수령과 사후 확인 기록을 추가합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월 제안 기준. ${pctEvidence(v.direct,v.total)}를 직접 생활지원에 씁니다</dd></div></dl>`;})()}
     <section class="landing-gap4 landing-run" aria-labelledby="runT"><h2 id="runT">하던 전화와 방문에<br><em>확인 한 단계</em>를 더합니다</h2>
       <p>새 방문 사업을 따로 만들지 않습니다. 어르신은 앱을 쓰지 않고 평소처럼 전화나 방문으로 답하시면 됩니다.</p>
       <ol>${[["준비 6주","실무자 5~8명이 먼저 써 보고, 어르신 10~20명과 4주간 시범 운영"],[`본사업 ${PLAN_DEFAULT.months}개월`,`어르신 ${PLAN_DEFAULT.participants}명을 담당자 ${PLAN_DEFAULT.staff}명이 주 ${PLAN_DEFAULT.visitsPerWeek}회 확인`],["마친 뒤","효과와 업무 부담을 공개하고 다른 기관에 넓힐지 결정"]].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>
