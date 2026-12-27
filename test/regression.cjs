@@ -401,6 +401,12 @@ ok("심사위원 모드: #judge는 기존 업무 기록이 있어도 사업 소�
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`); const end = run(`caseResultHTML()`);
   assert.ok(end.includes('data-go="plan"') && end.includes('data-go="evaluation"'));
 });
+ok("이름을 바꾸기 전에 저장한 기록도 새 이름으로 열리고, 같은 이름이 두 사람에게 쓰이지 않음", () => {
+  const a = boot(); a.run(`save()`); const raw = a.mem.get("anbu_demo_v13").split("김영숙").join("김복순").split("이은주").join("이정민"); const b = boot({ stored: { anbu_demo_v13: raw } });
+  assert.equal(b.run(`D.P[0].name+D.staff[2].name`), "김영숙이은주"); assert.ok(!b.run(`JSON.stringify(D)`).includes("김복순"));
+  assert.equal(b.run(`new Set([...D.P,...D.staff].map(p=>p.name)).size`), 29);
+  b.run(`sitLoad("big")`); assert.equal(b.run(`new Set([...D.P,...D.staff].map(p=>p.name)).size`), 133);
+});
 ok("앱을 켜 둔 채 이틀이 지나도 확인 필요 건수가 늘지 않음", () => {
   const { run } = boot(); run(`D.me="s0";render()`); const n = run(`JSON.stringify(sitMetrics())`);
   run(`shiftDemoTime(D,-2*DAY);D.seedDay-=2*DAY`); assert.notEqual(run(`JSON.stringify(sitMetrics())`), n); run(`render()`); assert.equal(run(`JSON.stringify(sitMetrics())`), n);

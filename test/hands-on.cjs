@@ -9,7 +9,7 @@ const chk=async(id,kind,need)=>{const v=p.locator(`[data-chk="${id}"]:visible`);
 const sup=async(btn,fields,n=0)=>{await p.locator(`.card.sup button:has-text("${btn}"):visible`).nth(n).click();await W();for(const [k,v] of Object.entries(fields)){const e=p.locator('#'+k);if(!await e.isVisible())continue;(await e.evaluate(x=>x.tagName))==='SELECT'?await e.selectOption(v):await e.fill(v)}};
 const save=async()=>{const s=p.locator('#layer .btn.pri:visible');await s.last().click();await W();await ok()};
 const S={
-sos:[async()=>row('김복순','담당 인수'),async()=>{await click('[data-need="생필품"]');await click('.three [data-kind="call"]');await ok()},async()=>row('강금단','전화로 확인')],
+sos:[async()=>row('김영숙','담당 인수'),async()=>{await click('[data-need="생필품"]');await click('.three [data-kind="call"]');await ok()},async()=>row('강춘자','전화로 확인')],
 absent:[async()=>{for(const n of await ids('bad')){await ev(()=>{go('people')});await W();await click(`[data-q^="${n} "] , button:has-text("${n}")`);await p.selectOption('#ps-v','s2');await click('#ps-save');await ok()}},async()=>{for(const n of await ids('bad')){await row(n,'전화로 확인')}},async()=>{for(const n of await ids('hold'))await row(n,'입력 요청 기록')}],
 holiday:[async()=>{for(const n of (await ids('bad')).slice(2))await row(n,'전화로 확인')},async()=>{await chk('p0','miss');await chk('p1','miss')},async()=>{for(let i=9;i<15;i++)await chk('p'+i,'meet')}],
 cold:[async()=>{await click('[data-act="wx"]');await ok()},async()=>{for(let i=0;i<4;i++)await chk('p'+i,'call',i<3?'난방·냉방':'')},async()=>{for(let i=0;i<3;i++){await sup('검토 완료',{reqAmt:'100000'});await save()}for(let i=0;i<3;i++){await sup('지원기관 선택',{});await org('100000')}}],

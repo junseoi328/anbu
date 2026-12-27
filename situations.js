@@ -17,8 +17,8 @@ const sitAlert = pid => Object.entries(D.alerts).find(([, a]) => a.pid === pid &
 function sitBase(n = 24) {
   const x = seedData(); x.me = "s0"; x.alerts = {}; x.cases = []; x.log = []; x.feed = [];
   if (n > 24) {
-    const sur = [..."김이박최정강조윤장임"], giv = ["순자", "영자", "정숙", "춘자", "영순", "말순", "옥자", "길자", "병철", "영호", "복남", "종수"], dongs = syntheticDongAllocation(n);
-    x.staff = [x.staff[0], ...["박선영", "이정민", "최도윤", "한서진", "오지현", "문태호", "서유나", "배진우", "남가영", "홍민재", "신예린", "조은성"].map((name, i) => ({ ...x.staff[1], id: "s" + (i + 1), name, title: "생활지원사", role: "worker" }))];
+    const sur = [..."김이박최정강조윤장임"], giv = ["영숙", "정자", "순희", "영희", "정순", "명숙", "옥자", "경애", "영수", "종호", "광수", "영철"], dongs = syntheticDongAllocation(n);
+    x.staff = [x.staff[0], ...["박선영", "이은주", "최성호", "한지영", "오미숙", "문정호", "서현주", "배경희", "남은경", "홍성민", "신혜정", "조영미"].map((name, i) => ({ ...x.staff[1], id: "s" + (i + 1), name, title: "생활지원사", role: "worker" }))];
     x.P = Array.from({ length: n }, (_, i) => ({ ...x.P[i % 24], id: "p" + i, name: sur[i % 10] + giv[Math.floor(i / 10)], code: `${"가나다"[i % 3]}-${String(i + 1).padStart(3, "0")}`, dong: dongs[i], vid: "s" + (i % 12 + 1), hist: [], nbr: [], consents: defaultConsents(false) }));
     x.R = [];
   }
@@ -40,16 +40,16 @@ const sitGo = (v, f) => () => { if (f) supF = f; if (v === "alerts") ibx = { q: 
 const sitPerson = pid => () => personSheet(pid);
 
 const SITS = [
-  { k: "sos", t: "어르신이 도움을 요청함", w: "김복순 어르신은 20분 전, 입원 중인 강금단 어르신은 5분 전에 눌렀습니다", r: "본인 요청 2건을 직접 확인하고 생필품 지원 1건 등록", d: "김복순 어르신이 20분 전, 입원으로 방문을 쉬는 강금단 어르신이 5분 전에 '도움이 필요해요'를 눌렀습니다.",
+  { k: "sos", t: "어르신이 도움을 요청함", w: "김영숙 어르신은 20분 전, 입원 중인 강춘자 어르신은 5분 전에 눌렀습니다", r: "본인 요청 2건을 직접 확인하고 생필품 지원 1건 등록", d: "김영숙 어르신이 20분 전, 입원으로 방문을 쉬는 강춘자 어르신이 5분 전에 '도움이 필요해요'를 눌렀습니다.",
     make() { const x = sitBase(); sitSelf(x, "p0", 20); sitSelf(x, "p5", 5); x.P[5].pause = { from: ago(3), to: ago(-4), reason: "입원" }; return x; },
     steps: [
-      { t: "김복순 어르신 요청의 담당 인수", h: "이름을 열고 '담당 인수'를 누릅니다", go: sitGo("alerts"), run() { sitTap({ accept: sitAlert("p0")[0] }); }, ok: () => Object.values(D.alerts).some(a => a.pid === "p0" && a.events.some(e => e.type === "accepted")) },
+      { t: "김영숙 어르신 요청의 담당 인수", h: "이름을 열고 '담당 인수'를 누릅니다", go: sitGo("alerts"), run() { sitTap({ accept: sitAlert("p0")[0] }); }, ok: () => Object.values(D.alerts).some(a => a.pid === "p0" && a.events.some(e => e.type === "accepted")) },
       { t: "통화로 직접 확인하고 생필품 지원 요청 등록", h: "복지 수요에서 '생필품'을 고르고 '통화'를 누릅니다", go() { go("visit"); checkSheet("p0"); }, run() { sitCall("p0", "call", [], ["생필품"]); }, ok: () => sitJ("p0").st === "ok" && D.cases.some(c => c.pid === "p0" && c.cat === "생필품") },
-      { t: "방문을 쉬는 강금단 어르신 요청도 확인", h: "이름을 열고 '전화로 확인'을 누릅니다", go: sitGo("alerts"), run() { sitCall("p5"); }, ok: () => sitJ("p5").st === "pause" && !sitJ("p5").selfHelp }] },
+      { t: "방문을 쉬는 강춘자 어르신 요청도 확인", h: "이름을 열고 '전화로 확인'을 누릅니다", go: sitGo("alerts"), run() { sitCall("p5"); }, ok: () => sitJ("p5").st === "pause" && !sitJ("p5").selfHelp }] },
   { k: "absent", t: "담당자가 갑자기 쉼", w: "생활지원사 1명의 기록이 8일째 없습니다. 맡은 어르신은 7명입니다", r: "5명을 다른 담당자에게 넘기고 우선 확인 5명에서 0명", d: "박선영 생활지원사의 방문 기록이 8일째 없습니다. 담당 7명 가운데 2명은 이틀 전 동료가 대신 만났습니다.",
     make() { const x = sitBase(); x.P.filter(p => p.vid === "s1").forEach((p, i) => i < 5 ? sitLast(x, p.id, 8) : sitLast(x, p.id, 2, 0, "s2")); x.R = x.R.filter(r => !(r.vid === "s1" && r.t > ago(8) + 20 * 36e5)); return x; },
     steps: [
-      { t: "8일째 확인이 없는 5명을 이정민에게 인계", h: "이름을 열고 담당자를 '이정민'으로 바꿔 저장합니다", go: () => { pf = "bad"; pq = ""; go("people"); }, run() { D.P.filter(p => p.vid === "s1" && judge(p).days >= 8).forEach(p => moveOwner(p, "s2")); }, ok: () => D.P.filter(p => p.vid !== "s1" && p.hist.some(h => h.from === "s1" && h.t > today0())).length >= 5 },
+      { t: "8일째 확인이 없는 5명을 이은주에게 인계", h: "이름을 열고 담당자를 '이은주'로 바꿔 저장합니다", go: () => { pf = "bad"; pq = ""; go("people"); }, run() { D.P.filter(p => p.vid === "s1" && judge(p).days >= 8).forEach(p => moveOwner(p, "s2")); }, ok: () => D.P.filter(p => p.vid !== "s1" && p.hist.some(h => h.from === "s1" && h.t > today0())).length >= 5 },
       { t: "인계받은 5명에게 안부 전화", h: "이름을 열고 '전화로 확인'을 누릅니다", go: sitGo("alerts"), run() { D.P.filter(p => judge(p).st === "bad").forEach(p => sitCall(p.id)); }, ok: () => !sitIs("bad").length },
       { t: "남은 2명은 기록 누락인지 확인하도록 입력 요청", h: "이름을 열고 '입력 요청 기록'을 누릅니다", go: sitGo("alerts"), run() { sitIs("hold").forEach(p => sitTap({ done: sitAlert(p.id)[0] + "|담당자에게 입력 요청" })); }, ok: () => { const h = sitIs("hold"); return !sitIs("bad").length && h.every(p => sitAlert(p.id)?.[1].progress); } }] },
   { k: "holiday", t: "연휴 뒤 연락이 밀림", w: "9명은 5일째, 6명은 3일째 연락이 없고 2명은 어제 전화를 안 받았습니다", r: "확인이 밀린 15명에서 계속 부재인 2명만 남김", d: "연휴로 5일 동안 연락하지 못한 어르신이 9명, 3일 동안 연락하지 못한 어르신이 6명입니다. 이 가운데 2명은 어제 전화를 받지 않았습니다.",
@@ -70,7 +70,7 @@ const SITS = [
       { t: "10건의 요청 금액 검토", h: "'검토 완료'에서 요청 금액을 적습니다. 이동 지원은 3만 원, 나머지는 5만 원 정도로 적으면 됩니다", go: sitGo("support", "open"), run() { D.cases.forEach(c => sitTap({ supnext: c.id }, { reqAmt: c.cat === "이동 지원" ? "30000" : "50000", go: 1 })); }, ok: () => D.cases.every(c => c.stage !== 0) },
       { t: "기관이 있는 8건 연계", h: "'지원기관 선택'에서 기관과 금액을 정합니다", go: sitGo("support", "open"), run() { D.cases.filter(c => c.cat !== "이동 지원").forEach(c => sitLink(c, 50000, 50000)); }, ok: () => D.cases.filter(c => c.stage >= 2).length === 8 },
       { t: "이동 지원 2건은 사유를 남기고 종결 (요청 금액이 남은 수요로 집계)", h: "'지원하지 못함'에서 사유를 고릅니다", go: sitGo("support", "open"), run() { D.cases.filter(c => c.cat === "이동 지원").forEach(c => sitTap({ failsave: c.id }, { whyCode: "unable", whyNote: "" })); }, ok: () => { const m = D.cases.filter(c => c.cat === "이동 지원"); return m.every(c => c.stage < 0 && c.fail) && supportKPI(D.cases).needSum === m.reduce((a, c) => a + (c.reqAmt || 0), 0); } }] },
-  { k: "refuse", t: "산 물품을 받지 않겠다고 함", w: "6만 원어치를 산 뒤 거절했고, 다른 1건은 본인이 받았는지 모릅니다", r: "환불 2만 원을 빼고 실제 쓴 돈 4만 원으로 정리", d: "6만 원어치 생필품을 샀지만 김복순 어르신이 거절했습니다. 이점례 어르신의 물품은 이웃에게서만 받았다고 들었습니다.",
+  { k: "refuse", t: "산 물품을 받지 않겠다고 함", w: "6만 원어치를 산 뒤 거절했고, 다른 1건은 본인이 받았는지 모릅니다", r: "환불 2만 원을 빼고 실제 쓴 돈 4만 원으로 정리", d: "6만 원어치 생필품을 샀지만 김영숙 어르신이 거절했습니다. 이정자 어르신의 물품은 이웃에게서만 받았다고 들었습니다.",
     make() { const x = sitBase(); sitNeed(x, "f0", "p0", "생필품", "생활 물품 부족", 3, { reqAmt: 80000, decideAmt: 60000, fundAmt: 60000 }); sitNeed(x, "f1", "p1", "생필품", "세제와 휴지 부족", 3, { reqAmt: 50000, decideAmt: 50000, fundAmt: 50000 }); return x; },
     steps: [
       { t: "거절 기록: 지출 6만 원, 환불 2만 원", h: "'수령 거절·미수령'에서 거절과 환불 금액을 적습니다", go: sitGo("support", "recv"), run() { sitTap({ failsave: "f0" }, { whyCode: "refuse", whyNote: "", whySpent: "60000", whyRefund: "20000" }); }, ok: () => { const m = caseMoney(sitCase("f0")); return m.state === "refused" && m.net === 40000 && m.need === 0; } },
@@ -80,8 +80,8 @@ const SITS = [
     make() { const x = sitBase(); [0, 1].forEach(i => sitNeed(x, "g" + i, "p" + i, "생필품", "생활 물품 부족", 2, { reqAmt: 80000, decideAmt: 60000 })); return x; },
     steps: [
       { t: "두 건의 지원 제공과 본인 수령 기록", h: "'지원 제공 기록'에 이어 '본인 수령 확인'을 누릅니다", go: sitGo("support", "open"), run() { ["g0", "g1"].forEach(id => { sitTap({ paysave: id + "|0" }, { payReq: "", payFund: "60000", payInk: "0", payWhy: "", payProof: "1" }); sitTap({ supnext: id }, { recvBy: "visit", go: 1 }); }); }, ok: () => D.cases.every(c => c.stage >= 4) },
-      { t: "김복순 어르신: 이웃 나눔 2만 원으로 해결", h: "'사후 확인 기록'에서 해결과 이웃 나눔 2만 원을 적습니다", go: sitGo("support", "follow"), run() { sitTap({ followsave: "g0" }, { folRes: "1", folNote: "이웃 나눔으로 모두 채움", folGap: "ext", folExt: "20000" }); }, ok: () => { const m = caseMoney(sitCase("g0")); return m.state === "solved" && m.need === 0; } },
-      { t: "이점례 어르신: 미해결, 2만 원이 남은 수요로 집계", h: "'사후 확인 기록'에서 미해결로 적습니다", go: sitGo("support", "follow"), run() { sitTap({ followsave: "g1" }, { folRes: "0", folNote: "물품이 더 필요함", folGap: "", folExt: "" }); }, ok: () => supportKPI(D.cases).needSum === 20000 }] },
+      { t: "김영숙 어르신: 이웃 나눔 2만 원으로 해결", h: "'사후 확인 기록'에서 해결과 이웃 나눔 2만 원을 적습니다", go: sitGo("support", "follow"), run() { sitTap({ followsave: "g0" }, { folRes: "1", folNote: "이웃 나눔으로 모두 채움", folGap: "ext", folExt: "20000" }); }, ok: () => { const m = caseMoney(sitCase("g0")); return m.state === "solved" && m.need === 0; } },
+      { t: "이정자 어르신: 미해결, 2만 원이 남은 수요로 집계", h: "'사후 확인 기록'에서 미해결로 적습니다", go: sitGo("support", "follow"), run() { sitTap({ followsave: "g1" }, { folRes: "0", folNote: "물품이 더 필요함", folGap: "", folExt: "" }); }, ok: () => supportKPI(D.cases).needSum === 20000 }] },
   { k: "big", t: "어르신 120명, 담당자 12명", w: "12명은 6일째, 18명은 3일째 확인하지 못했습니다", r: "확인이 밀린 30명을 모두 확인해 0명", d: "규모가 큰 기관의 하루입니다. 12명은 6일째, 18명은 3일째 확인하지 못했습니다.",
     make() { const x = sitBase(120); for (let i = 0; i < 12; i++) sitLast(x, "p" + i * 9, 6); for (let i = 0; i < 18; i++) sitLast(x, "p" + (i * 6 + 1), 3); return x; },
     steps: [

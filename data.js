@@ -19,11 +19,11 @@ const RES = [
   { id: "r7", name: "(가상) 나래 행정복지센터", cat: "기타 생활지원", area: "전 지역", desc: "긴급복지·급여 상담", cond: "기관 판단", avail: 1 },
 ];
 const STAFF = [
-  { id: "s0", name: "김하늘", role: "admin", title: "사회복지사 (관리자)", hours: 10 },
+  { id: "s0", name: "김미경", role: "admin", title: "사회복지사 (관리자)", hours: 10 },
   { id: "s1", name: "박선영", role: "worker", title: "생활지원사", hours: 30 },
-  { id: "s2", name: "이정민", role: "worker", title: "생활지원사", hours: 30 },
-  { id: "s3", name: "최도윤", role: "volunteer", title: "봉사자", hours: 8 },
-  { id: "s4", name: "한서진", role: "volunteer", title: "봉사자", hours: 6 },
+  { id: "s2", name: "이은주", role: "worker", title: "생활지원사", hours: 30 },
+  { id: "s3", name: "최성호", role: "volunteer", title: "봉사자", hours: 8 },
+  { id: "s4", name: "한지영", role: "volunteer", title: "봉사자", hours: 6 },
 ];
 
 /* 예시 데이터 만들기: 대상자 24명, 최근 45일 방문 기록. 이름 대신 가명 코드 */
@@ -31,7 +31,7 @@ function seedData() {
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const dongs = syntheticDongAllocation(24);
   // 체험판 이름은 모두 지어낸 이름(가명)
-  const names = ["김복순","이점례","박말임","최순이","정분례","강금단","조판순","윤옥분","장귀례","임순덕","한봉녀","오막례","서춘자","신갑순","권필례","황명자","안끝순","송덕순","김덕배","이춘식","박만석","최용팔","정판돌","강학수"];
+  const names = ["김영숙","이정자","박순자","최정순","정옥순","강춘자","조영순","윤경자","장순옥","임정숙","한명자","오금자","서영희","신정애","권순희","황영애","안정희","송경숙","김종수","이영호","박상철","최병호","정재식","강성수"];
   const workers = ["s1", "s2", "s3", "s4"];
   // [마지막 직접 확인 일수, 그 뒤 연속 부재 횟수]: 위험·주의 사례가 첫 화면에 보이게
   const plan = [[7,3],[5,1],[4,0],[3,2],[2,1],[0,0],[1,0],[0,0],[2,0],[1,0],[0,0],[1,0],[6,2],[0,0],[1,0],[2,0],[0,0],[1,0],[3,0],[0,0],[1,0],[2,0],[0,0],[1,0]];
@@ -50,7 +50,7 @@ function seedData() {
     }
     for (let k = 0; k < miss; k++) R.push({ id: "r" + R.length, pid: id, vid, t: ago(Math.max(0, last - 1 - k)) + 15 * 36e5, kind: "miss", note: "" });
   });
-  // 봉사자 한서진: 최근 9일 기록이 끊김 → 입력 누락 의심(판정 보류) 사례
+  // 봉사자 한지영: 최근 9일 기록이 끊김 → 입력 누락 의심(판정 보류) 사례
   const keep = R.filter(r => !(r.vid === "s4" && r.t > ago(9)));
   // 입원으로 방문 중지 1건
   
@@ -94,7 +94,7 @@ function seedData() {
   return {
     v: 13, fresh: true, seedDay: today0(), staff: STAFF.map(s => ({ ...s, q: s.role === "admin" ? {} : Object.fromEntries(QS.slice(0, Math.floor(new Date().getMonth() / 3) + 1).slice(s.id === "s4" ? -1 : -2).map(q => [q, s.id === "s3" ? "연희동" : ""])) })), P, R: keep,
     rules: { warnMiss: 2, warnDays: 3, badDays: 5, holdDays: 7 },
-    alerts: AH, cases: C, feed: [], intakes: [], log: [{ t: ago(12) + 10 * 36e5, who: "s0", msg: `${P[4].name} 어르신 담당을 최도윤 → 박선영으로 변경` }],
+    alerts: AH, cases: C, feed: [], intakes: [], log: [{ t: ago(12) + 10 * 36e5, who: "s0", msg: `${P[4].name} 어르신 담당을 최성호 → 박선영으로 변경` }],
     notice: [
       { id: "n0", t: ago(1) + 9 * 36e5, by: "s0", pin: true, title: "한파 기간 방문 때 난방 꼭 확인해 주세요", body: "이번 주 최저기온이 영하로 내려갑니다.\n방문하시면 보일러가 켜져 있는지, 전기장판을 너무 높게 쓰시지 않는지 함께 봐 주세요.\n난방비 지원이 필요한 분은 기록 메모에 '생활 물품 지원 필요'로 남겨 주시면 됩니다." },
       { id: "n1", t: ago(4) + 14 * 36e5, by: "s0", title: "다음 달 봉사자 교육 일정 안내", body: "다음 달 첫째 주 수요일 오후 2시, 복지관 2층에서 안부 방문 교육이 있습니다.\n처음 오시는 봉사자분은 꼭 참석해 주세요." },
@@ -115,6 +115,12 @@ function setConsent(p, key, on) {
   if (key === "program") p.consents.endedAt = on ? null : Date.now();
   return true;
 }
+/* v63에서 바꾼 체험용 이름: 이 기기에 저장해 둔 가상 기록과 받은 백업에도 적용한다 */
+const NAME_V63 = "김복순>김영숙 이점례>이정자 박말임>박순자 최순이>최정순 정분례>정옥순 강금단>강춘자 조판순>조영순 윤옥분>윤경자 장귀례>장순옥 임순덕>임정숙 한봉녀>한명자 오막례>오금자 서춘자>서영희 신갑순>신정애 권필례>권순희 황명자>황영애 안끝순>안정희 송덕순>송경숙 김덕배>김종수 이춘식>이영호 박만석>박상철 최용팔>최병호 정판돌>정재식 강학수>강성수 김하늘>김미경 이정민>이은주 최도윤>최성호 한서진>한지영 오지현>오미숙 문태호>문정호 서유나>서현주 배진우>배경희 남가영>남은경 홍민재>홍성민 신예린>신혜정 조은성>조영미";
+function renameDemo(x) {
+  const s = JSON.stringify(x), m = NAME_V63.split(" ").map(p => p.split(">")).filter(([o]) => s.includes(o));
+  return m.length ? JSON.parse(m.reduce((t, [o, n]) => t.split(o).join(n), s)) : x;
+}
 /* 이전 형식(v12: consent 하나) → v13. 알 수 없는 형식이면 null */
 function migrate(x) {
   if (!x || !Array.isArray(x.P) || !Array.isArray(x.R)) return null;
@@ -123,7 +129,7 @@ function migrate(x) {
     Object.entries(x.alerts || {}).forEach(([k, a]) => { a.incidentId = a.incidentId || k; a.firstDetectedAt = a.firstDetectedAt || a.at; a.severityHistory = a.severityHistory || [{ st: a.st, at: a.at }]; a.events = a.events || [{ t: a.at, type: "detected", st: a.st }]; });
     x.v = 13;
   }
-  return x.v === 13 ? x : null;
+  return x.v === 13 ? renameDemo(x) : null;
 }
 let D, saveFailed = false;
 try { D = migrate(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}

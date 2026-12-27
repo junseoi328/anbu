@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261227-62", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261228-63", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -184,10 +184,10 @@ function handleLandingPreview(d) {
 }
 
 /* 첫 화면의 출석부. 칸을 누르면 도장이 찍힌다. 앞 단계를 확인해야 다음 칸이 열리는 순서와 거절 처리는 업무 화면과 같다. 저장하지 않는다 */
-const BOOK_COL = [["안부 확인", "확인"], ["지원 결정", "결정"], ["본인 수령", "수령"], ["문제 해결", "해결"]], BOOK_ROW = [["김복순", 4], ["이점례", 3], ["박말임", 2], ["최순이", 2], ["정분례", 1], ["강금단", 0]];
+const BOOK_COL = [["안부 확인", "확인"], ["지원 결정", "결정"], ["본인 수령", "수령"], ["문제 해결", "해결"]], BOOK_ROW = [["김영숙", 4], ["이정자", 3], ["박순자", 2], ["최정순", 2], ["정옥순", 1], ["강춘자", 0]];
 let book = null;
 const bookNew = () => { book = { n: BOOK_ROW.map(r => r[1]), last: null, pub: false }; };
-const bookNo = i => BOOK_ROW[i][0] === "최순이"; /* 받지 않겠다고 하신 분 */
+const bookNo = i => BOOK_ROW[i][0] === "최정순"; /* 받지 않겠다고 하신 분 */
 const bookEnd = i => bookNo(i) ? 3 : 4;
 function bookSay() {
   const left = book.n.reduce((a, n, i) => a + bookEnd(i) - n, 0);
@@ -971,7 +971,7 @@ function callsHTML() {
 }
 
 /* 화면 및 운영 기능 */
-const ASK_Q = ["오늘 누구 만나야 해?", "우선 확인할 분 누구야?", "김복순 어르신 어때?", "이번 달 몇 번 방문했어?", "처리 안 한 알림 몇 개야?", "살핌 체크 나온 분은?", "지원 요청 어떻게 돼 가?", "제일 오래 못 만난 분은?", "내 봉사 시간은?", "판정 기준이 뭐야?", "공지 뭐 있어?", "특보 모드야?", "동네별 몇 명이야?", "방문 중지인 분은?", "기록이 끊긴 담당자는?", "사진 없는 분은?", "PIN 잊어버렸어"];
+const ASK_Q = ["오늘 누구 만나야 해?", "우선 확인할 분 누구야?", "김영숙 어르신 어때?", "이번 달 몇 번 방문했어?", "처리 안 한 알림 몇 개야?", "살핌 체크 나온 분은?", "지원 요청 어떻게 돼 가?", "제일 오래 못 만난 분은?", "내 봉사 시간은?", "판정 기준이 뭐야?", "공지 뭐 있어?", "특보 모드야?", "동네별 몇 명이야?", "방문 중지인 분은?", "기록이 끊긴 담당자는?", "사진 없는 분은?", "PIN 잊어버렸어"];
 function askAnswer(q) {
   const js = judgeAll().filter(mine), nm = a => a.map(j => j.p.name).join(", ");
   const P = D.P.find(p => q.replace(/\s/g, "").includes(p.name));
