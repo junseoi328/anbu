@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261228-64", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261228-65", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -191,7 +191,7 @@ const bookNo = i => BOOK_ROW[i][0] === "최정순"; /* 받지 않겠다고 하�
 const bookEnd = i => bookNo(i) ? 3 : 4;
 function bookSay() {
   const left = book.n.reduce((a, n, i) => a + bookEnd(i) - n, 0);
-  if (book.pub) return "공개 통계는 <b>연결한 건수</b>까지 셉니다. 안부 출석부는 빗금 친 칸까지 기록합니다.";
+  if (book.pub) return "공개 통계는 <b>연결한 건수</b>까지 셉니다. 안부 출석부는 빗금 친 칸까지 기록합니다. 기관이 따로 남기는 기록은 이 통계에 나오지 않습니다.";
   if (!book.last) return `아직 확인하지 못한 칸이 <b>${left}개</b> 있습니다. 점선 칸을 눌러 도장을 찍어 보세요.`;
   const [i, c] = book.last, who = BOOK_ROW[i][0] + " 어르신";
   const t = c === 2 && bookNo(i) ? `${who}은 물품을 받지 않겠다고 하셨습니다. 거절로 기록하고, 산 물품값은 지출로 남깁니다.` : [`${who}과 통화해 생필품이 부족한 것을 확인했습니다.`, `${who}께 생필품 6만 원을 지원하기로 했습니다.`, `${who}께 직접 여쭤 받으신 것을 확인했습니다.`, `${who}의 생필품 문제가 해결된 것을 일주일 뒤 확인했습니다.`][c];
@@ -205,9 +205,9 @@ function bookHTML() {
     if (n === c && c < bookEnd(i)) return `<button class="seal-go" data-book="${i}" aria-label="${name} 어르신 ${BOOK_COL[c][0]} 도장 찍기"></button>`;
     return `<span class="seal-none">${bookNo(i) && n > 2 ? `<span aria-hidden="true">–</span>` : ""}<span class="sr-only">${bookNo(i) && n > 2 ? "해당 없음" : "확인 전"}</span></span>`; };
   return `<div class="book-head"><h2 id="bookT">출석부</h2><div class="book-sw" role="group" aria-label="보는 방식"><button data-bookv="0" aria-pressed="${!book.pub}">안부 출석부</button><button data-bookv="1" aria-pressed="${book.pub}">공개 통계</button></div></div>
-    <table class="${book.pub ? "pub" : ""}"><caption class="sr-only">가상 어르신 여섯 분의 확인 단계</caption><thead><tr><th scope="col">이름</th>${BOOK_COL.map(([t]) => `<th scope="col">${t.replace(" ", "<br>")}</th>`).join("")}</tr></thead>
-    <tbody>${BOOK_ROW.map(([n], i) => `<tr><th scope="row">${n}</th>${BOOK_COL.map((_, c) => `<td>${cell(i, c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
-    <p class="book-say" role="status">${bookSay()}</p><div class="book-foot"><small>모두 가상 인물과 기록입니다</small>${book.last ? `<button data-bookv="new">처음부터</button>` : ""}</div>`;
+    <table class="${book.pub ? "pub" : ""}"><caption class="sr-only">${book.pub ? "공개 통계에 있는 칸을 보여 주는 예시" : "가상 어르신 여섯 분의 확인 단계"}</caption><thead><tr><th scope="col">이름</th>${BOOK_COL.map(([t]) => `<th scope="col">${t.replace(" ", "<br>")}</th>`).join("")}</tr></thead>
+    <tbody>${BOOK_ROW.map(([n], i) => `<tr><th scope="row">${book.pub ? `어르신 ${i + 1}` : n}</th>${BOOK_COL.map((_, c) => `<td>${cell(i, c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <p class="book-say" role="status">${bookSay()}</p><div class="book-foot"><small>${book.pub ? "통계에 있는 칸을 보여 주는 예시입니다. 개인 기록이 아닙니다" : "모두 가상 인물과 기록입니다"}</small>${book.last ? `<button data-bookv="new">처음부터</button>` : ""}</div>`;
 }
 function handleBook(d) {
   if (d.book === undefined && d.bookv === undefined) return false;
@@ -253,7 +253,7 @@ function loginHTML() {
       <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T"><em>받으셨는지, 해결됐는지</em><br>끝까지 확인합니다</h2>
         <p>통합돌봄은 어르신께 의료, 요양, 생활지원을 연결하는 제도입니다. 안부 출석부는 연결한 뒤의 전달, 수령, 해결을 이어서 기록합니다.</p>
         <table><caption class="sr-only">안부 출석부가 기록하는 내용과 통합돌봄 공개 통계</caption><thead><tr><th scope="col">단계</th><th scope="col">안부 출석부의 기록</th><th scope="col">공개 통계</th></tr></thead><tbody>${[["서비스 연결","지원 결정과 금액",`${fmtNum(EVIDENCE_PLUS.linkage.services)}건`],["전달","전달한 날과 지출액","집계 없음"],["본인 수령","본인에게 직접 확인","집계 없음"],["문제 해결","일주일 뒤 해결 여부","집계 없음"]].map(([t,u,v])=>`<tr><th scope="row">${t}</th><td>${u}</td><td>${v}</td></tr>`).join("")}</tbody></table>
-        <small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수(2026년 3월 27일~8월 31일, 보건복지부 자료). 출처: <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}</small></section>
+        <small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수(2026년 3월 27일~8월 31일, 보건복지부 자료). 출처: <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}. 기관이 따로 남기는 수령 기록은 이 통계에 나오지 않으며, 준비 6주 동안 먼저 조사합니다.</small></section>
     </div>
     <section class="landing-gap4 landing-run" aria-labelledby="runT"><h2 id="runT">하던 전화와 방문에<br><em>확인 한 단계</em>를 더합니다</h2>
       <p>새 방문 사업을 따로 만들지 않습니다. 어르신은 앱을 쓰지 않고 평소처럼 전화나 방문으로 답하시면 됩니다.</p>
