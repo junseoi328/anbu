@@ -1,7 +1,7 @@
 /* 사업 요약(인쇄용) — 웹의 계산 결과를 그대로 읽어 제안서와 숫자가 어긋나지 않게 한다.
    실측하지 않은 값은 '목표' 또는 '미측정'으로만 표시한다. */
 function summaryHTML(){
- const p=plan,v=calculatePlan(p),c=planChecks(p),w=c.w,d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey,m=EVIDENCE_PLUS.maker;
+ const p=plan,v=calculatePlan(p),c=planChecks(p),w=c.w,d0=PUBLIC_DATA.district,s=EVIDENCE_PLUS.survey;
  const eo=engineFromPlan(),sw=sweepStrategies(eo,ENGINE_SEEDS),pc=x=>Math.round(x*100)+"%",t=districtTotals(d0.dongs),b=typeof EXPERIMENTS!=="undefined"?Object.values(EXPERIMENTS.bands):null;
  return `<article class="summary-doc">
  <header class="summary-head"><p class="summary-kicker">독거노인 돌봄 배분사업 제안</p><h1>안부 출석부</h1><p class="summary-one">홀로 사는 어르신의 안부를 확인하고, 필요한 지원의 본인 수령과 문제 해결까지 기록하는 돌봄 배분사업</p><button class="btn pri summary-print" data-print>인쇄 또는 PDF 저장</button></header>
@@ -37,7 +37,6 @@ function summaryHTML(){
   <li>기관 협약, 실무자 시험, 어르신 실증은 진행 전입니다(실무자 시험 0명). 협약 전에는 실제 개인정보를 수집하지 않습니다.</li>
   <li>협력 기관 2곳, 담당자 ${p.staff}명의 근무시간, 준비 6주의 비용, 서버 운영 담당자는 확보 전입니다. 확보하지 못하면 인원을 ${PLAN_PRESETS.find(x=>x.k==="small").p.participants}명 이내로 줄이거나 1단계에서 종료합니다.</li>
   <li>기관용 시스템은 별도로 개발했습니다. 로그인, 권한, 변경 이력, 자료 파기를 모의 서버에서 시험했으며 실제 운영한 적은 없습니다. 운영 전에 협약, 개인정보 처리위탁 계약, 동의 절차, 기관 승인이 필요합니다.</li></ul></section>
- <section><h2>7. 제안자</h2><p>제안자는 대학 테니스 동아리의 출석과 운영 규칙을 관리하는 웹앱 STROKE를 동료와 함께 개발해 2026년 가을학기에 운영했습니다. 부원 ${m.people}명의 훈련 ${m.trainings}회, 출석 ${fmtNum(m.records)}건을 관리했고 ${m.award}(${m.field} 분야)을 받았습니다. 동아리를 운영하며 겪은 계산 오류, 예외 처리, 운영진 교체 문제를 확인 이유 표시, 일시 중지, 인수인계 기능에 반영했습니다. 안부 출석부는 STROKE와 별도로 개발한 서비스입니다.</p></section>
  <details class="judge-more screen-only"><summary>업무 배정 방식 비교 <small>모의 계산</small></summary><p>3일 업무 ${eo.n}건, 담당 ${eo.workers}명, 1일 ${eo.hours}시간, 10회 반복 평균(가상 업무)입니다.</p>
   <table class="summary-table"><thead><tr><th>방식</th><th>기한 내 배정</th><th>본인 요청 기한 내</th></tr></thead><tbody>${[sw[0],sw.at(-1)].map(r=>`<tr><td>${r.label}</td><td class="num">${pc(r.onTime.mean)}</td><td class="num">${pc(r.selfHelpOnTime.mean)}</td></tr>`).join("")}</tbody></table>
   ${b?`<p>인력이 부족한 조건에서 전체 배정률은 접수순 ${pc(b[2].fifo.mean)}, 적응형 ${pc(b[2].adaptive.mean)}이고 본인 요청 배정률은 접수순 ${pc(b[2].fifo.self)}, 적응형 ${pc(b[2].adaptive.self)}입니다. 배정 방식은 담당자가 비교해 선택합니다.</p>`:""}</details>

@@ -401,11 +401,20 @@ ok("심사위원 모드: #judge는 기존 업무 기록이 있어도 사업 소�
   run(`caseState={node:"start",r:{},log:[]};[0,0,0,1,0,0].forEach(i=>caseChoose(i))`); const end = run(`caseResultHTML()`);
   assert.ok(end.includes('data-go="plan"') && end.includes('data-go="evaluation"'));
 });
-ok("첫 화면 제안자 구역: STROKE의 동아리 기록을 안부 출석부의 실적으로 읽히지 않게 구분하고 학교 이름은 넣지 않음", () => {
-  const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`), i = h.indexOf("landing-maker"), m = h.slice(i, h.indexOf("</section>", i));
-  assert.ok(i > 0 && ["76명", "189회", "1,755건", "대학부 금상", "별도로 만든 서비스이며 사업 실적은 아직 없습니다", "예시 데이터"].every(t => m.includes(t)));
-  assert.ok(!/KAIST/.test(h) && !h.replace(m, "").includes("STROKE"), "제안자 구역 밖에는 쓰지 않음");
-  const src = m.match(/<img src="([^"]+)"/)[1]; assert.ok(require("fs").statSync(require("path").join(process.argv[2] || ".", src)).size < 60000 && /alt="STROKE 홈 화면/.test(m));
+ok("앱을 켜 둔 채 이틀이 지나도 확인 필요 건수가 늘지 않음", () => {
+  const { run } = boot(); run(`D.me="s0";render()`); const n = run(`JSON.stringify(sitMetrics())`);
+  run(`shiftDemoTime(D,-2*DAY);D.seedDay-=2*DAY`); assert.notEqual(run(`JSON.stringify(sitMetrics())`), n); run(`render()`); assert.equal(run(`JSON.stringify(sitMetrics())`), n);
+});
+ok("상황 카드: 8가지 모두 상황·결과·단계별 누를 단추를 적고, 적은 단추 이름이 실제 화면에 있음", () => {
+  const { run } = boot(), src = ["app.js", "data.js", "enhancements.js"].map(f => require("fs").readFileSync(require("path").join(process.argv[2] || ".", f), "utf8")).join("");
+  const S = JSON.parse(run(`JSON.stringify(SITS.map(s=>({k:s.k,w:s.w,r:s.r,h:s.steps.map(x=>x.h)})))`));
+  for (const s of S) { assert.ok(s.w && s.r && s.h.length === 3 && s.h.every(Boolean), s.k); for (const h of s.h) for (const [, q] of h.matchAll(/'([^']+)'/g)) assert.ok(src.includes(q) || q === "전해 들음" && src.includes("전해 들음"), s.k + ": " + q); }
+});
+ok("첫 화면 운영 순서와 목표: 사업 요약과 같은 값이고 측정 전임을 밝힘. 동아리 이야기와 학교 이름은 어디에도 없음", () => {
+  const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`), i = h.indexOf("landing-run"), m = h.slice(i, h.indexOf("</section>", i));
+  assert.ok(i > 0 && ["준비 6주", "본사업 6개월", "90명", "담당자 8명", "주 2회", "80% 이상", "30% 감소", "30% 단축", "5% 이하", "아직 측정한 값이 아닙니다"].every(t => m.includes(t)));
+  run(`setJudge(true);go("summary")`); const s = run(`document.getElementById("app").innerHTML`);
+  assert.ok(["30% 감소", "30% 단축", "80% 이상", "5% 이하", "준비 6주", "10~20명", "5~8명"].every(t => s.includes(t)) && !/STROKE|K-AWARDS|KAIST/.test(h + s));
 });
 ok("첫 화면: 기존 사업 비교·통계 근거·확장 계획은 접고, 확장은 이번 제안 범위 밖으로 표시 · 업무 필터 2×2용 표시", () => {
   const { run } = boot(); run(`D.me=null;view="home";render()`); const h = run(`document.getElementById("app").innerHTML`);

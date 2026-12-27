@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261226-61", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261227-62", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -255,12 +255,11 @@ function loginHTML() {
         <small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수(2026년 3월 27일~8월 31일, 보건복지부 자료). 출처: <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}</small></section>
     </div>
     ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구의 독거노인. 전국 조사에서 독거노인의 ${EVIDENCE_PLUS.survey.difficulty[0]}%가 생활에 어려움이 있다고 답했습니다(2023년)</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스에 본인 수령과 사후 확인 기록을 추가합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월 제안 기준. ${pctEvidence(v.direct,v.total)}를 직접 생활지원에 씁니다</dd></div></dl>`;})()}
-    <section class="landing-gap4 landing-maker" aria-labelledby="makerT"><h2 id="makerT">STROKE를 만들어<br><em>한 학기 운영</em>했습니다</h2>
-      <p>대학 테니스 동아리의 출석과 운영 규칙을 관리하는 웹앱입니다. 안부 출석부 제안자가 동료와 함께 만들었고, 2026 <span class="nw">K-AWARDS</span> 대학부 금상을 받았습니다.</p>
-      <dl class="maker-nums"><div><dt>부원</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.people)}명</dd></div><div><dt>훈련</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.trainings)}회</dd></div><div><dt>출석 기록</dt><dd>${fmtNum(EVIDENCE_PLUS.maker.records)}건</dd></div></dl>
-      <figure><img src="stroke.webp" srcset="stroke-s.webp 420w, stroke.webp 720w" sizes="(min-width:900px) 296px, 240px" width="720" height="1052" loading="lazy" alt="STROKE 홈 화면. 불참 신청, 출석 체크, 경고와 벌금 단추 아래에 이번 학기 출석 시간 28시간, 경고 0건, 면제권 1개가 표시됩니다"><figcaption>STROKE 화면(예시 데이터)</figcaption></figure>
-      <table><thead><tr><th scope="col">동아리에서 겪은 일</th><th scope="col">안부 출석부에 넣은 기능</th></tr></thead><tbody>${[["엑셀 수식이 깨져 다른 사람에게 경고가 감","확인할 이유를 함께 표시하고 담당자가 결정"],["시험이나 부상으로 쉬는 부원이 계속 생김","입원 등으로 쉬는 기간을 일시 중지로 기록"],["운영진이 바뀌면 처음부터 다시 배움","담당이 바뀌어도 첫 발견과 조치 기록을 유지"]].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
-      <small>2026년 가을학기 동아리 기록입니다. 안부 출석부는 별도로 만든 서비스이며 사업 실적은 아직 없습니다. <span class="nw">K-AWARDS는</span> ${EVIDENCE_PLUS.maker.host}가 주최하며, 수상 분야는 ${EVIDENCE_PLUS.maker.field}입니다.</small></section>
+    <section class="landing-gap4 landing-run" aria-labelledby="runT"><h2 id="runT">하던 전화와 방문에<br><em>확인 한 단계</em>를 더합니다</h2>
+      <p>새 방문 사업을 따로 만들지 않습니다. 어르신은 앱을 쓰지 않고 평소처럼 전화나 방문으로 답하시면 됩니다.</p>
+      <ol>${[["준비 6주","실무자 5~8명이 먼저 써 보고, 어르신 10~20명과 4주간 시범 운영"],[`본사업 ${PLAN_DEFAULT.months}개월`,`어르신 ${PLAN_DEFAULT.participants}명을 담당자 ${PLAN_DEFAULT.staff}명이 주 ${PLAN_DEFAULT.visitsPerWeek}회 확인`],["마친 뒤","효과와 업무 부담을 공개하고 다른 기관에 넓힐지 결정"]].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>
+      <table><thead><tr><th scope="col">무엇으로 평가하나</th><th scope="col">목표</th></tr></thead><tbody>${[["본인 수령을 확인한 비율","80% 이상"],["5일 넘게 확인이 끊긴 어르신","30% 감소"],["신호 뒤 첫 조치까지 걸린 시간","30% 단축"],["안부 확인 기록 누락률","5% 이하"]].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
+      <small>목표이며 아직 측정한 값이 아닙니다. 같은 참여자의 처음 4주와 마지막 4주를 비교합니다.</small></section>
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">자료 더 보기</h2></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄, 응급안전안심, 통합돌봄과 비교</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
     <section class="landing-gap" aria-label="기존 사업과 무엇이 다른가">
@@ -604,7 +603,7 @@ function alertsHTML(js) {
       <div class="ibx-selects"><label>담당자<select data-ibxsel="owner"><option value="all">전체</option>${owners.map(o => `<option value="${o}" ${f.owner === o ? "selected" : ""}>${esc(staff(o).name)}</option>`).join("")}</select></label>
         <label>지역<select data-ibxsel="dong"><option value="all">전체</option>${dongs.map(o => `<option value="${esc(o)}" ${f.dong === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label></div></details>
     </div>
-    <div class="list ibx-list">${list.map(row).join("")}<div class="empty" id="ibqEmpty" ${list.length ? "hidden" : ""}>조건에 맞는 업무가 없습니다.</div></div>`;
+    <div class="list ibx-list">${list.map(row).join("")}<div class="empty" id="ibqEmpty" ${list.length ? "hidden" : ""}>${sos.length && !ibx.q ? "본인 도움 요청 말고 다른 업무는 없습니다." : "조건에 맞는 업무가 없습니다."}</div></div>`;
 }
 const EVT = { detected: "발견", escalated: "단계 상향", changed: "판정 변경", lapsed: "신호 해제(직접 확인 아님)", progress: "진행", accepted: "담당 인수", reassigned: "담당 변경", review: "재검토 요청", resolved: "직접 확인으로 종료" };
 function doneAlert(k,txt){
@@ -1012,6 +1011,7 @@ function askSheet(q) {
 const TABS = [["home", "홈", "home"], ["visit", "방문", "visit"], ["people", "대상자", "people"], ["alerts", "확인 필요", "alert"], ["more", "더보기", "more"]];
 const SUBVIEWS = { intro: "more", report: "more", rules: "more", log: "more", guide: "more", support: "more", accounts: "more", facts: "more", tips: "more", calls: "more", region:"more", tour:"more", intake:"more", evidence:"more", plan:"more", evaluation:"more", field:"more", lab:"more", handover:"more", geo:"more", summary:"more", caremap:"more", trial:"more", datacheck:"more", situations:"home", nation:"more", natsum:"nation" };
 function render() {
+  if (refreshDemoDates(D)) save(); /* 앱을 켜 둔 채 날이 바뀌면 가상 기록도 함께 옮긴다 */
   const app = document.getElementById("app");
   document.querySelector?.('meta[name="theme-color"]')?.setAttribute?.("content",document.documentElement.dataset.theme==="dark"?"#191817":"#f8f8f5");
   if (view === "judge") setJudge(true);
@@ -1159,6 +1159,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeSheet();
   if (loginPick && loginPick !== "__about__" && (!D.me || view === "intro" || view === "judge")) { if (/^\d$/.test(e.key)) document.querySelector(`[data-key="${e.key}"]`)?.click(); if (e.key === "Backspace") document.querySelector('[data-key="⌫"]')?.click(); }
 });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !MODAL_HIST && D.seedDay && D.seedDay < today0()) render(); });
 addEventListener("hashchange", () => { const v = location.hash.slice(1); if (v !== view) { view = v; render(); } });
 /* 화면 및 운영 기능 */
 let sx = 0, sy = 0, sOk = false;
