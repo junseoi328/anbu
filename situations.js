@@ -137,7 +137,7 @@ function situationsHTML() {
   return `<div class="title"><h1>상황별 기능 점검</h1><p>8가지 상황의 가상 기록을 화면과 같은 처리 과정으로 돌려, 예상한 결과가 나오는지 확인합니다. 지금 쓰는 기록은 바뀌지 않습니다.</p></div>
     <button class="btn pri block" data-sitall>${SIT_ALL ? "다시 점검" : "8가지를 모두 자동으로 처리해 보기"}</button>
     ${SIT_ALL ? `<p class="sit-sum" role="status"><b>${ok}/${SIT_ALL.length}가지 상황, ${steps.filter(Boolean).length}/${steps.length}단계</b>가 예상한 결과와 같습니다.</p>` : ""}
-    <div class="sit-list">${SITS.map((s, i) => { const r = SIT_ALL && SIT_ALL[i]; return `<section class="card"><h2>${s.t}</h2><p>${s.d}</p>${r ? `<ul class="sit-steps">${s.steps.map((x, k) => `<li class="${r.done[k] ? "on" : "no"}"><span>${x.t}</span><b>${r.done[k] ? "일치" : "다름"}</b></li>`).join("")}</ul>${r.err ? "" : sitDiff(r.before, r.after)}` : ""}<button class="btn" data-sit="${s.k}">이 상황으로 업무 화면 열기</button></section>`; }).join("")}</div>
+    <div class="sit-list">${SITS.map((s, i) => { const r = SIT_ALL && SIT_ALL[i]; return `<section class="card"><h2>${s.t}</h2><p>${s.d}</p>${r ? `<ul class="sit-steps">${s.steps.map((x, k) => `<li class="${r.done[k] ? "on" : "differ"}"><span>${x.t}</span><b>${r.done[k] ? "일치" : "다름"}</b></li>`).join("")}</ul>${r.err ? "" : sitDiff(r.before, r.after)}` : ""}<button class="btn" data-sit="${s.k}">이 상황으로 업무 화면 열기</button></section>`; }).join("")}</div>
     <p class="note">모두 지어낸 기록이며 실제 기관의 자료나 성과가 아닙니다. 기관의 실제 업무 기록(CSV)은 '업무 기록 점검'에서 이름을 뺀 파일로 확인할 수 있습니다.</p>`;
 }
 function handleSit(d) {

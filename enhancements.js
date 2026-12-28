@@ -24,7 +24,7 @@ function timelineHTML(p){
  return `<div class="sec"><h2>돌봄 과정 이력</h2></div><div class="card"><div class="consents" role="group" aria-label="동의 상태 (모의)"><p class="note">동의는 항목마다 따로 관리합니다. 정보공유를 철회해도 돌봄은 계속되고, 사업 참여를 철회해도 본인 도움 요청은 받습니다.</p>${Object.entries(CONSENT_LABEL).map(([key,label])=>{const on=!!p.consents?.[key];return `<div class="consent-row"><span>${label}</span><b class="${on?"is-on":"is-off"}">${on?"동의":"미동의·철회"}</b>${isAdmin()?`<button class="btn sm" data-consent="${p.id}" data-ckey="${key}">${on?"철회 기록":"동의 기록"}</button>`:""}</div>`}).join("")}</div><div class="tl">${es.map(e=>`<div><time>${md(e.t)} ${hm(e.t)}</time><span style="flex:1">${esc(e.label)}</span></div>`).join("")||"아직 이력이 없습니다."}</div></div>`;
 }
 function tourHTML(){
- return `<h1 class="sr-only">60초 사업 체험</h1>${caseSimHTML()}<details class="judge-more tour-about"><summary>이 체험에 대하여</summary>${JUDGE?"":`<p class="pre-field" role="note"><b>가상 체험</b> 실제 연락이나 지원은 발생하지 않습니다.</p>`}<p class="note">사업 규모는 ${plan.participants}명, ${plan.months}개월, ${fmtWon(calculatePlan(plan).total)}으로 제안합니다. 사업 목표는 장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 확인율 80% 이상, 안부 확인 기록 누락률 5% 이하입니다. 달성 여부는 사업 종료 후 측정합니다.</p></details>`;
+ return `<h1 class="sr-only">60초 사업 체험</h1>${caseSimHTML()}<details class="judge-more tour-about"><summary>이 체험에 대하여</summary>${JUDGE?"":`<p class="pre-field" role="note"><b>가상 체험</b> 실제 연락이나 지원은 발생하지 않습니다.</p>`}<p class="note">사업 규모는 ${plan.participants}명, ${plan.months}개월, ${fmtWon(calculatePlan(plan).total)}으로 제안합니다. 사업 목표는 장기 미확인 30% 감소, 최초 대응시간 30% 단축, 수령 결과 확인율 80% 이상, 안부 확인 기록 누락률 5% 이하입니다. 달성 여부는 사업 종료 후 측정합니다.</p></details>`;
 }
 function intakeHTML(){
  if(!isAdmin())return '<div class="empty">관리자만 이용할 수 있습니다.</div>';

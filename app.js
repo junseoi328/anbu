@@ -38,7 +38,7 @@ const icon = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 let view = (location.hash || "#home").slice(1);
 /* 심사위원 모드: #judge 주소나 첫 화면의 60초 체험에서 시작. 담당자 알림·하단 메뉴 없이 체험과 사업 설계·성과·A4 요약만 보여 준다. 저장된 업무 기록과 별개. */
 const JUDGE_VIEWS = ["tour", "plan", "evaluation", "summary"];
-const APP_V = "20261228-65", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
+const APP_V = "20261228-66", LAZY = { nation: ["national.js"], natsum: ["national.js"], trial: ["trial-kit.js"], field: ["field-review.js"], datacheck: ["data-check.js"] }, lazyState = {};
 /* 해당 화면의 스크립트가 이미 있으면 true. 없으면 불러오기를 시작하고 false(받은 뒤 다시 그림). 테스트처럼 미리 다 읽은 환경에서는 바로 true. */
 function needScripts(v) {
   const want = [...(LAZY[v] || [])]; if (v === "caremap" || plan.base === "est2026" || (JUDGE_PLAN && JUDGE_PLAN.base === "est2026")) want.push("care-map-data.js");
@@ -188,20 +188,21 @@ const BOOK_COL = [["안부 확인", "확인"], ["지원 결정", "결정"], ["�
 let book = null;
 const bookNew = () => { book = { n: BOOK_ROW.map(r => r[1]), last: null, pub: false }; };
 const bookNo = i => BOOK_ROW[i][0] === "최정순"; /* 받지 않겠다고 하신 분 */
+const bookLeft = i => BOOK_ROW[i][0] === "박순자"; /* 받았지만 아직 부족하신 분 */
 const bookEnd = i => bookNo(i) ? 3 : 4;
 function bookSay() {
   const left = book.n.reduce((a, n, i) => a + bookEnd(i) - n, 0);
   if (book.pub) return "공개 통계는 <b>연결한 건수</b>까지 셉니다. 안부 출석부는 빗금 친 칸까지 기록합니다. 기관이 따로 남기는 기록은 이 통계에 나오지 않습니다.";
   if (!book.last) return `아직 확인하지 못한 칸이 <b>${left}개</b> 있습니다. 점선 칸을 눌러 도장을 찍어 보세요.`;
   const [i, c] = book.last, who = BOOK_ROW[i][0] + " 어르신";
-  const t = c === 2 && bookNo(i) ? `${who}은 물품을 받지 않겠다고 하셨습니다. 거절로 기록하고, 산 물품값은 지출로 남깁니다.` : [`${who}과 통화해 생필품이 부족한 것을 확인했습니다.`, `${who}께 생필품 6만 원을 지원하기로 했습니다.`, `${who}께 직접 여쭤 받으신 것을 확인했습니다.`, `${who}의 생필품 문제가 해결된 것을 일주일 뒤 확인했습니다.`][c];
+  const t = c === 2 && bookNo(i) ? `${who}은 물품을 받지 않겠다고 하셨습니다. 거절로 기록하고, 산 물품값은 지출로 남깁니다.` : c === 3 && bookLeft(i) ? `${who}은 일주일 뒤에도 생필품이 부족하셨습니다. 해결로 세지 않고 추가 지원을 검토합니다.` : [`${who}과 통화해 생필품이 부족한 것을 확인했습니다.`, `${who}께 생필품 6만 원을 지원하기로 했습니다.`, `${who}께 직접 여쭤 받으신 것을 확인했습니다.`, `${who}의 생필품 문제가 해결된 것을 일주일 뒤 확인했습니다.`][c];
   return t + (left ? ` 남은 칸 <b>${left}개</b>` : " <b>모든 분을 끝까지 확인했습니다.</b>");
 }
 function bookHTML() {
   if (!book) bookNew();
-  const cell = (i, c) => { const n = book.n[i], no = c === 2 && bookNo(i), name = BOOK_ROW[i][0], new_ = book.last && book.last[0] === i && book.last[1] === c && !book.pub;
+  const cell = (i, c) => { const n = book.n[i], no = c === 2 && bookNo(i), un = c === 3 && bookLeft(i), name = BOOK_ROW[i][0], new_ = book.last && book.last[0] === i && book.last[1] === c && !book.pub;
     if (book.pub) return c === 1 && n > 1 ? `<span class="seal"><i>연결</i></span>` : `<span class="seal-none"><span class="sr-only">통계 없음</span></span>`;
-    if (n > c) return `<span class="seal${no ? " no" : ""}${new_ ? " new" : ""}" style="--r:${(i * 7 + c * 11) % 17 - 8}deg"><i>${no ? "거절" : BOOK_COL[c][1]}</i></span>`;
+    if (n > c) return `<span class="seal${no || un ? " seal-sq" : ""}${new_ ? " new" : ""}" style="--r:${(i * 7 + c * 11) % 17 - 8}deg"><i>${no ? "거절" : un ? "부족" : BOOK_COL[c][1]}</i></span>`;
     if (n === c && c < bookEnd(i)) return `<button class="seal-go" data-book="${i}" aria-label="${name} 어르신 ${BOOK_COL[c][0]} 도장 찍기"></button>`;
     return `<span class="seal-none">${bookNo(i) && n > 2 ? `<span aria-hidden="true">–</span>` : ""}<span class="sr-only">${bookNo(i) && n > 2 ? "해당 없음" : "확인 전"}</span></span>`; };
   return `<div class="book-head"><h2 id="bookT">출석부</h2><div class="book-sw" role="group" aria-label="보는 방식"><button data-bookv="0" aria-pressed="${!book.pub}">안부 출석부</button><button data-bookv="1" aria-pressed="${book.pub}">공개 통계</button></div></div>
@@ -252,13 +253,13 @@ function loginHTML() {
       ${(()=>{const v=calculatePlan(PLAN_DEFAULT);return `<dl class="landing-glance" aria-label="사업 한눈에 보기"><div><dt>왜 필요한가</dt><dd><b>24,523명</b>2025년 인천 서구의 독거노인. 전국 조사에서 독거노인의 <span class="nw">${EVIDENCE_PLUS.survey.difficulty[0]}%가</span> 생활에 어려움이 있다고 답했습니다(2023년)</dd></div><div><dt>무엇이 다른가</dt><dd><b>수령과 해결까지</b>기존 돌봄 서비스에 본인 수령과 사후 확인 기록을 추가합니다</dd></div><div><dt>사업비는 어디에</dt><dd><b>${fmtWon(v.total)}</b>${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월 제안 기준. ${pctEvidence(v.direct,v.total)}를 직접 생활지원에 씁니다</dd></div></dl>`;})()}
       <section class="landing-gap4" aria-labelledby="gap4T"><h2 id="gap4T"><em>받으셨는지, 해결됐는지</em><br>끝까지 확인합니다</h2>
         <p>통합돌봄은 어르신께 의료, 요양, 생활지원을 연결하는 제도입니다. 안부 출석부는 연결한 뒤의 전달, 수령, 해결을 이어서 기록합니다.</p>
-        <table><caption class="sr-only">안부 출석부가 기록하는 내용과 통합돌봄 공개 통계</caption><thead><tr><th scope="col">단계</th><th scope="col">안부 출석부의 기록</th><th scope="col">공개 통계</th></tr></thead><tbody>${[["서비스 연결","지원 결정과 금액",`${fmtNum(EVIDENCE_PLUS.linkage.services)}건`],["전달","전달한 날과 지출액","집계 없음"],["본인 수령","본인에게 직접 확인","집계 없음"],["문제 해결","일주일 뒤 해결 여부","집계 없음"]].map(([t,u,v])=>`<tr><th scope="row">${t}</th><td>${u}</td><td>${v}</td></tr>`).join("")}</tbody></table>
+        <table><caption class="sr-only">안부 출석부가 기록하는 내용과 통합돌봄 공개 통계</caption><thead><tr><th scope="col">단계</th><th scope="col">안부 출석부의 기록</th><th scope="col">공개 통계</th></tr></thead><tbody>${[["서비스 연결","지원 결정과 금액",`${fmtNum(EVIDENCE_PLUS.linkage.services)}건`],["전달","전달한 날과 지출액","통계에 없음"],["본인 수령","본인에게 직접 확인","통계에 없음"],["문제 해결","일주일 뒤 해결 여부","통계에 없음"]].map(([t,u,v])=>`<tr><th scope="row">${t}</th><td>${u}</td><td>${v}</td></tr>`).join("")}</tbody></table>
         <small>통합돌봄 신규 신청자 ${fmtNum(EVIDENCE_PLUS.linkage.people)}명의 서비스 연계 건수(2026년 3월 27일~8월 31일, 보건복지부 자료). 출처: <a href="${EVIDENCE_PLUS.linkage.url}" target="_blank" rel="noopener">국회예산정책처 2027년도 예산안 분석</a> ${EVIDENCE_PLUS.linkage.pages}. 기관이 따로 남기는 수령 기록은 이 통계에 나오지 않으며, 준비 6주 동안 먼저 조사합니다.</small></section>
     </div>
     <section class="landing-gap4 landing-run" aria-labelledby="runT"><h2 id="runT">하던 전화와 방문에<br><em>확인 한 단계</em>를 더합니다</h2>
       <p>새 방문 사업을 따로 만들지 않습니다. 어르신은 앱을 쓰지 않고 평소처럼 전화나 방문으로 답하시면 됩니다.</p>
       <ol>${[["준비 6주","실무자 5~8명이 먼저 써 보고, 어르신 10~20명과 4주간 시범 운영"],[`본사업 ${PLAN_DEFAULT.months}개월`,`어르신 ${PLAN_DEFAULT.participants}명을 담당자 ${PLAN_DEFAULT.staff}명이 주 ${PLAN_DEFAULT.visitsPerWeek}회 확인`],["마친 뒤","효과와 업무 부담을 공개하고 다른 기관에 넓힐지 결정"]].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>
-      <table><thead><tr><th scope="col">무엇으로 평가하나</th><th scope="col">목표</th></tr></thead><tbody>${[["본인 수령을 확인한 비율","80% 이상"],["5일 넘게 확인이 끊긴 어르신","30% 감소"],["신호 뒤 첫 조치까지 걸린 시간","30% 단축"],["안부 확인 기록 누락률","5% 이하"]].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
+      <table><thead><tr><th scope="col">무엇으로 평가하나</th><th scope="col">목표</th></tr></thead><tbody>${[["받았는지 거절했는지 확인한 비율","80% 이상"],["5일 이상 확인이 끊긴 어르신","30% 감소"],["신호 뒤 첫 조치까지 걸린 시간","30% 단축"],["안부 확인 기록 누락률","5% 이하"],["문제가 해결된 비율","시범 뒤 목표 확정"]].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
       <small>목표이며 아직 측정한 값이 아닙니다. 같은 참여자의 처음 4주와 마지막 4주를 비교합니다.</small></section>
     <section class="landing-review" aria-labelledby="landingReviewTitle"><div class="landing-section-intro"><h2 id="landingReviewTitle">자료 더 보기</h2></div><div class="landing-links">${evidenceLinks.filter(x=>x[0]!=="geo").map(([entry,ic,label,desc])=>`<button data-entry="${entry}" class="landing-link"><span class="land-link-icon">${icon(ic)}</span><span><b>${label}</b><small>${desc}</small></span><span class="land-chevron" aria-hidden="true">›</span></button>`).join("")}</div></section>
     <details class="landing-more"><summary><span><b>기존 사업과 무엇이 다른가</b><small>노인맞춤돌봄, 응급안전안심, 통합돌봄과 비교</small></span><span class="land-expand" aria-hidden="true">⌄</span></summary>
@@ -308,7 +309,7 @@ function aboutHTML() {
       <div class="sec"><h2>시범사업 제안</h2><small>대표안 ${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월</small></div>
       <div class="card"><p style="font-size:14px;line-height:1.65">지역 복지관 2곳, 어르신 ${PLAN_DEFAULT.participants}명, ${PLAN_DEFAULT.months}개월, 협력 인력 ${PLAN_DEFAULT.staff}명(1인 주 ${PLAN_DEFAULT.staffHoursPerWeek}시간, 확보 전 가정), 예비비 ${PLAN_DEFAULT.contingencyPct}%</p>
         <div class="tblw" tabindex="0" role="region" aria-label="좌우로 이동하여 전체 표 확인"><table><tbody>${calculatePlan(PLAN_DEFAULT).lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${fmtWon(x.cost)}</td></tr>`).join("")}<tr><td><b>합계</b></td><td class="n"><b>${fmtWon(calculatePlan(PLAN_DEFAULT).total)}</b></td></tr></tbody></table></div>
-        <p class="note">측정 목표: 장기 미확인 발생률 30% 감소, 최초 대응시간 30% 단축, 수령 확인율 80% 이상, 안부 확인 기록 누락률 5% 이하. 사업 종료 후 측정합니다.</p></div>
+        <p class="note">측정 목표: 장기 미확인 발생률 30% 감소, 최초 대응시간 30% 단축, 수령 결과 확인율 80% 이상, 안부 확인 기록 누락률 5% 이하. 사업 종료 후 측정합니다.</p></div>
       <div class="judge-entry"><button class="btn" data-entry="evidence">공식 데이터</button><button class="btn" data-entry="plan">예산 계산</button><button class="btn" data-entry="evaluation">평가 설계</button></div>
       <button class="btn pri block" data-quick="s0" style="margin-top:16px;min-height:52px;font-size:16px">관리자로 체험 시작</button>
       <button class="btn block" data-pick="" style="margin-top:8px;min-height:48px">다른 계정으로 들어가기</button>
@@ -647,7 +648,7 @@ function reportHTML(js) {
         ["신호 대응", "확인 필요 신호", al.length + "건", "기간 내 자동으로 생긴 신호"], ["신호 대응", "직접 확인 완료율", pct(dn.length, al.length), "직접 연락 완료 신호 ÷ 유효 발생 신호"],
         ["신호 대응", "발견 → 첫 조치(중앙값)", hours(tm.act.med), `조치 기록이 있는 ${tm.act.n}/${tm.n}건`], ["신호 대응", "발견 → 직접 확인(중앙값)", hours(tm.conf.med), `직접 확인 완료 ${tm.conf.n}/${tm.n}건 기준`], ["신호 대응", "확인 대기 중", tm.open.n ? `${tm.open.n}건 · ${hours(tm.open.med)}` : "없음", "미완료 사건의 현재까지 대기 시간 중앙값"],
         ["복지 지원", "신규 복지 수요", cs.length + "건", "기간 내 발견된 지원 요청" + (off ? `. 취소 ${off}건 제외` : "")], ["복지 지원", "기관 연계율", pct(cs.filter(c => c.stage >= 2).length, cs.length), "기관 연계 이상 ÷ 지원 요청"],
-        ...(k => [["복지 지원", "수령 확인율", pctEvidence(k.got, k.n), "본인 수령이 확인된 요청 ÷ 유효 요청(대기·거절 포함)"], ["복지 지원", "생활 문제 해결률", k.known ? pctEvidence(k.solved, k.known) : "측정 전", "해결 ÷ (해결 + 미해결)" + (k.noResult ? `. 결과 미기록 ${k.noResult}건 제외` : "")], ["복지 지원", "해결 확인 비율", pctEvidence(k.solved, k.n), "해결 ÷ 유효 요청"], ["복지 지원", "사후 확인 결과 기록률", k.followed ? pctEvidence(k.known, k.followed) : "측정 전", "해결 여부가 기록된 건 ÷ 사후 확인 건"], ["복지 지원", "미해결·미지원 요청", k.unresolvedN + "건", "미지원·미수령 종결과 사후 확인 미해결. 다른 자원으로 해결된 건 제외"]])(supportKPI(cs)), ["복지 지원", "사후 확인 시행률", pct(cs.filter(c => c.stage === 5).length, cs.filter(c => c.stage >= 4).length), "사후 확인 완료 ÷ 수령 확인 이상"],
+        ...(k => [["복지 지원", "수령 결과 확인율", pctEvidence(k.resN, k.n), "본인이 받았거나 거절한 것을 확인한 요청 ÷ 유효 요청(대기 포함)"], ["복지 지원", "본인 수령률", pctEvidence(k.got, k.n), "본인 수령이 확인된 요청 ÷ 유효 요청. 거절 " + k.refusedN + "건"], ["복지 지원", "생활 문제 해결률", k.known ? pctEvidence(k.solved, k.known) : "측정 전", "해결 ÷ (해결 + 미해결)" + (k.noResult ? `. 결과 미기록 ${k.noResult}건 제외` : "")], ["복지 지원", "해결 확인 비율", pctEvidence(k.solved, k.n), "해결 ÷ 유효 요청"], ["복지 지원", "사후 확인 결과 기록률", k.followed ? pctEvidence(k.known, k.followed) : "측정 전", "해결 여부가 기록된 건 ÷ 사후 확인 건"], ["복지 지원", "미해결·미지원 요청", k.unresolvedN + "건", "미지원·미수령 종결과 사후 확인 미해결. 다른 자원으로 해결된 건 제외"]])(supportKPI(cs)), ["복지 지원", "사후 확인 시행률", pct(cs.filter(c => c.stage === 5).length, cs.filter(c => c.stage >= 4).length), "사후 확인 완료 ÷ 수령 확인 이상"],
         ["복지 지원", "미해결 지원", opn.length + "건", "진행 중인 요청 (미지원 종결 제외)"], ["지역 공동체", "동네 지킴이 확인", cnt("nbr") + "건", "기간 내 지킴이가 누른 확인"]];
       const un = NEEDS.map(k => [k, cs.filter(c => c.cat === k && (c.stage < 4)).length]).filter(x => x[1]);
       window.__agg = [["기간", `${md(from)}~${md(Date.now())}`, "", "체험 데이터(가명), 실제 운영 성과 아님"], ...M.map(m => [m[0], m[1], m[2], m[3]]), ...un.map(([k, v]) => ["미충족 수요", k, v + "건", "수령 확인 전이거나 미지원 종결"])];
